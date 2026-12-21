@@ -5,6 +5,7 @@ import { formatDMS } from '../engine/constants';
 import { formatDateShort } from '../engine/julian';
 import { computeDasha } from '../engine/dashas';
 import { computeTransitOverlay } from '../engine/gochar';
+import { computeLifeStatus } from '../engine/sadeSati';
 import {
   MASA_NAMES,
   NITYA_YOGA_NAMES,
@@ -55,6 +56,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
   const [showArudhas, setShowArudhas] = useState(true);
 
   const vimshottari = useMemo(() => computeDasha(chart, 'vimshottari', new Date(), 3), [chart]);
+  const lifeStatus = useMemo(() => computeLifeStatus(chart, new Date()), [chart]);
   const transit = useMemo(
     () => (chart.preferences.showTransitsInWorkbench ? computeTransitOverlay(chart, new Date()) : null),
     [chart],
@@ -156,6 +158,37 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Current Planetary Status Strip (Sade Sati, Guru Bala, Rahu/Ketu) */}
+      <button
+        type="button"
+        onClick={() => onNavigate('gochar')}
+        className="w-full text-left surface-card rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 hover:border-amber-600/60 transition cursor-pointer"
+        title="Tap for full Gochar & lifetime Sade Sati timeline"
+      >
+        <div className={`rounded-xl px-3 py-2 border text-xs ${
+          lifeStatus.sadeSati.tone === 'intense'
+            ? 'bg-red-500/10 border-red-500/30'
+            : lifeStatus.sadeSati.tone === 'caution'
+              ? 'bg-amber-500/12 border-amber-500/35'
+              : 'bg-emerald-500/10 border-emerald-500/30'
+        }`}>
+          <div className="font-bold">{lifeStatus.sadeSati.label[lang]}</div>
+          <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.sadeSati.note[lang]}</div>
+        </div>
+        <div className={`rounded-xl px-3 py-2 border text-xs ${
+          lifeStatus.guruBala.favorable
+            ? 'bg-emerald-500/10 border-emerald-500/30'
+            : 'surface-muted border-theme'
+        }`}>
+          <div className="font-bold">{lifeStatus.guruBala.label[lang]}</div>
+          <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.guruBala.note[lang]}</div>
+        </div>
+        <div className="rounded-xl px-3 py-2 border text-xs surface-muted border-theme">
+          <div className="font-bold">{lifeStatus.rahuKetu.label[lang]}</div>
+          <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.rahuKetu.note[lang]}</div>
+        </div>
+      </button>
 
       {/* Chart overlay toggles */}
       <div className="no-print flex flex-wrap items-center gap-2 text-xs">

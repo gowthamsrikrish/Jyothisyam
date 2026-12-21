@@ -6,6 +6,7 @@ import { computeDasha } from '../dashas';
 import { evaluateYogas } from '../yogas';
 import { computeCompatibility } from '../compatibility';
 import { computeTransitOverlay, searchTransitEvents } from '../gochar';
+import { computeLifeStatus, computeSadeSatiTimeline } from '../sadeSati';
 import { parseJhdFile } from '../jhdParser';
 import { searchCities, CITIES } from '../atlas';
 import { VARGA_LIST } from '../vargas';
@@ -203,5 +204,22 @@ describe('JyotishSutra Core Engine Verification', () => {
     const b = lookupRamShalaka(224);
     expect(a.chaupaiDevanagari.length).toBeGreaterThan(10);
     expect(b.meaning.length).toBeGreaterThan(10);
+  });
+
+  it('computes Sade Sati / Guru Bala status and 90-year lifetime cycles', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const status = computeLifeStatus(chart, new Date('2026-12-21T00:00:00Z'));
+    expect(status.sadeSati.saturnHouseFromMoon).toBeGreaterThanOrEqual(1);
+    expect(status.sadeSati.saturnHouseFromMoon).toBeLessThanOrEqual(12);
+    expect(status.sadeSati.label.te.length).toBeGreaterThan(3);
+    expect(status.guruBala.label.hi.length).toBeGreaterThan(3);
+
+    const timeline = computeSadeSatiTimeline(chart, 90, new Date('2026-12-21T00:00:00Z'));
+    expect(timeline.sadeSatiCycles.length).toBeGreaterThanOrEqual(2);
+    expect(timeline.dhaiyaPeriods.length).toBeGreaterThanOrEqual(4);
+    for (const c of timeline.sadeSatiCycles) {
+      expect(c.endDate.getTime()).toBeGreaterThan(c.startDate.getTime());
+      expect(c.segments.length).toBeGreaterThanOrEqual(1);
+    }
   });
 });

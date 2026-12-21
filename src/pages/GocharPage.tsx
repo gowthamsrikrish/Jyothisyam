@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { HoroscopeChart, TransitEvent } from '../engine/types';
 import { ALL_PLANETS, formatDMS } from '../engine/constants';
 import { computeTransitOverlay, searchTransitEvents } from '../engine/gochar';
+import { computeLifeStatus, computeSadeSatiTimeline, statusBadgeLabel } from '../engine/sadeSati';
 import { formatDateShort } from '../engine/julian';
 import { ChartSvg } from '../components/ChartSvg';
 import { nakshatraLabel, planetLabel, signLabel, t } from '../i18n/labels';
@@ -21,6 +22,8 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
 
   const transitDate = useMemo(() => new Date(`${dateStr}T12:00:00Z`), [dateStr]);
   const overlay = useMemo(() => computeTransitOverlay(chart, transitDate), [chart, transitDate]);
+  const lifeStatus = useMemo(() => computeLifeStatus(chart, transitDate), [chart, transitDate]);
+  const timeline = useMemo(() => computeSadeSatiTimeline(chart, 90, transitDate), [chart, transitDate]);
 
   const handleSearch = () => {
     setEvents(searchTransitEvents(transitDate, searchDays, chart));
@@ -58,6 +61,39 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
           {overlay.sadeSati.active
             ? `Saturn Transit: ${overlay.sadeSati.phase} (H${overlay.sadeSati.saturnHouseFromMoon} from Moon)`
             : `No Sade Sati / Dhaiya (Saturn H${overlay.sadeSati.saturnHouseFromMoon} from Moon)`}
+        </div>
+      </div>
+
+      {/* Plain-Language Status Cards: Sade Sati, Guru Bala, Rahu/Ketu */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className={`surface-card rounded-2xl p-3.5 border-l-4 space-y-1 ${
+          lifeStatus.sadeSati.tone === 'intense'
+            ? 'border-l-red-600'
+            : lifeStatus.sadeSati.tone === 'caution'
+              ? 'border-l-amber-600'
+              : 'border-l-emerald-600'
+        }`}>
+          <div className="text-xs font-bold">{lifeStatus.sadeSati.label[lang]}</div>
+          <p className="text-[11px] text-muted-theme leading-relaxed">{lifeStatus.sadeSati.note[lang]}</p>
+          <div className="text-[10px] font-semibold opacity-80">
+            {signLabel(lang, lifeStatus.sadeSati.saturnSign)} · H{lifeStatus.sadeSati.saturnHouseFromMoon} (Moon) · H{lifeStatus.sadeSati.saturnHouseFromLagna} (Lagna)
+          </div>
+        </div>
+        <div className={`surface-card rounded-2xl p-3.5 border-l-4 space-y-1 ${
+          lifeStatus.guruBala.favorable ? 'border-l-emerald-600' : 'border-l-slate-400'
+        }`}>
+          <div className="text-xs font-bold">{lifeStatus.guruBala.label[lang]}</div>
+          <p className="text-[11px] text-muted-theme leading-relaxed">{lifeStatus.guruBala.note[lang]}</p>
+          <div className="text-[10px] font-semibold opacity-80">
+            {signLabel(lang, lifeStatus.guruBala.jupiterSign)} · BAV {lifeStatus.guruBala.bavScore}/8
+          </div>
+        </div>
+        <div className="surface-card rounded-2xl p-3.5 border-l-4 border-l-teal-600 space-y-1">
+          <div className="text-xs font-bold">{lifeStatus.rahuKetu.label[lang]}</div>
+          <p className="text-[11px] text-muted-theme leading-relaxed">{lifeStatus.rahuKetu.note[lang]}</p>
+          <div className="text-[10px] font-semibold opacity-80">
+            {signLabel(lang, lifeStatus.rahuKetu.rahuSign)} / {signLabel(lang, lifeStatus.rahuKetu.ketuSign)}
+          </div>
         </div>
       </div>
 
@@ -140,6 +176,102 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
             </table>
           </div>
         </div>
+      </div>
+
+      {/* Lifetime Sade Sati & Dhaiya Timeline */}
+      <div className="surface-card rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>
+            {lang === 'hi'
+              ? 'जीवनकाल की साढ़ेसाती और ढैय्या समय-सारणी'
+              : lang === 'te'
+                ? 'జీవితకాల ఏలినాటి శని & అష్టమ శని కాలక్రమం'
+                : 'Lifetime Sade Sati & Dhaiya Timeline'}
+          </h3>
+          <p className="text-[11px] text-muted-theme">
+            {lang === 'hi'
+              ? `आपकी जन्म चन्द्र राशि (${signLabel(lang, chart.moonSign)}) के अनुसार 90 वर्षों के सभी शनि चक्र।`
+              : lang === 'te'
+                ? `మీ జన్మ చంద్ర రాశి (${signLabel(lang, chart.moonSign)}) ఆధారంగా 90 సంవత్సరాల శని చక్రాలు.`
+                : `Approximate 90-year Saturn cycles computed from your birth Moon (${signLabel(lang, chart.moonSign)}), refined to ~1-day accuracy.`}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {timeline.sadeSatiCycles.map((cyc) => (
+            <div key={cyc.cycleNumber} className="surface-muted rounded-xl p-3 space-y-2 border border-theme">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <strong style={{ color: 'var(--saffron)' }}>
+                  {lang === 'hi'
+                    ? `साढ़ेसाती चक्र ${cyc.cycleNumber}`
+                    : lang === 'te'
+                      ? `ఏలినాటి శని చక్రం ${cyc.cycleNumber}`
+                      : `Sade Sati Cycle ${cyc.cycleNumber}`}
+                </strong>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  cyc.status === 'active'
+                    ? 'bg-red-600 text-white'
+                    : cyc.status === 'upcoming'
+                      ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                      : 'bg-stone-500/15 text-stone-600 dark:text-stone-300'
+                }`}>
+                  {statusBadgeLabel(lang, cyc.status)}
+                </span>
+              </div>
+              <div className="text-[11px] font-mono font-semibold">
+                {formatDateShort(cyc.startDate)} → {formatDateShort(cyc.endDate)}
+              </div>
+              <div className="space-y-1">
+                {cyc.segments.map((seg, i) => (
+                  <div
+                    key={i}
+                    className={`px-2 py-1 rounded-lg text-[10px] flex items-center justify-between gap-2 ${
+                      seg.status === 'active' ? 'bg-red-500/15 font-bold' : 'surface-card'
+                    }`}
+                  >
+                    <span>{seg.phase} · {signLabel(lang, seg.sign, true)}</span>
+                    <span className="font-mono text-muted-theme">
+                      {formatDateShort(seg.startDate)} – {formatDateShort(seg.endDate)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Dhaiya (4th & 8th) Windows */}
+        {timeline.dhaiyaPeriods.length > 0 && (
+          <div className="pt-2 border-t border-theme space-y-2">
+            <div className="text-xs font-bold">
+              {lang === 'hi'
+                ? 'ढैय्या (अर्धाष्टम 4था व अष्टम 8वाँ शनि)'
+                : lang === 'te'
+                  ? 'అర్ధాష్టమ (4వ) & అష్టమ (8వ) శని దశలు'
+                  : 'Dhaiya Windows (4th Ardhashtama & 8th Ashtama Shani)'}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {timeline.dhaiyaPeriods.map((dp, idx) => (
+                <div
+                  key={idx}
+                  className={`px-3 py-2 rounded-xl text-[11px] flex items-center justify-between gap-2 border border-theme ${
+                    dp.status === 'active' ? 'bg-amber-500/20 font-bold' : 'surface-muted'
+                  }`}
+                >
+                  <div>
+                    <div className="font-semibold">{dp.phase} · {signLabel(lang, dp.sign)}</div>
+                    <div className="font-mono text-[10px] text-muted-theme">
+                      {formatDateShort(dp.startDate)} → {formatDateShort(dp.endDate)}
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded surface-card border border-theme">
+                    {statusBadgeLabel(lang, dp.status)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Transit Event Search */}
