@@ -2,14 +2,16 @@ import React from 'react';
 import { HoroscopeChart } from '../engine/types';
 import { ChartSvg } from '../components/ChartSvg';
 import { formatDMS } from '../engine/constants';
-import { planetLabel, signLabel } from '../i18n/labels';
+import { planetLabel, signLabel, t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 
 interface JaiminiPageProps {
   chart: HoroscopeChart;
   onUpdatePref: (patch: Partial<HoroscopeChart['preferences']>) => void;
+  onOpenGuide?: () => void;
 }
 
-export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref }) => {
+export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref, onOpenGuide }) => {
   const lang = chart.preferences.language;
   const j = chart.jaimini;
 
@@ -28,6 +30,9 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       <div className="surface-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-3">
           <span>Atmakaraka: <strong style={{ color: 'var(--saffron)' }}>{planetLabel(lang, j.atmakaraka)}</strong></span>
@@ -36,7 +41,7 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
           <span>Maheshwara: <strong>{planetLabel(lang, j.maheshwara)}</strong></span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-muted-theme mr-1">Scheme:</span>
+          <span className="text-muted-theme mr-1">{t(lang, 'scheme')}:</span>
           {([7, 8] as const).map((sc) => (
             <button
               key={sc}
@@ -48,7 +53,7 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
                   : 'surface-muted border-theme'
               }`}
             >
-              {sc} Karakas
+              {sc} {t(lang, 'karakas')}
             </button>
           ))}
         </div>
@@ -86,16 +91,16 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="surface-card rounded-2xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-            Chara Karakas ({chart.preferences.karakaScheme}-Karaka Scheme)
+            {t(lang, 'charaKarakas')} ({chart.preferences.karakaScheme})
           </div>
           <table className="w-full text-xs text-left">
             <thead className="surface-muted text-[11px] text-muted-theme uppercase">
               <tr>
                 <th className="py-2 px-3">Code</th>
-                <th className="py-2 px-2">Signification</th>
-                <th className="py-2 px-2">Graha</th>
-                <th className="py-2 px-2">Deg in Sign</th>
-                <th className="py-2 px-3">Sign (H)</th>
+                <th className="py-2 px-2">{t(lang, 'meaning')}</th>
+                <th className="py-2 px-2">{t(lang, 'graha')}</th>
+                <th className="py-2 px-2">{t(lang, 'degree')}</th>
+                <th className="py-2 px-3">{t(lang, 'sign')} (H)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-main)]">
@@ -115,7 +120,7 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
         {/* Arudha Padas Table */}
         <div className="surface-card rounded-2xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-            Arudha Padas (AL · A2–A11 · UL)
+            {t(lang, 'arudhaPadas')} (AL · A2–A11 · UL)
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3">
             {j.arudhaPadas.map((a) => (
@@ -135,16 +140,16 @@ export const JaiminiPage: React.FC<JaiminiPageProps> = ({ chart, onUpdatePref })
       {/* Argala Table */}
       <div className="surface-card rounded-2xl overflow-hidden">
         <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-          Argala & Virodhargala (Intervention / Obstruction)
+          {t(lang, 'argalaTitle')}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="surface-muted text-[11px] text-muted-theme uppercase">
               <tr>
-                <th className="py-2 px-3">House</th>
-                <th className="py-2 px-3">Primary Argala (2nd, 4th, 11th)</th>
-                <th className="py-2 px-3">Virodhargala (12th, 10th, 3rd)</th>
-                <th className="py-2 px-3">Secondary (5th)</th>
+                <th className="py-2 px-3">{t(lang, 'house')}</th>
+                <th className="py-2 px-3">{t(lang, 'primaryArgala')}</th>
+                <th className="py-2 px-3">{t(lang, 'virodhargala')}</th>
+                <th className="py-2 px-3">{t(lang, 'secondaryArgala')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-main)]">

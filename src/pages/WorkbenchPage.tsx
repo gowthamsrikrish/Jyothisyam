@@ -10,11 +10,13 @@ import {
   NITYA_YOGA_NAMES,
   TITHI_NAMES,
   VARA_NAMES,
+  dignityLabel,
   nakshatraLabel,
   planetLabel,
   signLabel,
   t,
 } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { Sparkles, Sun, Sunrise, Sunset, Clock, Compass } from 'lucide-react';
 
 interface WorkbenchPageProps {
@@ -110,6 +112,11 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
 
   return (
     <div className="space-y-4">
+      <HelpTipBanner
+        lang={lang}
+        text={t(lang, 'quickStartHint')}
+        onOpenGuide={() => onNavigate('guide')}
+      />
       {/* Quick summary strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="surface-card rounded-xl px-3 py-2.5">
@@ -198,7 +205,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
         />
         <ChartSvg
           title={t(lang, 'navamsha')}
-          subtitle="Spouse · Dharma · Inner Strength"
+          subtitle={t(lang, 'navamshaSub')}
           style={chart.preferences.chartStyle}
           language={lang}
           lagnaSign={d9.lagnaSign}
@@ -208,7 +215,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
         />
         <ChartSvg
           title={t(lang, 'saptamsha')}
-          subtitle="Progeny · Creativity"
+          subtitle={t(lang, 'saptamshaSub')}
           style={chart.preferences.chartStyle}
           language={lang}
           lagnaSign={d7.lagnaSign}
@@ -286,7 +293,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
                   <td className="py-2 px-2">{signLabel(lang, p.navamshaSign)}</td>
                   <td className="py-2 px-2">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${dignityBadgeClass(p.dignity)}`}>
-                      {p.dignity}
+                      {dignityLabel(lang, p.dignity)}
                     </span>
                   </td>
                   <td className="py-2 px-2 text-muted-theme">{p.baladiAvastha.split(' ')[0]}</td>
@@ -331,22 +338,22 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="surface-muted rounded-xl p-2.5">
-              <div className="text-[10px] text-muted-theme font-semibold">Tithi</div>
+              <div className="text-[10px] text-muted-theme font-semibold">{t(lang, 'tithi')}</div>
               <div className="font-bold">{TITHI_NAMES[lang][chart.panchang.tithiIndex]}</div>
-              <div className="text-[10px] text-muted-theme">{chart.panchang.tithiPercentLeft}% remaining</div>
+              <div className="text-[10px] text-muted-theme">{chart.panchang.tithiPercentLeft}% {t(lang, 'remaining')}</div>
             </div>
             <div className="surface-muted rounded-xl p-2.5">
-              <div className="text-[10px] text-muted-theme font-semibold">Vara (Day)</div>
+              <div className="text-[10px] text-muted-theme font-semibold">{t(lang, 'vara')}</div>
               <div className="font-bold">{VARA_NAMES[lang][chart.panchang.varaIndex]}</div>
-              <div className="text-[10px] text-muted-theme">Lord: {planetLabel(lang, chart.panchang.varaLord)}</div>
+              <div className="text-[10px] text-muted-theme">{t(lang, 'lord')}: {planetLabel(lang, chart.panchang.varaLord)}</div>
             </div>
             <div className="surface-muted rounded-xl p-2.5">
-              <div className="text-[10px] text-muted-theme font-semibold">Nakshatra</div>
+              <div className="text-[10px] text-muted-theme font-semibold">{t(lang, 'nakshatra')}</div>
               <div className="font-bold">{nakshatraLabel(lang, chart.panchang.nakshatraIndex)} (P{chart.panchang.nakshatraPada})</div>
-              <div className="text-[10px] text-muted-theme">{chart.panchang.nakshatraPercentLeft}% left</div>
+              <div className="text-[10px] text-muted-theme">{chart.panchang.nakshatraPercentLeft}% {t(lang, 'left')}</div>
             </div>
             <div className="surface-muted rounded-xl p-2.5">
-              <div className="text-[10px] text-muted-theme font-semibold">Yoga · Karana</div>
+              <div className="text-[10px] text-muted-theme font-semibold">{t(lang, 'yogaKarana')}</div>
               <div className="font-bold">{NITYA_YOGA_NAMES[lang][chart.panchang.yogaIndex]}</div>
               <div className="text-[10px] text-muted-theme">{chart.panchang.karanaName}</div>
             </div>
@@ -354,7 +361,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 text-muted-theme">
             <span className="inline-flex items-center gap-1"><Sunrise className="w-3.5 h-3.5 text-amber-600" /> {chart.panchang.sunriseLocal}</span>
             <span className="inline-flex items-center gap-1"><Sunset className="w-3.5 h-3.5 text-orange-600" /> {chart.panchang.sunsetLocal}</span>
-            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Rahu Kaal: {chart.panchang.rahuKaal[0]}–{chart.panchang.rahuKaal[1]}</span>
+            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {t(lang, 'rahuKaal')}: {chart.panchang.rahuKaal[0]}–{chart.panchang.rahuKaal[1]}</span>
           </div>
         </div>
 
@@ -370,7 +377,7 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
               className="text-xs font-semibold hover:underline cursor-pointer"
               style={{ color: 'var(--saffron)' }}
             >
-              Open 5 Dashas →
+              {t(lang, 'openDashas')}
             </button>
           </div>
           <div className="space-y-1.5">

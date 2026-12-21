@@ -1,29 +1,34 @@
 import React, { useState } from 'react';
 import { HoroscopeChart, SevenPlanetId } from '../engine/types';
 import { SEVEN_PLANETS, formatDMS } from '../engine/constants';
-import { nakshatraLabel, planetLabel, signLabel } from '../i18n/labels';
+import { nakshatraLabel, planetLabel, signLabel, t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 
 interface StrengthsPageProps {
   chart: HoroscopeChart;
+  onOpenGuide?: () => void;
 }
 
 type SubTab = 'shadbala' | 'bhava' | 'vimshopaka' | 'ashtakavarga' | 'special';
 
-export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
+export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart, onOpenGuide }) => {
   const lang = chart.preferences.language;
   const [subTab, setSubTab] = useState<SubTab>('shadbala');
   const [prastaraPlanet, setPrastaraPlanet] = useState<SevenPlanetId>('Jupiter');
 
   const tabs: Array<{ id: SubTab; label: string }> = [
-    { id: 'shadbala', label: 'Shadbala' },
-    { id: 'bhava', label: 'Bhava Bala' },
-    { id: 'vimshopaka', label: 'Vimshopaka' },
-    { id: 'ashtakavarga', label: 'Ashtakavarga' },
-    { id: 'special', label: 'Lagnas, Upagrahas & Sphutas' },
+    { id: 'shadbala', label: t(lang, 'shadbala') },
+    { id: 'bhava', label: t(lang, 'bhavaBala') },
+    { id: 'vimshopaka', label: t(lang, 'vimshopaka') },
+    { id: 'ashtakavarga', label: t(lang, 'ashtakavarga') },
+    { id: 'special', label: t(lang, 'specialPoints') },
   ];
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       <div className="flex flex-wrap gap-1.5">
         {tabs.map((tb) => (
           <button
@@ -45,7 +50,7 @@ export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
         <div className="space-y-3.5">
           {/* Visual Ratio Bars */}
           <div className="surface-card rounded-2xl p-4 space-y-2.5">
-            <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>Shadbala Strength Ratio (Rupas / Required)</h3>
+            <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>{t(lang, 'strengthRatio')}</h3>
             <div className="space-y-2">
               {chart.shadbala.map((r) => {
                 const pct = Math.min(100, (r.ratio / 2.0) * 100);
@@ -74,7 +79,7 @@ export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
               <table className="w-full text-xs text-left whitespace-nowrap">
                 <thead className="surface-muted text-[11px] uppercase text-muted-theme">
                   <tr>
-                    <th className="py-2 px-3">Graha</th>
+                    <th className="py-2 px-3">{t(lang, 'graha')}</th>
                     <th className="py-2 px-2">Sthana</th>
                     <th className="py-2 px-2">Dig</th>
                     <th className="py-2 px-2">Kala</th>
@@ -187,18 +192,18 @@ export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
         <div className="space-y-4">
           <div className="surface-card rounded-2xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-theme flex items-center justify-between text-xs">
-              <strong style={{ color: 'var(--saffron)' }}>Sarvashtakavarga & Bhinnashtakavarga</strong>
-              <span className="font-mono font-bold">Total: {chart.ashtakavarga.sarvaTotal} / 337</span>
+              <strong style={{ color: 'var(--saffron)' }}>{t(lang, 'ashtakavarga')} (SAV / BAV)</strong>
+              <span className="font-mono font-bold">{t(lang, 'sum')}: {chart.ashtakavarga.sarvaTotal} / 337</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-center whitespace-nowrap">
                 <thead className="surface-muted text-[11px] text-muted-theme">
                   <tr>
-                    <th className="py-2 px-3 text-left">Planet</th>
+                    <th className="py-2 px-3 text-left">{t(lang, 'graha')}</th>
                     {Array.from({ length: 12 }, (_, i) => (
                       <th key={i} className="py-2 px-1.5">{signLabel(lang, i, true)}</th>
                     ))}
-                    <th className="py-2 px-2">Sum</th>
+                    <th className="py-2 px-2">{t(lang, 'sum')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-main)]">
@@ -268,7 +273,7 @@ export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
               <table className="w-full text-xs text-center whitespace-nowrap">
                 <thead className="surface-muted text-[11px] text-muted-theme">
                   <tr>
-                    <th className="py-1.5 px-3 text-left">From</th>
+                    <th className="py-1.5 px-3 text-left">{t(lang, 'from')}</th>
                     {Array.from({ length: 12 }, (_, i) => (
                       <th key={i} className="py-1.5 px-1.5">{signLabel(lang, i, true)}</th>
                     ))}
@@ -306,18 +311,18 @@ export const StrengthsPage: React.FC<StrengthsPageProps> = ({ chart }) => {
           {(['Lagna', 'Sphuta', 'Upagraha'] as const).map((cat) => (
             <div key={cat} className="surface-card rounded-2xl overflow-hidden">
               <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase tracking-wide" style={{ color: 'var(--saffron)' }}>
-                {cat === 'Lagna' ? 'Special Lagnas' : cat === 'Sphuta' ? 'Classical Sphutas' : 'Upagrahas (Sub-Planets)'}
+                {cat === 'Lagna' ? t(lang, 'specialLagnas') : cat === 'Sphuta' ? t(lang, 'classicalSphutas') : t(lang, 'upagrahas')}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="surface-muted text-[11px] uppercase text-muted-theme">
                     <tr>
-                      <th className="py-2 px-3">Point</th>
-                      <th className="py-2 px-2">Sign</th>
-                      <th className="py-2 px-2">Degree</th>
-                      <th className="py-2 px-2">House</th>
-                      <th className="py-2 px-2">Nakshatra</th>
-                      <th className="py-2 px-3">Meaning</th>
+                      <th className="py-2 px-3">{t(lang, 'point')}</th>
+                      <th className="py-2 px-2">{t(lang, 'sign')}</th>
+                      <th className="py-2 px-2">{t(lang, 'degree')}</th>
+                      <th className="py-2 px-2">{t(lang, 'house')}</th>
+                      <th className="py-2 px-2">{t(lang, 'nakshatra')}</th>
+                      <th className="py-2 px-3">{t(lang, 'meaning')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-main)]">

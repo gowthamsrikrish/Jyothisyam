@@ -3,19 +3,24 @@ import { AppPreferences, BirthData } from '../engine/types';
 import { calculateHoroscope } from '../engine/horoscope';
 import { computeCompatibility } from '../engine/compatibility';
 import { ChartSvg } from '../components/ChartSvg';
+import { t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { HeartHandshake } from 'lucide-react';
 
 interface CompatibilityPageProps {
   charts: BirthData[];
   preferences: AppPreferences;
   activeId: string;
+  onOpenGuide?: () => void;
 }
 
 export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
   charts,
   preferences,
   activeId,
+  onOpenGuide,
 }) => {
+  const lang = preferences.language;
   const [groomId, setGroomId] = useState(activeId);
   const [brideId, setBrideId] = useState(() => charts.find((c) => c.id !== activeId)?.id || activeId);
 
@@ -32,10 +37,13 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       {/* Selector Bar */}
       <div className="surface-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
         <div>
-          <label className="block text-[11px] font-semibold text-muted-theme mb-1">Partner A (Groom / Chart 1)</label>
+          <label className="block text-[11px] font-semibold text-muted-theme mb-1">{t(lang, 'partnerA')}</label>
           <select
             value={groomBirth.id}
             onChange={(e) => setGroomId(e.target.value)}
@@ -58,7 +66,7 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-muted-theme mb-1">Partner B (Bride / Chart 2)</label>
+          <label className="block text-[11px] font-semibold text-muted-theme mb-1">{t(lang, 'partnerB')}</label>
           <select
             value={brideBirth.id}
             onChange={(e) => setBrideId(e.target.value)}
@@ -74,7 +82,7 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
       {/* Mangal Dosha Summary */}
       <div className="surface-muted rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
         <div>
-          <strong style={{ color: 'var(--saffron)' }}>Mangal Dosha Analysis:</strong> {result.mangalDosha.summary}
+          <strong style={{ color: 'var(--saffron)' }}>{t(lang, 'mangalDoshaAnalysis')}:</strong> {result.mangalDosha.summary}
         </div>
         <div className="flex gap-2">
           <span className={`px-2 py-0.5 rounded-full font-bold ${result.mangalDosha.groomActive ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
@@ -89,17 +97,17 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
       {/* Ashtakoota Table */}
       <div className="surface-card rounded-2xl overflow-hidden">
         <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-          Ashtakoota Milan (36 Gunas)
+          {t(lang, 'ashtakootaTitle')}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="surface-muted text-[11px] uppercase text-muted-theme">
               <tr>
-                <th className="py-2 px-3">Koota</th>
-                <th className="py-2 px-2">Partner A</th>
-                <th className="py-2 px-2">Partner B</th>
-                <th className="py-2 px-2 text-center">Score</th>
-                <th className="py-2 px-3">Notes</th>
+                <th className="py-2 px-3">{t(lang, 'koota')}</th>
+                <th className="py-2 px-2">A</th>
+                <th className="py-2 px-2">B</th>
+                <th className="py-2 px-2 text-center">{t(lang, 'score')}</th>
+                <th className="py-2 px-3">{t(lang, 'notes')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-main)]">
@@ -124,7 +132,7 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
       {/* Dashakoota */}
       <div className="surface-card rounded-2xl p-4 space-y-2.5">
         <div className="font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-          Dashakoota (South Indian 10 Poruthams)
+          {t(lang, 'dashakootaTitle')}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {result.dashakoota.map((d) => (

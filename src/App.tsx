@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   Compass,
   Grid3X3,
   HeartHandshake,
@@ -34,8 +35,9 @@ import { JaiminiPage } from './pages/JaiminiPage';
 import { GocharPage } from './pages/GocharPage';
 import { CompatibilityPage } from './pages/CompatibilityPage';
 import { ToolsPage } from './pages/ToolsPage';
+import { GuidePage } from './pages/GuidePage';
 
-type TabId = 'workbench' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'compatibility' | 'tools';
+type TabId = 'workbench' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'compatibility' | 'tools' | 'guide';
 
 const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
   { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
@@ -44,9 +46,10 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
   { id: 'yogas', icon: Sparkles, mobilePrimary: true },
   { id: 'strengths', icon: Activity },
   { id: 'jaimini', icon: Compass },
-  { id: 'gochar', icon: Radar, mobilePrimary: true },
+  { id: 'gochar', icon: Radar },
   { id: 'compatibility', icon: HeartHandshake },
   { id: 'tools', icon: Wrench },
+  { id: 'guide', icon: BookOpen, mobilePrimary: true },
 ];
 
 export default function App() {
@@ -173,7 +176,7 @@ export default function App() {
                   {t(lang, 'appName')}
                 </span>
                 <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full surface-muted border border-theme text-muted-theme font-semibold">
-                  Offline
+                  {t(lang, 'offline')}
                 </span>
               </div>
               <button
@@ -334,9 +337,9 @@ export default function App() {
               onToggleTransit={() => updatePref({ showTransitsInWorkbench: !prefs.showTransitsInWorkbench })}
             />
           )}
-          {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} />}
-          {activeTab === 'dashas' && <DashasPage chart={chart} />}
-          {activeTab === 'strengths' && <StrengthsPage chart={chart} />}
+          {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
+          {activeTab === 'dashas' && <DashasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+          {activeTab === 'strengths' && <StrengthsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
           {activeTab === 'yogas' && (
             <YogasPage
               chart={chart}
@@ -348,12 +351,13 @@ export default function App() {
                   matches,
                 })
               }
+              onOpenGuide={() => setActiveTab('guide')}
             />
           )}
-          {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} />}
-          {activeTab === 'gochar' && <GocharPage chart={chart} />}
+          {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
+          {activeTab === 'gochar' && <GocharPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
           {activeTab === 'compatibility' && (
-            <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} />
+            <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} onOpenGuide={() => setActiveTab('guide')} />
           )}
           {activeTab === 'tools' && (
             <ToolsPage
@@ -362,7 +366,11 @@ export default function App() {
               yogas={yogaState.matches}
               onUpdateEvents={handleUpdateEvents}
               onImportCharts={handleImportCharts}
+              onOpenGuide={() => setActiveTab('guide')}
             />
+          )}
+          {activeTab === 'guide' && (
+            <GuidePage language={lang} onNavigate={(tb) => setActiveTab(tb as TabId)} />
           )}
         </main>
       </div>
@@ -396,7 +404,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3">
           <div className="surface-card w-full max-w-md rounded-2xl shadow-2xl max-h-[85vh] flex flex-col">
             <div className="px-4 py-3 border-b border-theme flex items-center justify-between">
-              <h2 className="font-bold text-sm" style={{ color: 'var(--saffron)' }}>Saved Charts ({charts.length})</h2>
+              <h2 className="font-bold text-sm" style={{ color: 'var(--saffron)' }}>{t(lang, 'charts')} ({charts.length})</h2>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -483,7 +491,7 @@ export default function App() {
             </div>
             <div className="p-4 space-y-3.5 text-xs">
               <div>
-                <label className="block font-semibold text-muted-theme mb-1">Label Language / Script</label>
+                <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'labelLanguage')}</label>
                 <div className="grid grid-cols-3 gap-2">
                   {([['en', 'English'], ['hi', 'हिन्दी / संस्कृत'], ['te', 'తెలుగు']] as const).map(([code, lbl]) => (
                     <button
@@ -502,18 +510,18 @@ export default function App() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-muted-theme mb-1">Chart Style</label>
+                  <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'chartStyle')}</label>
                   <select
                     value={prefs.chartStyle}
                     onChange={(e) => updatePref({ chartStyle: e.target.value as any })}
                     className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card"
                   >
-                    <option value="south">South Indian (Fixed)</option>
-                    <option value="north">North Indian (Diamond)</option>
+                    <option value="south">{t(lang, 'southIndian')}</option>
+                    <option value="north">{t(lang, 'northIndian')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-muted-theme mb-1">Ayanamsha</label>
+                  <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'ayanamsha')}</label>
                   <select
                     value={prefs.ayanamsha}
                     onChange={(e) => updatePref({ ayanamsha: e.target.value as AyanamshaType })}
@@ -529,7 +537,7 @@ export default function App() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-muted-theme mb-1">Lunar Nodes (Rahu/Ketu)</label>
+                  <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'lunarNodes')}</label>
                   <select
                     value={prefs.nodeType}
                     onChange={(e) => updatePref({ nodeType: e.target.value as NodeType })}
@@ -540,7 +548,7 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-muted-theme mb-1">House System</label>
+                  <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'houseSystem')}</label>
                   <select
                     value={prefs.houseSystem}
                     onChange={(e) => updatePref({ houseSystem: e.target.value as HouseSystem })}
@@ -561,7 +569,7 @@ export default function App() {
                     onChange={(e) => updatePref({ showDegreesInChart: e.target.checked })}
                     className="accent-amber-700"
                   />
-                  Show degrees in chart
+                  {t(lang, 'showDegrees')}
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -570,7 +578,7 @@ export default function App() {
                     onChange={(e) => updatePref({ showRetroInChart: e.target.checked })}
                     className="accent-amber-700"
                   />
-                  Show (R) retrograde
+                  {t(lang, 'showRetro')}
                 </label>
               </div>
             </div>
@@ -582,6 +590,7 @@ export default function App() {
       {modalMode.open && (
         <ChartModal
           initial={modalMode.editing}
+          language={lang}
           onSave={handleSaveChart}
           onClose={() => setModalMode({ open: false, editing: null })}
         />

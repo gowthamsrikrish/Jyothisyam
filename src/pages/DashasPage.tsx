@@ -2,10 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { DashaNode, DashaSystemId, HoroscopeChart } from '../engine/types';
 import { computeDasha } from '../engine/dashas';
 import { formatDateShort } from '../engine/julian';
+import { t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { ChevronDown, ChevronRight, Columns } from 'lucide-react';
 
 interface DashasPageProps {
   chart: HoroscopeChart;
+  onOpenGuide?: () => void;
 }
 
 const SYSTEMS: Array<{ id: DashaSystemId; label: string; years: string }> = [
@@ -16,7 +19,8 @@ const SYSTEMS: Array<{ id: DashaSystemId; label: string; years: string }> = [
   { id: 'kalachakra', label: 'Kalachakra', years: 'Chakra' },
 ];
 
-export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
+export const DashasPage: React.FC<DashasPageProps> = ({ chart, onOpenGuide }) => {
+  const lang = chart.preferences.language;
   const [system, setSystem] = useState<DashaSystemId>('vimshottari');
   const [compareMode, setCompareMode] = useState(false);
   const [expandedMd, setExpandedMd] = useState<string | null>(null);
@@ -37,6 +41,9 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       {/* System switcher */}
       <div className="surface-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap gap-1.5">
@@ -62,7 +69,7 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label className="text-muted-theme hidden sm:inline">Ref Date:</label>
+          <label className="text-muted-theme hidden sm:inline">{t(lang, 'refDate')}:</label>
           <input
             type="date"
             value={targetDateStr}
@@ -76,7 +83,7 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
               compareMode ? 'bg-amber-600 text-white border-amber-600' : 'surface-card border-theme'
             }`}
           >
-            <Columns className="w-3.5 h-3.5" /> Compare
+            <Columns className="w-3.5 h-3.5" /> {t(lang, 'compare')}
           </button>
         </div>
       </div>
@@ -129,16 +136,16 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
               </div>
               <div className="text-right text-xs">
                 <div className="font-semibold">{result.applicability}</div>
-                <div className="text-muted-theme">Birth balance: <strong>{result.balanceText}</strong></div>
+                <div className="text-muted-theme">{t(lang, 'birthBalance')}: <strong>{result.balanceText}</strong></div>
               </div>
             </div>
             {result.currentChain.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[11px] font-semibold text-muted-theme">Active ({targetDateStr}):</span>
+                <span className="text-[11px] font-semibold text-muted-theme">{t(lang, 'current')} ({targetDateStr}):</span>
                 {result.currentChain.map((n, i) => (
                   <span key={i} className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-bold">
                     {['MD', 'AD', 'PD', 'SD'][n.level - 1]}: {n.lord}
-                    <span className="font-normal opacity-75 ml-1">till {formatDateShort(n.endDate)}</span>
+                    <span className="font-normal opacity-75 ml-1">{t(lang, 'till')} {formatDateShort(n.endDate)}</span>
                   </span>
                 ))}
               </div>
@@ -165,7 +172,7 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart }) => {
                       <span className="font-bold text-sm">{md.lord}</span>
                       <span className="text-[10px] text-muted-theme">({(md.durationDays / 365.2425).toFixed(1)}y)</span>
                       {activeMd && (
-                        <span className="px-1.5 py-0.5 rounded bg-maroon text-amber-50 text-[10px] font-bold">CURRENT</span>
+                        <span className="px-1.5 py-0.5 rounded bg-maroon text-amber-50 text-[10px] font-bold">{t(lang, 'current')}</span>
                       )}
                     </div>
                     <div className="font-mono text-[11px] text-muted-theme">

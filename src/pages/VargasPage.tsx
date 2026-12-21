@@ -3,15 +3,17 @@ import { HoroscopeChart, VargaCode } from '../engine/types';
 import { VARGA_LIST } from '../engine/vargas';
 import { ChartSvg } from '../components/ChartSvg';
 import { formatDMS } from '../engine/constants';
-import { planetLabel, signLabel } from '../i18n/labels';
+import { planetLabel, signLabel, t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { Grid3X3, LayoutList } from 'lucide-react';
 
 interface VargasPageProps {
   chart: HoroscopeChart;
   onUpdatePref: (patch: Partial<HoroscopeChart['preferences']>) => void;
+  onOpenGuide?: () => void;
 }
 
-export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) => {
+export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref, onOpenGuide }) => {
   const lang = chart.preferences.language;
   const [selectedCode, setSelectedCode] = useState<VargaCode>('D9');
   const [layout, setLayout] = useState<'study' | 'grid'>('study');
@@ -22,6 +24,9 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       {/* Header Controls */}
       <div className="surface-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -32,7 +37,7 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
               layout === 'study' ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
             }`}
           >
-            <LayoutList className="w-3.5 h-3.5" /> Study
+            <LayoutList className="w-3.5 h-3.5" /> {t(lang, 'study')}
           </button>
           <button
             type="button"
@@ -41,7 +46,7 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
               layout === 'grid' ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
             }`}
           >
-            <Grid3X3 className="w-3.5 h-3.5" /> Grid ({visibleList.length})
+            <Grid3X3 className="w-3.5 h-3.5" /> {t(lang, 'grid')} ({visibleList.length})
           </button>
           <label className="inline-flex items-center gap-1.5 text-xs ml-2 cursor-pointer">
             <input
@@ -50,7 +55,7 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
               onChange={(e) => setOnlyShodasha(e.target.checked)}
               className="accent-amber-700"
             />
-            Shodashavarga (16)
+            {t(lang, 'shodashavarga')}
           </label>
         </div>
 
@@ -121,7 +126,7 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
           <div className="surface-card rounded-2xl overflow-hidden">
             <div className="px-4 py-3 border-b border-theme">
               <div className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>
-                {activeVarga.code} ({activeVarga.name}) Placements
+                {activeVarga.code} ({activeVarga.name}) {t(lang, 'placements')}
               </div>
               <div className="text-xs text-muted-theme mt-0.5">
                 {activeVarga.meaning} · Vargottama vs D1: <strong>{activeVarga.vargottamaCount}</strong>
@@ -131,11 +136,11 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref }) =
               <table className="w-full text-xs text-left">
                 <thead className="surface-muted text-[11px] uppercase text-muted-theme">
                   <tr>
-                    <th className="py-2 px-3">Graha</th>
-                    <th className="py-2 px-2">Sign</th>
-                    <th className="py-2 px-2">Scaled °</th>
-                    <th className="py-2 px-2">House</th>
-                    <th className="py-2 px-3">Amsha / Deity</th>
+                    <th className="py-2 px-3">{t(lang, 'graha')}</th>
+                    <th className="py-2 px-2">{t(lang, 'sign')}</th>
+                    <th className="py-2 px-2">{t(lang, 'scaledDeg')}</th>
+                    <th className="py-2 px-2">{t(lang, 'house')}</th>
+                    <th className="py-2 px-3">{t(lang, 'amshaDeity')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-main)]">

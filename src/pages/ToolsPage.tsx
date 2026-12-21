@@ -5,7 +5,8 @@ import { RAM_SHALAKA_GRID, RamShalakaAnswer, lookupRamShalaka } from '../engine/
 import { exportChartsToJson, parseChartsBackupJson } from '../engine/jhdParser';
 import { downloadTextFile, generateHoroscopePdf } from '../utils/export';
 import { formatDMS } from '../engine/constants';
-import { signLabel } from '../i18n/labels';
+import { signLabel, t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { evaluateYogas } from '../engine/yogas';
 import {
   CalendarPlus,
@@ -23,6 +24,7 @@ interface ToolsPageProps {
   yogas: YogaMatch[];
   onUpdateEvents: (events: LifeEvent[]) => void;
   onImportCharts: (imported: BirthData[]) => void;
+  onOpenGuide?: () => void;
 }
 
 type ToolTab = 'events' | 'ramshalaka' | 'reports' | 'longitude' | 'roadmap';
@@ -37,7 +39,9 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   yogas,
   onUpdateEvents,
   onImportCharts,
+  onOpenGuide,
 }) => {
+  const lang = chart.preferences.language;
   const [tab, setTab] = useState<ToolTab>('events');
   const [evTitle, setEvTitle] = useState('');
   const [evDate, setEvDate] = useState('2024-01-15');
@@ -111,13 +115,16 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       <div className="flex flex-wrap gap-1.5">
         {([
-          ['events', 'Life Events'],
-          ['ramshalaka', 'Ram Shalaka'],
-          ['reports', 'PDF & Backup'],
-          ['longitude', 'Longitude Calc'],
-          ['roadmap', 'Phase 2 Roadmap'],
+          ['events', t(lang, 'lifeEvents')],
+          ['ramshalaka', t(lang, 'ramShalaka')],
+          ['reports', t(lang, 'pdfBackup')],
+          ['longitude', t(lang, 'longitudeCalc')],
+          ['roadmap', t(lang, 'roadmap')],
         ] as Array<[ToolTab, string]>).map(([id, label]) => (
           <button
             key={id}
@@ -142,7 +149,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         <div className="space-y-4">
           <form onSubmit={handleAddEvent} className="surface-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-semibold text-muted-theme mb-1">Event Description</label>
+              <label className="block text-[11px] font-semibold text-muted-theme mb-1">{t(lang, 'eventDescription')}</label>
               <input
                 type="text"
                 value={evTitle}
@@ -153,7 +160,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted-theme mb-1">Category</label>
+              <label className="block text-[11px] font-semibold text-muted-theme mb-1">{t(lang, 'category')}</label>
               <select
                 value={evCat}
                 onChange={(e) => setEvCat(e.target.value as LifeEventCategory)}
@@ -177,7 +184,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
           <div className="surface-card rounded-2xl overflow-hidden divide-y divide-[var(--border-main)]">
             {events.length === 0 ? (
-              <div className="p-6 text-center text-xs text-muted-theme">No life events logged yet for {chart.birth.name}.</div>
+              <div className="p-6 text-center text-xs text-muted-theme">{t(lang, 'noEventsYet')} {chart.birth.name}.</div>
             ) : (
               events.map((ev) => (
                 <div key={ev.id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -271,7 +278,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="surface-card rounded-2xl p-4 space-y-3">
             <h3 className="text-sm font-bold flex items-center gap-1.5" style={{ color: 'var(--saffron)' }}>
-              <FileText className="w-4 h-4" /> Offline A4 PDF Horoscope Report
+              <FileText className="w-4 h-4" /> {t(lang, 'pdfTitle')}
             </h3>
             <p className="text-xs text-muted-theme">Choose sections to include in the generated A4 PDF report for <strong>{chart.birth.name}</strong>:</p>
             <div className="grid grid-cols-2 gap-2 text-xs">
@@ -292,12 +299,12 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               onClick={handleGeneratePdf}
               className="w-full py-2.5 rounded-xl bg-maroon text-amber-50 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer hover:opacity-90"
             >
-              <Download className="w-4 h-4" /> Generate & Download PDF Report
+              <Download className="w-4 h-4" /> {t(lang, 'generatePdf')}
             </button>
           </div>
 
           <div className="surface-card rounded-2xl p-4 space-y-3">
-            <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>Local Backup & Restore</h3>
+            <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>{t(lang, 'backupTitle')}</h3>
             <p className="text-xs text-muted-theme">
               All {charts.length} saved chart(s) remain 100% offline on this device. Export a JSON backup anytime or import charts from another device.
             </p>
@@ -307,14 +314,14 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                 onClick={handleExportBackup}
                 className="flex-1 py-2.5 rounded-xl border border-theme surface-muted text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:border-amber-500"
               >
-                <Download className="w-4 h-4" /> Export JSON Backup
+                <Download className="w-4 h-4" /> {t(lang, 'exportJson')}
               </button>
               <button
                 type="button"
                 onClick={() => jsonInputRef.current?.click()}
                 className="flex-1 py-2.5 rounded-xl border border-theme surface-muted text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:border-amber-500"
               >
-                <Upload className="w-4 h-4" /> Import JSON Backup
+                <Upload className="w-4 h-4" /> {t(lang, 'importJson')}
               </button>
               <input ref={jsonInputRef} type="file" accept=".json" className="hidden" onChange={handleImportBackup} />
             </div>
@@ -324,7 +331,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
       {tab === 'longitude' && (
         <div className="surface-card rounded-2xl p-4 max-w-md space-y-3">
-          <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>Sidereal Longitude Converter</h3>
+          <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>{t(lang, 'longitudeTitle')}</h3>
           <input
             type="number"
             step="0.01"

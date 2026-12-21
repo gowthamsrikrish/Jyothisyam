@@ -1,16 +1,18 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { BirthData, CityEntry } from '../engine/types';
+import { BirthData, CityEntry, LanguageCode } from '../engine/types';
 import { formatCityDisplay, searchCities } from '../engine/atlas';
 import { parseJhdFile } from '../engine/jhdParser';
+import { t } from '../i18n/labels';
 import { MapPin, Upload, X } from 'lucide-react';
 
 interface ChartModalProps {
   initial?: BirthData | null;
+  language?: LanguageCode;
   onSave: (data: BirthData) => void;
   onClose: () => void;
 }
 
-export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose }) => {
+export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en', onSave, onClose }) => {
   const [name, setName] = useState(initial?.name ?? '');
   const [gender, setGender] = useState<'M' | 'F' | 'O'>(initial?.gender ?? 'M');
   const [date, setDate] = useState(initial?.date ?? '1995-05-15');
@@ -90,7 +92,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
       <div className="surface-card w-full max-w-lg rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between px-4 py-3 border-b border-theme sticky top-0 surface-card rounded-t-2xl z-10">
           <h2 className="text-base font-bold" style={{ color: 'var(--saffron)' }}>
-            {initial ? 'Edit Birth Chart' : 'New Birth Chart'}
+            {initial ? t(language, 'editBirthChart') : t(language, 'newBirthChart')}
           </h2>
           <div className="flex items-center gap-2">
             <button
@@ -99,7 +101,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-theme hover:opacity-80 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Import .jhd</span>
+              <span>{t(language, 'importJhd')}</span>
             </button>
             <input ref={fileRef} type="file" accept=".jhd,.txt" className="hidden" onChange={handleJhdImport} />
             <button
@@ -122,7 +124,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
 
           <div className="grid grid-cols-3 gap-2.5">
             <div className="col-span-2">
-              <label className="block text-xs font-semibold mb-1 text-muted-theme">Full Name</label>
+              <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'fullName')}</label>
               <input
                 type="text"
                 value={name}
@@ -133,22 +135,22 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1 text-muted-theme">Gender</label>
+              <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'gender')}</label>
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as 'M' | 'F' | 'O')}
                 className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card text-sm focus:outline-none"
               >
-                <option value="M">Male</option>
-                <option value="F">Female</option>
-                <option value="O">Other</option>
+                <option value="M">{t(language, 'male')}</option>
+                <option value="F">{t(language, 'female')}</option>
+                <option value="O">{t(language, 'other')}</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-semibold mb-1 text-muted-theme">Birth Date</label>
+              <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'birthDate')}</label>
               <input
                 type="date"
                 value={date}
@@ -158,7 +160,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1 text-muted-theme">Birth Time (HH:MM:SS)</label>
+              <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'birthTime')}</label>
               <input
                 type="time"
                 step="1"
@@ -173,7 +175,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
           {/* Offline Atlas Search */}
           <div className="relative">
             <label className="block text-xs font-semibold mb-1 text-muted-theme">
-              Birth Place <span className="font-normal opacity-75">(Offline Atlas · 2,796 cities)</span>
+              {t(language, 'birthPlace')} <span className="font-normal opacity-75">(2,796)</span>
             </label>
             <div className="relative">
               <MapPin className="w-4 h-4 absolute left-3 top-2.5 text-muted-theme" />
@@ -210,7 +212,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">Latitude (+N)</label>
+              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">{t(language, 'latitude')}</label>
               <input
                 type="number"
                 step="0.0001"
@@ -220,7 +222,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">Longitude (+E)</label>
+              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">{t(language, 'longitude')}</label>
               <input
                 type="number"
                 step="0.0001"
@@ -230,7 +232,7 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">Timezone / IANA</label>
+              <label className="block text-[11px] font-semibold mb-1 text-muted-theme">{t(language, 'timezoneIana')}</label>
               <input
                 type="text"
                 value={timezone}
@@ -258,13 +260,13 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, onSave, onClose
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-sm font-medium border border-theme hover:opacity-80 cursor-pointer"
             >
-              Cancel
+              {t(language, 'cancel')}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-xl text-sm font-semibold text-amber-50 bg-maroon hover:opacity-90 transition cursor-pointer"
             >
-              Save Chart
+              {t(language, 'saveChart')}
             </button>
           </div>
         </form>

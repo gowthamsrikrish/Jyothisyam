@@ -4,14 +4,16 @@ import { ALL_PLANETS, formatDMS } from '../engine/constants';
 import { computeTransitOverlay, searchTransitEvents } from '../engine/gochar';
 import { formatDateShort } from '../engine/julian';
 import { ChartSvg } from '../components/ChartSvg';
-import { nakshatraLabel, planetLabel, signLabel } from '../i18n/labels';
+import { nakshatraLabel, planetLabel, signLabel, t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { Calendar, Radar } from 'lucide-react';
 
 interface GocharPageProps {
   chart: HoroscopeChart;
+  onOpenGuide?: () => void;
 }
 
-export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
+export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) => {
   const lang = chart.preferences.language;
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [searchDays, setSearchDays] = useState(180);
@@ -26,10 +28,13 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       <div className="surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
-          <label className="font-semibold">Transit Date:</label>
+          <label className="font-semibold">{t(lang, 'transitDate')}:</label>
           <input
             type="date"
             value={dateStr}
@@ -41,7 +46,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
             onClick={() => setDateStr(new Date().toISOString().slice(0, 10))}
             className="px-2.5 py-1.5 rounded-lg border border-theme surface-muted font-semibold cursor-pointer"
           >
-            Today
+            {t(lang, 'today')}
           </button>
         </div>
 
@@ -81,18 +86,18 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
 
         <div className="surface-card rounded-2xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-theme font-bold text-xs uppercase" style={{ color: 'var(--saffron)' }}>
-            Transit Details, Vedha & Ashtakavarga Score
+            {t(lang, 'transitDetails')}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left whitespace-nowrap">
               <thead className="surface-muted text-[11px] text-muted-theme uppercase">
                 <tr>
-                  <th className="py-2 px-3">Graha</th>
-                  <th className="py-2 px-2">Sign (Deg)</th>
+                  <th className="py-2 px-3">{t(lang, 'graha')}</th>
+                  <th className="py-2 px-2">{t(lang, 'sign')} (°)</th>
                   <th className="py-2 px-2">H(L)</th>
                   <th className="py-2 px-2">H(Mo)</th>
                   <th className="py-2 px-2">BAV/SAV</th>
-                  <th className="py-2 px-3">Gochar</th>
+                  <th className="py-2 px-3">{t(lang, 'gochar')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-main)]">
@@ -119,12 +124,12 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
                             </span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-                              Favorable
+                              {t(lang, 'favorable')}
                             </span>
                           )
                         ) : (
                           <span className="px-2 py-0.5 rounded-full surface-muted text-muted-theme text-[10px]">
-                            Neutral/Mixed
+                            {t(lang, 'neutralMixed')}
                           </span>
                         )}
                       </td>
@@ -142,7 +147,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold flex items-center gap-1.5" style={{ color: 'var(--saffron)' }}>
             <Radar className="w-4 h-4" />
-            Upcoming Transit Search (Ingresses, Nakshatras, Stations, Conjunctions)
+            {t(lang, 'upcomingTransits')}
           </h3>
           <div className="flex items-center gap-2 text-xs">
             <select
@@ -150,17 +155,17 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart }) => {
               onChange={(e) => setSearchDays(Number(e.target.value))}
               className="px-2.5 py-1.5 rounded-lg border border-theme surface-card text-xs"
             >
-              <option value={30}>Next 30 days</option>
-              <option value={90}>Next 90 days</option>
-              <option value={180}>Next 6 months</option>
-              <option value={365}>Next 1 year</option>
+              <option value={30}>30d</option>
+              <option value={90}>90d</option>
+              <option value={180}>180d</option>
+              <option value={365}>365d</option>
             </select>
             <button
               type="button"
               onClick={handleSearch}
               className="px-4 py-1.5 rounded-lg bg-maroon text-amber-50 font-semibold cursor-pointer"
             >
-              Search Transits
+              {t(lang, 'searchTransits')}
             </button>
           </div>
         </div>

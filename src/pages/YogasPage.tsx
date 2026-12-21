@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { HoroscopeChart, YogaMatch } from '../engine/types';
 import { TOTAL_YOGA_RULE_COUNT, evaluateYogas } from '../engine/yogas';
+import { t } from '../i18n/labels';
+import { HelpTipBanner } from '../components/HelpTipBanner';
 import { Search, Sparkles } from 'lucide-react';
 
 interface YogasPageProps {
@@ -8,6 +10,7 @@ interface YogasPageProps {
   calculatedForId: string | null;
   yogas: YogaMatch[];
   onCalculate: (matches: YogaMatch[]) => void;
+  onOpenGuide?: () => void;
 }
 
 export const YogasPage: React.FC<YogasPageProps> = ({
@@ -15,7 +18,9 @@ export const YogasPage: React.FC<YogasPageProps> = ({
   calculatedForId,
   yogas,
   onCalculate,
+  onOpenGuide,
 }) => {
+  const lang = chart.preferences.language;
   const [category, setCategory] = useState<string>('All');
   const [nature, setNature] = useState<string>('All');
   const [search, setSearch] = useState('');
@@ -46,14 +51,17 @@ export const YogasPage: React.FC<YogasPageProps> = ({
 
   return (
     <div className="space-y-4">
+      {onOpenGuide && (
+        <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
+      )}
       <div className="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--saffron)' }}>
             <Sparkles className="w-4 h-4" />
-            Classical Yoga Engine
+            {t(lang, 'yogasTitle')}
           </h3>
           <p className="text-xs text-muted-theme mt-0.5">
-            Clean-room library of <strong>{TOTAL_YOGA_RULE_COUNT}+</strong> verified classical rules from BPHS, Phaladeepika, Jataka Parijata & Uttara Kalamrita (including 144 Bhava-lord placements).
+            <strong>{TOTAL_YOGA_RULE_COUNT}+</strong> BPHS / Phaladeepika / Jataka Parijata / Uttara Kalamrita (144 Bhava-lord rules)
           </p>
         </div>
         <button
@@ -61,16 +69,16 @@ export const YogasPage: React.FC<YogasPageProps> = ({
           onClick={handleRun}
           className="px-5 py-2.5 rounded-xl bg-maroon text-amber-50 text-xs font-bold hover:opacity-90 transition cursor-pointer shadow-sm"
         >
-          {isFresh ? 'Recalculate Yogas' : 'Calculate Yogas'}
+          {isFresh ? t(lang, 'recalculateYogas') : t(lang, 'calculateYogas')}
         </button>
       </div>
 
       {!isFresh && yogas.length === 0 ? (
         <div className="surface-card rounded-2xl p-10 text-center space-y-2">
           <Sparkles className="w-8 h-8 mx-auto opacity-50" style={{ color: 'var(--saffron)' }} />
-          <div className="text-sm font-bold">Ready to scan {chart.birth.name}</div>
+          <div className="text-sm font-bold">{t(lang, 'yogasReady')}: {chart.birth.name}</div>
           <p className="text-xs text-muted-theme max-w-md mx-auto">
-            Yogas are evaluated on demand for speed. Press <strong>Calculate Yogas</strong> above to inspect every active Raja, Dhana, Nabhasa, Parivartana, Chandra/Surya, Dosha & Bhava-lord Yoga.
+            {t(lang, 'yogasPrompt')}
           </p>
         </div>
       ) : (
@@ -83,7 +91,7 @@ export const YogasPage: React.FC<YogasPageProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search yogas, planets, or effects..."
+                placeholder={t(lang, 'searchYogasPlaceholder')}
                 className="w-full pl-8 pr-3 py-2 rounded-xl border border-theme surface-card text-xs"
               />
             </div>
@@ -93,7 +101,7 @@ export const YogasPage: React.FC<YogasPageProps> = ({
               className="px-3 py-2 rounded-xl border border-theme surface-card text-xs"
             >
               {categories.map((c) => (
-                <option key={c} value={c}>{c === 'All' ? `All Categories (${yogas.length})` : c}</option>
+                <option key={c} value={c}>{c === 'All' ? `${t(lang, 'allCategories')} (${yogas.length})` : c}</option>
               ))}
             </select>
             <select
@@ -101,16 +109,16 @@ export const YogasPage: React.FC<YogasPageProps> = ({
               onChange={(e) => setNature(e.target.value)}
               className="px-3 py-2 rounded-xl border border-theme surface-card text-xs"
             >
-              <option value="All">All Natures</option>
-              <option value="Benefic">Benefic</option>
-              <option value="Mixed">Mixed</option>
-              <option value="Challenging">Challenging</option>
+              <option value="All">{t(lang, 'allNatures')}</option>
+              <option value="Benefic">{t(lang, 'benefic')}</option>
+              <option value="Mixed">{t(lang, 'mixed')}</option>
+              <option value="Challenging">{t(lang, 'challenging')}</option>
             </select>
           </div>
 
           <div className="text-xs text-muted-theme">
-            Showing <strong>{filtered.length}</strong> active yoga{filtered.length === 1 ? '' : 's'}
-            {!isFresh && <span className="ml-2 text-amber-700 dark:text-amber-400 font-semibold">(Birth details changed — click Recalculate)</span>}
+            {t(lang, 'showing')} <strong>{filtered.length}</strong> {t(lang, 'activeYogas')}
+            {!isFresh && <span className="ml-2 text-amber-700 dark:text-amber-400 font-semibold">({t(lang, 'yogasStale')})</span>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
