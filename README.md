@@ -4,6 +4,21 @@
 
 ---
 
+## Download Android APK
+
+> **Requires Android 7.0+ (API 24+) · ~4.7 MB · 100% Offline**
+
+- **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
+- **Direct APK (from `releases/JyotishSutra-v1.0-debug.apk`):** [Download `JyotishSutra-v1.0-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v1.0-debug.apk)
+
+### Install on Android
+1. Tap the download link above on your Android phone.
+2. Open the downloaded **`JyotishSutra-v1.0-debug.apk`**.
+3. If prompted, enable **Allow from this source** for your browser/Files app.
+4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
+
+---
+
 ## Key Features Included
 
 ### Core Charts & Birth Details
