@@ -1,0 +1,18 @@
+{
+  "name": "JyotishSutra — Vedic Astrology",
+  "short_name": "JyotishSutra",
+  "description": "Offline Vedic astrology workbench with North/South Indian charts, Shodashavargas, 5+ Dasha systems, Shadbala, Ashtakavarga, Jaimini, Yogas, Gochar & Compatibility.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF5EB",
+  "theme_color": "#7C2D12",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

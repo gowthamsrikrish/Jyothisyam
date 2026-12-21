@@ -1,0 +1,407 @@
+import React, { useMemo, useState } from 'react';
+import { HoroscopeChart, LanguageCode } from '../engine/types';
+import { ChartPlanetItem, ChartSvg } from '../components/ChartSvg';
+import { formatDMS } from '../engine/constants';
+import { formatDateShort } from '../engine/julian';
+import { computeDasha } from '../engine/dashas';
+import { computeTransitOverlay } from '../engine/gochar';
+import {
+  MASA_NAMES,
+  NITYA_YOGA_NAMES,
+  TITHI_NAMES,
+  VARA_NAMES,
+  nakshatraLabel,
+  planetLabel,
+  signLabel,
+  t,
+} from '../i18n/labels';
+import { Sparkles, Sun, Sunrise, Sunset, Clock, Compass } from 'lucide-react';
+
+interface WorkbenchPageProps {
+  chart: HoroscopeChart;
+  onNavigate: (tab: string) => void;
+  onToggleTransit: () => void;
+}
+
+function dignityBadgeClass(dignity: string): string {
+  switch (dignity) {
+    case 'Exalted':
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+    case 'Moolatrikona':
+    case 'Own':
+      return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
+    case 'GreatFriend':
+    case 'Friend':
+      return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
+    case 'Debilitated':
+      return 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
+    case 'Enemy':
+    case 'GreatEnemy':
+      return 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30';
+    default:
+      return 'bg-stone-500/10 text-stone-600 dark:text-stone-300 border-stone-500/20';
+  }
+}
+
+export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
+  chart,
+  onNavigate,
+  onToggleTransit,
+}) => {
+  const lang: LanguageCode = chart.preferences.language;
+  const [selectedHouse, setSelectedHouse] = useState<number | null>(null);
+  const [showArudhas, setShowArudhas] = useState(true);
+
+  const vimshottari = useMemo(() => computeDasha(chart, 'vimshottari', new Date(), 3), [chart]);
+  const transit = useMemo(
+    () => (chart.preferences.showTransitsInWorkbench ? computeTransitOverlay(chart, new Date()) : null),
+    [chart],
+  );
+
+  const d1Planets: ChartPlanetItem[] = chart.planetList.map((p) => ({
+    id: p.id,
+    sign: p.sign,
+    house: p.house,
+    deg: p.degreeInSign,
+    isRetrograde: p.isRetrograde,
+    isCombust: p.isCombust,
+    isVargottama: p.isVargottama,
+  }));
+
+  const transitItems: ChartPlanetItem[] | undefined = transit
+    ? (Object.keys(transit.planets) as Array<keyof typeof transit.planets>).map((pid) => ({
+        id: pid,
+        sign: transit.planets[pid].sign,
+        house: transit.planets[pid].houseFromLagna,
+        isTransit: true,
+      }))
+    : undefined;
+
+  const d9 = chart.vargas.D9;
+  const d9Planets: ChartPlanetItem[] = chart.planetList.map((p) => ({
+    id: p.id,
+    sign: d9.planets[p.id].sign,
+    house: d9.planets[p.id].house,
+    deg: d9.planets[p.id].deg,
+    isRetrograde: p.isRetrograde,
+    isVargottama: p.isVargottama,
+  }));
+
+  const d7 = chart.vargas.D7;
+  const d7Planets: ChartPlanetItem[] = chart.planetList.map((p) => ({
+    id: p.id,
+    sign: d7.planets[p.id].sign,
+    house: d7.planets[p.id].house,
+    deg: d7.planets[p.id].deg,
+    isRetrograde: p.isRetrograde,
+  }));
+
+  const badgesBySign = useMemo(() => {
+    if (!showArudhas) return undefined;
+    const map: Record<number, string[]> = {};
+    for (const a of chart.jaimini.arudhaPadas) {
+      if (a.code === 'AL' || a.code === 'UL') {
+        if (!map[a.sign]) map[a.sign] = [];
+        map[a.sign].push(a.code);
+      }
+    }
+    return map;
+  }, [chart.jaimini.arudhaPadas, showArudhas]);
+
+  return (
+    <div className="space-y-4">
+      {/* Quick summary strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="surface-card rounded-xl px-3 py-2.5">
+          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'lagna')}</div>
+          <div className="text-sm font-bold mt-0.5" style={{ color: 'var(--saffron)' }}>
+            {signLabel(lang, chart.lagnaSign)} · {formatDMS(chart.lagnaDegreeInSign, false)}
+          </div>
+          <div className="text-[10px] text-muted-theme">
+            {nakshatraLabel(lang, chart.lagnaNakshatraIndex)} (P{chart.lagnaNakshatraPada})
+          </div>
+        </div>
+        <div className="surface-card rounded-xl px-3 py-2.5">
+          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'moonRashi')}</div>
+          <div className="text-sm font-bold mt-0.5">
+            {signLabel(lang, chart.moonSign)}
+          </div>
+          <div className="text-[10px] text-muted-theme">
+            {nakshatraLabel(lang, chart.panchang.nakshatraIndex)} (P{chart.panchang.nakshatraPada})
+          </div>
+        </div>
+        <div className="surface-card rounded-xl px-3 py-2.5">
+          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'runningDasha')}</div>
+          <div className="text-sm font-bold mt-0.5 truncate">
+            {vimshottari.currentChain.map((n) => planetLabel(lang, n.lord as any, true)).join(' / ') || '—'}
+          </div>
+          <div className="text-[10px] text-muted-theme truncate">
+            Bal: {vimshottari.balanceText}
+          </div>
+        </div>
+        <div className="surface-card rounded-xl px-3 py-2.5">
+          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'ayanamshaLmt')}</div>
+          <div className="text-sm font-bold mt-0.5">
+            {chart.ayanamshaValue.toFixed(4)}°
+          </div>
+          <div className="text-[10px] text-muted-theme truncate">
+            {chart.preferences.ayanamsha.toUpperCase()} · LMT {chart.localMeanTimeStr.slice(0, 5)}
+          </div>
+        </div>
+      </div>
+
+      {/* Chart overlay toggles */}
+      <div className="no-print flex flex-wrap items-center gap-2 text-xs">
+        <button
+          type="button"
+          onClick={onToggleTransit}
+          className={`px-3 py-1.5 rounded-full border font-semibold transition cursor-pointer ${
+            chart.preferences.showTransitsInWorkbench
+              ? 'bg-sky-600 text-white border-sky-600'
+              : 'surface-card border-theme hover:border-amber-500/60'
+          }`}
+        >
+          {t(lang, 'overlayTransits')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowArudhas((v) => !v)}
+          className={`px-3 py-1.5 rounded-full border font-semibold transition cursor-pointer ${
+            showArudhas
+              ? 'bg-teal-700 text-white border-teal-700'
+              : 'surface-card border-theme hover:border-amber-500/60'
+          }`}
+        >
+          {t(lang, 'arudhaBadges')}
+        </button>
+        <span className="text-[11px] text-muted-theme ml-auto hidden sm:inline">
+          {t(lang, 'prarabdhaGraha')}: <strong className="text-amber-700 dark:text-amber-400">{planetLabel(lang, chart.prarabdhaGraha.lord)}</strong> (H{chart.prarabdhaGraha.house})
+        </span>
+      </div>
+
+      {/* Main 3-Chart Workbench: D1, D9, D7 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <ChartSvg
+          title={t(lang, 'rashi')}
+          subtitle={`${chart.birth.date} · ${chart.birth.time}`}
+          style={chart.preferences.chartStyle}
+          language={lang}
+          lagnaSign={chart.lagnaSign}
+          planets={d1Planets}
+          transitPlanets={transitItems}
+          savBySign={chart.ashtakavarga.sav}
+          badgesBySign={badgesBySign}
+          showDegrees={chart.preferences.showDegreesInChart}
+          showRetro={chart.preferences.showRetroInChart}
+          selectedHouse={selectedHouse}
+          onSelectHouse={(h) => setSelectedHouse(h === selectedHouse ? null : h)}
+        />
+        <ChartSvg
+          title={t(lang, 'navamsha')}
+          subtitle="Spouse · Dharma · Inner Strength"
+          style={chart.preferences.chartStyle}
+          language={lang}
+          lagnaSign={d9.lagnaSign}
+          planets={d9Planets}
+          showDegrees={false}
+          showRetro={chart.preferences.showRetroInChart}
+        />
+        <ChartSvg
+          title={t(lang, 'saptamsha')}
+          subtitle="Progeny · Creativity"
+          style={chart.preferences.chartStyle}
+          language={lang}
+          lagnaSign={d7.lagnaSign}
+          planets={d7Planets}
+          showDegrees={false}
+          showRetro={chart.preferences.showRetroInChart}
+        />
+      </div>
+
+      {/* Selected house quick detail */}
+      {selectedHouse && (
+        <div className="surface-muted rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <strong>House {selectedHouse}</strong> ({signLabel(lang, (chart.lagnaSign + selectedHouse - 1) % 12)}) ·
+            Lord: <strong>{planetLabel(lang, chart.houses[selectedHouse - 1].lord)}</strong> ·
+            SAV Bindus: <strong>{chart.ashtakavarga.sav[(chart.lagnaSign + selectedHouse - 1) % 12]}</strong> ·
+            Bhava Bala: <strong>{chart.bhavaBala[selectedHouse - 1].totalRupas} Rupas</strong>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedHouse(null)}
+            className="text-[11px] font-semibold underline cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {/* Planet Details Table */}
+      <div className="surface-card rounded-2xl overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-theme flex items-center justify-between">
+          <h3 className="text-sm font-bold flex items-center gap-1.5">
+            <Compass className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
+            <span>{t(lang, 'planets')} (Sidereal · {chart.ayanamshaName})</span>
+          </h3>
+          <span className="text-[10px] text-muted-theme">R=Retro · ^=Combust · *=Vargottama · MB=Mrityu Bhaga</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left whitespace-nowrap">
+            <thead className="surface-muted text-[11px] text-muted-theme uppercase">
+              <tr>
+                <th className="py-2 px-3">{t(lang, 'graha')}</th>
+                <th className="py-2 px-2">{t(lang, 'sign')}</th>
+                <th className="py-2 px-2">{t(lang, 'degree')}</th>
+                <th className="py-2 px-2">H</th>
+                <th className="py-2 px-2">{t(lang, 'nakshatra')} (P)</th>
+                <th className="py-2 px-2">D9</th>
+                <th className="py-2 px-2">{t(lang, 'dignity')}</th>
+                <th className="py-2 px-2">{t(lang, 'baladi')}</th>
+                <th className="py-2 px-3">{t(lang, 'marks')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-main)]">
+              <tr className="bg-amber-500/5">
+                <td className="py-2 px-3 font-bold" style={{ color: 'var(--saffron)' }}>{t(lang, 'lagna')}</td>
+                <td className="py-2 px-2 font-medium">{signLabel(lang, chart.lagnaSign)}</td>
+                <td className="py-2 px-2 font-mono">{formatDMS(chart.lagnaDegreeInSign)}</td>
+                <td className="py-2 px-2">1</td>
+                <td className="py-2 px-2">{nakshatraLabel(lang, chart.lagnaNakshatraIndex)} ({chart.lagnaNakshatraPada})</td>
+                <td className="py-2 px-2">{signLabel(lang, d9.lagnaSign)}</td>
+                <td className="py-2 px-2 text-muted-theme">Asc</td>
+                <td className="py-2 px-2 text-muted-theme">—</td>
+                <td className="py-2 px-3 text-muted-theme">Chalit {chart.preferences.houseSystem}</td>
+              </tr>
+              {chart.planetList.map((p) => (
+                <tr key={p.id} className="hover:bg-amber-500/5 transition">
+                  <td className="py-2 px-3 font-bold">{planetLabel(lang, p.id)}</td>
+                  <td className="py-2 px-2">{signLabel(lang, p.sign)}</td>
+                  <td className="py-2 px-2 font-mono">{formatDMS(p.degreeInSign)}</td>
+                  <td className="py-2 px-2 font-semibold">{p.house}</td>
+                  <td className="py-2 px-2">
+                    {nakshatraLabel(lang, p.nakshatraIndex)} ({p.nakshatraPada})
+                    <span className="text-[10px] text-muted-theme ml-1">· {planetLabel(lang, p.nakshatraLord, true)}</span>
+                  </td>
+                  <td className="py-2 px-2">{signLabel(lang, p.navamshaSign)}</td>
+                  <td className="py-2 px-2">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${dignityBadgeClass(p.dignity)}`}>
+                      {p.dignity}
+                    </span>
+                  </td>
+                  <td className="py-2 px-2 text-muted-theme">{p.baladiAvastha.split(' ')[0]}</td>
+                  <td className="py-2 px-3 space-x-1">
+                    {p.isRetrograde && p.id !== 'Rahu' && p.id !== 'Ketu' && (
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">R</span>
+                    )}
+                    {p.isCombust && (
+                      <span className="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-700 dark:text-orange-300 text-[10px] font-bold">^</span>
+                    )}
+                    {p.isVargottama && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">V</span>
+                    )}
+                    {p.isPushkaraNavamsha && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold">PN</span>
+                    )}
+                    {p.isMrityuBhaga && (
+                      <span className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-bold">MB</span>
+                    )}
+                    {p.inPlanetaryWarWith && (
+                      <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold">War</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Panchang + Running Dasha Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div className="surface-card rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold flex items-center gap-1.5">
+              <Sun className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
+              <span>{t(lang, 'birthPanchang')}</span>
+            </h3>
+            <span className="text-[11px] font-semibold text-muted-theme">
+              {chart.panchang.samvatsaraName} · {MASA_NAMES[lang][chart.panchang.masaIndex]}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="surface-muted rounded-xl p-2.5">
+              <div className="text-[10px] text-muted-theme font-semibold">Tithi</div>
+              <div className="font-bold">{TITHI_NAMES[lang][chart.panchang.tithiIndex]}</div>
+              <div className="text-[10px] text-muted-theme">{chart.panchang.tithiPercentLeft}% remaining</div>
+            </div>
+            <div className="surface-muted rounded-xl p-2.5">
+              <div className="text-[10px] text-muted-theme font-semibold">Vara (Day)</div>
+              <div className="font-bold">{VARA_NAMES[lang][chart.panchang.varaIndex]}</div>
+              <div className="text-[10px] text-muted-theme">Lord: {planetLabel(lang, chart.panchang.varaLord)}</div>
+            </div>
+            <div className="surface-muted rounded-xl p-2.5">
+              <div className="text-[10px] text-muted-theme font-semibold">Nakshatra</div>
+              <div className="font-bold">{nakshatraLabel(lang, chart.panchang.nakshatraIndex)} (P{chart.panchang.nakshatraPada})</div>
+              <div className="text-[10px] text-muted-theme">{chart.panchang.nakshatraPercentLeft}% left</div>
+            </div>
+            <div className="surface-muted rounded-xl p-2.5">
+              <div className="text-[10px] text-muted-theme font-semibold">Yoga · Karana</div>
+              <div className="font-bold">{NITYA_YOGA_NAMES[lang][chart.panchang.yogaIndex]}</div>
+              <div className="text-[10px] text-muted-theme">{chart.panchang.karanaName}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 text-muted-theme">
+            <span className="inline-flex items-center gap-1"><Sunrise className="w-3.5 h-3.5 text-amber-600" /> {chart.panchang.sunriseLocal}</span>
+            <span className="inline-flex items-center gap-1"><Sunset className="w-3.5 h-3.5 text-orange-600" /> {chart.panchang.sunsetLocal}</span>
+            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Rahu Kaal: {chart.panchang.rahuKaal[0]}–{chart.panchang.rahuKaal[1]}</span>
+          </div>
+        </div>
+
+        <div className="surface-card rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
+              <span>Vimshottari {t(lang, 'runningDasha')}</span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('dashas')}
+              className="text-xs font-semibold hover:underline cursor-pointer"
+              style={{ color: 'var(--saffron)' }}
+            >
+              Open 5 Dashas →
+            </button>
+          </div>
+          <div className="space-y-1.5">
+            {vimshottari.currentChain.map((node, i) => (
+              <div key={i} className="surface-muted rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-muted-theme mr-2">
+                    {['MD', 'AD', 'PD', 'SD'][node.level - 1]}
+                  </span>
+                  <span className="font-bold">{planetLabel(lang, node.lord as any)}</span>
+                </div>
+                <div className="font-mono text-[11px] text-muted-theme">
+                  {formatDateShort(node.startDate)} → {formatDateShort(node.endDate)}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {['yogas', 'strengths', 'jaimini', 'gochar'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => onNavigate(tab)}
+                className="px-2.5 py-1 rounded-lg border border-theme surface-card text-[11px] font-semibold hover:border-amber-600/50 cursor-pointer capitalize"
+              >
+                {t(lang, tab)} →
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

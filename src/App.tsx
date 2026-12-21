@@ -1,0 +1,591 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  Compass,
+  Grid3X3,
+  HeartHandshake,
+  LayoutDashboard,
+  Moon,
+  Plus,
+  Radar,
+  Settings,
+  Sparkles,
+  Sun,
+  Timer,
+  Trash2,
+  Wrench,
+  Clock,
+  Pencil,
+  X,
+} from 'lucide-react';
+import { AppPreferences, AyanamshaType, BirthData, HouseSystem, LanguageCode, LifeEvent, NodeType, YogaMatch } from './engine/types';
+import { calculateHoroscope, createNowBirthData } from './engine/horoscope';
+import { shiftBirthDateTime } from './engine/julian';
+import { loadActiveChartId, loadCharts, loadPreferences, saveActiveChartId, saveCharts, savePreferences } from './utils/storage';
+import { t } from './i18n/labels';
+import { ChartModal } from './components/ChartModal';
+import { RectifyBar } from './components/RectifyBar';
+import { WorkbenchPage } from './pages/WorkbenchPage';
+import { VargasPage } from './pages/VargasPage';
+import { DashasPage } from './pages/DashasPage';
+import { StrengthsPage } from './pages/StrengthsPage';
+import { YogasPage } from './pages/YogasPage';
+import { JaiminiPage } from './pages/JaiminiPage';
+import { GocharPage } from './pages/GocharPage';
+import { CompatibilityPage } from './pages/CompatibilityPage';
+import { ToolsPage } from './pages/ToolsPage';
+
+type TabId = 'workbench' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'compatibility' | 'tools';
+
+const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
+  { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
+  { id: 'vargas', icon: Grid3X3, mobilePrimary: true },
+  { id: 'dashas', icon: Timer, mobilePrimary: true },
+  { id: 'yogas', icon: Sparkles, mobilePrimary: true },
+  { id: 'strengths', icon: Activity },
+  { id: 'jaimini', icon: Compass },
+  { id: 'gochar', icon: Radar, mobilePrimary: true },
+  { id: 'compatibility', icon: HeartHandshake },
+  { id: 'tools', icon: Wrench },
+];
+
+export default function App() {
+  const [charts, setCharts] = useState<BirthData[]>(() => loadCharts());
+  const [prefs, setPrefs] = useState<AppPreferences>(() => loadPreferences());
+  const [activeId, setActiveId] = useState<string>(() => {
+    const list = loadCharts();
+    return loadActiveChartId(list[0]?.id ?? '');
+  });
+  const [activeTab, setActiveTab] = useState<TabId>('workbench');
+  const [rectifyDraft, setRectifyDraft] = useState<{ date: string; time: string } | null>(null);
+  const [showRectify, setShowRectify] = useState(false);
+  const [modalMode, setModalMode] = useState<{ open: boolean; editing: BirthData | null }>({ open: false, editing: null });
+  const [showSettings, setShowSettings] = useState(false);
+  const [showChartList, setShowChartList] = useState(false);
+  const [yogaState, setYogaState] = useState<{ key: string | null; matches: YogaMatch[] }>({ key: null, matches: [] });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', prefs.theme === 'dark');
+    savePreferences(prefs);
+  }, [prefs]);
+
+  useEffect(() => {
+    saveCharts(charts);
+  }, [charts]);
+
+  useEffect(() => {
+    saveActiveChartId(activeId);
+  }, [activeId]);
+
+  const savedActiveBirth = useMemo(
+    () => charts.find((c) => c.id === activeId) || charts[0],
+    [charts, activeId],
+  );
+
+  const effectiveBirth = useMemo<BirthData>(() => {
+    if (!rectifyDraft) return savedActiveBirth;
+    return { ...savedActiveBirth, date: rectifyDraft.date, time: rectifyDraft.time };
+  }, [savedActiveBirth, rectifyDraft]);
+
+  const chart = useMemo(
+    () => calculateHoroscope(effectiveBirth, prefs),
+    [effectiveBirth, prefs],
+  );
+
+  const updatePref = (patch: Partial<AppPreferences>) => setPrefs((p) => ({ ...p, ...patch }));
+
+  const handleSaveChart = (data: BirthData) => {
+    setCharts((prev) => {
+      const exists = prev.some((c) => c.id === data.id);
+      return exists ? prev.map((c) => (c.id === data.id ? data : c)) : [data, ...prev];
+    });
+    setActiveId(data.id);
+    setRectifyDraft(null);
+    setModalMode({ open: false, editing: null });
+  };
+
+  const handleDeleteChart = (id: string) => {
+    if (charts.length <= 1) return;
+    const next = charts.filter((c) => c.id !== id);
+    setCharts(next);
+    if (activeId === id) {
+      setActiveId(next[0].id);
+      setRectifyDraft(null);
+    }
+  };
+
+  const handleNowPrashna = () => {
+    const nowChart = createNowBirthData(
+      savedActiveBirth.latitude,
+      savedActiveBirth.longitude,
+      `Prashna · ${savedActiveBirth.placeName.split(',')[0]}`,
+      savedActiveBirth.timezone,
+    );
+    setCharts((prev) => [nowChart, ...prev.filter((c) => !c.id.startsWith('now_')).slice(0, 29)]);
+    setActiveId(nowChart.id);
+    setRectifyDraft(null);
+    setActiveTab('workbench');
+  };
+
+  const handleRectifyStep = (deltaSeconds: number) => {
+    const baseDate = rectifyDraft?.date ?? savedActiveBirth.date;
+    const baseTime = rectifyDraft?.time ?? savedActiveBirth.time;
+    setRectifyDraft(shiftBirthDateTime(baseDate, baseTime, deltaSeconds));
+  };
+
+  const handleRectifySave = () => {
+    if (!rectifyDraft) return;
+    const updated: BirthData = {
+      ...savedActiveBirth,
+      date: rectifyDraft.date,
+      time: rectifyDraft.time,
+      updatedAt: new Date().toISOString(),
+    };
+    setCharts((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    setRectifyDraft(null);
+  };
+
+  const handleUpdateEvents = (events: LifeEvent[]) => {
+    setCharts((prev) => prev.map((c) => (c.id === savedActiveBirth.id ? { ...c, events, updatedAt: new Date().toISOString() } : c)));
+  };
+
+  const handleImportCharts = (imported: BirthData[]) => {
+    setCharts((prev) => {
+      const existingIds = new Set(prev.map((c) => c.id));
+      const fresh = imported.map((c) => (existingIds.has(c.id) ? { ...c, id: `${c.id}_imp_${Date.now()}` } : c));
+      return [...fresh, ...prev];
+    });
+  };
+
+  const lang = prefs.language;
+
+  return (
+    <div className={`min-h-screen flex flex-col ${lang === 'te' ? 'lang-te' : lang === 'hi' ? 'lang-hi' : ''}`}>
+      {/* Top App Bar */}
+      <header className="no-print sticky top-0 z-30 surface-card border-b border-theme pt-safe shadow-xs">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+          {/* Brand + Active Chart Switcher */}
+          <div className="flex items-center gap-2 min-w-0">
+            <img src="./icon.svg" alt="JyotishSutra" className="w-8 h-8 rounded-lg shrink-0 shadow-xs" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-black text-sm tracking-tight" style={{ color: 'var(--saffron)' }}>
+                  {t(lang, 'appName')}
+                </span>
+                <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full surface-muted border border-theme text-muted-theme font-semibold">
+                  Offline
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowChartList(true)}
+                className="text-xs font-semibold truncate max-w-[180px] sm:max-w-[280px] text-left hover:underline cursor-pointer block"
+                title="Switch saved chart"
+              >
+                {savedActiveBirth.name} ▾
+              </button>
+            </div>
+          </div>
+
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleNowPrashna}
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold hover:border-amber-600/60 cursor-pointer"
+              title="Cast Now / Prashna chart"
+            >
+              <Clock className="w-3.5 h-3.5" /> {t(lang, 'nowPrashna')}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setModalMode({ open: true, editing: null })}
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-maroon text-amber-50 text-xs font-semibold hover:opacity-90 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t(lang, 'newChart')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowRectify((v) => !v)}
+              className={`px-2 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                showRectify || rectifyDraft ? 'bg-amber-600 text-white border-amber-600' : 'surface-muted border-theme'
+              }`}
+              title="Toggle Birth-Time Rectification bar"
+            >
+              ±t
+            </button>
+
+            {/* Quick Chart Style Toggle */}
+            <button
+              type="button"
+              onClick={() => updatePref({ chartStyle: prefs.chartStyle === 'south' ? 'north' : 'south' })}
+              className="hidden md:inline-flex px-2 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold cursor-pointer"
+              title="Toggle North / South Indian Chart"
+            >
+              {prefs.chartStyle === 'south' ? t(lang, 'southIndian') : t(lang, 'northIndian')}
+            </button>
+
+            {/* Language cycle button */}
+            <button
+              type="button"
+              onClick={() => {
+                const order: LanguageCode[] = ['en', 'hi', 'te'];
+                updatePref({ language: order[(order.indexOf(lang) + 1) % order.length] });
+              }}
+              className="px-2 py-1.5 rounded-lg border border-theme surface-muted text-xs font-bold cursor-pointer"
+              title="Switch label script (English / हिन्दी / తెలుగు)"
+            >
+              {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिं' : 'తె'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => updatePref({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })}
+              className="p-1.5 rounded-lg border border-theme surface-muted cursor-pointer"
+              title="Toggle light / dark theme"
+            >
+              {prefs.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="p-1.5 rounded-lg border border-theme surface-muted cursor-pointer"
+              title="Preferences & Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Layout */}
+      <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
+        {/* Desktop / Tablet Sidebar */}
+        <aside className="no-print hidden lg:flex flex-col w-52 shrink-0 p-3 gap-1 border-r border-theme">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-maroon text-amber-50 shadow-xs'
+                    : 'hover:bg-amber-500/10 text-muted-theme'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{t(lang, item.id)}</span>
+              </button>
+            );
+          })}
+
+          <div className="mt-auto pt-4 px-2 text-[10px] text-muted-theme space-y-1 opacity-80">
+            <div className="font-bold">JyotishSutra v1.0</div>
+            <div>Pure-TS VSOP87/ELP Engine</div>
+            <div>100% Offline · Clean-Room</div>
+          </div>
+        </aside>
+
+        {/* Scrollable Content */}
+        <main className="flex-1 min-w-0 px-3 pt-3 sm:px-4 sm:pt-4 pb-28 lg:pb-6 space-y-3">
+          {/* Horizontal Sub-Nav on Tablet/Mobile for secondary tabs */}
+          <div className="no-print flex lg:hidden overflow-x-auto gap-1.5 pb-1">
+            {NAV_ITEMS.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                    active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
+                  }`}
+                >
+                  {t(lang, item.id)}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Birth-Time Rectification Bar */}
+          {(showRectify || rectifyDraft) && (
+            <RectifyBar
+              currentDate={effectiveBirth.date}
+              currentTime={effectiveBirth.time}
+              isDirty={Boolean(rectifyDraft)}
+              onStep={handleRectifyStep}
+              onReset={() => setRectifyDraft(null)}
+              onSave={handleRectifySave}
+            />
+          )}
+
+          {/* Active Page View */}
+          {activeTab === 'workbench' && (
+            <WorkbenchPage
+              chart={chart}
+              onNavigate={(tb) => setActiveTab(tb as TabId)}
+              onToggleTransit={() => updatePref({ showTransitsInWorkbench: !prefs.showTransitsInWorkbench })}
+            />
+          )}
+          {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} />}
+          {activeTab === 'dashas' && <DashasPage chart={chart} />}
+          {activeTab === 'strengths' && <StrengthsPage chart={chart} />}
+          {activeTab === 'yogas' && (
+            <YogasPage
+              chart={chart}
+              calculatedForId={yogaState.key}
+              yogas={yogaState.matches}
+              onCalculate={(matches) =>
+                setYogaState({
+                  key: `${chart.birth.id}_${chart.birth.date}_${chart.birth.time}_${chart.preferences.ayanamsha}`,
+                  matches,
+                })
+              }
+            />
+          )}
+          {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} />}
+          {activeTab === 'gochar' && <GocharPage chart={chart} />}
+          {activeTab === 'compatibility' && (
+            <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} />
+          )}
+          {activeTab === 'tools' && (
+            <ToolsPage
+              chart={chart}
+              charts={charts}
+              yogas={yogaState.matches}
+              onUpdateEvents={handleUpdateEvents}
+              onImportCharts={handleImportCharts}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Android-style Bottom Nav (Mobile) */}
+      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 surface-card border-t border-theme pb-safe shadow-lg">
+        <div className="grid grid-cols-5">
+          {NAV_ITEMS.filter((n) => n.mobilePrimary).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`py-2 flex flex-col items-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+                  active ? '' : 'text-muted-theme'
+                }`}
+                style={active ? { color: 'var(--saffron)' } : undefined}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="truncate max-w-[64px]">{t(lang, item.id)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Saved Charts Drawer Modal */}
+      {showChartList && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="surface-card w-full max-w-md rounded-2xl shadow-2xl max-h-[85vh] flex flex-col">
+            <div className="px-4 py-3 border-b border-theme flex items-center justify-between">
+              <h2 className="font-bold text-sm" style={{ color: 'var(--saffron)' }}>Saved Charts ({charts.length})</h2>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChartList(false);
+                    handleNowPrashna();
+                  }}
+                  className="px-2 py-1 rounded-lg border border-theme surface-muted text-[11px] font-semibold cursor-pointer"
+                >
+                  Now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChartList(false);
+                    setModalMode({ open: true, editing: null });
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-maroon text-amber-50 text-[11px] font-semibold cursor-pointer"
+                >
+                  + New
+                </button>
+                <button type="button" onClick={() => setShowChartList(false)} className="p-1 cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+            </div>
+            <div className="overflow-y-auto divide-y divide-[var(--border-main)] flex-1">
+              {charts.map((c) => (
+                <div
+                  key={c.id}
+                  className={`px-4 py-3 flex items-center justify-between gap-2 ${
+                    c.id === savedActiveBirth.id ? 'bg-amber-500/12' : 'hover:bg-amber-500/5'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveId(c.id);
+                      setRectifyDraft(null);
+                      setShowChartList(false);
+                    }}
+                    className="flex-1 text-left min-w-0 cursor-pointer"
+                  >
+                    <div className="font-bold text-sm truncate">{c.name}</div>
+                    <div className="text-[11px] text-muted-theme truncate">
+                      {c.date} · {c.time} · {c.placeName}
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowChartList(false);
+                        setModalMode({ open: true, editing: c });
+                      }}
+                      className="p-1.5 rounded-lg hover:bg-amber-500/15 cursor-pointer"
+                      title="Edit chart"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    {charts.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteChart(c.id)}
+                        className="p-1.5 rounded-lg text-red-600 hover:bg-red-500/15 cursor-pointer"
+                        title="Delete chart"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preferences Modal */}
+      {showSettings && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3">
+          <div className="surface-card w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-theme flex items-center justify-between">
+              <h2 className="font-bold text-sm" style={{ color: 'var(--saffron)' }}>{t(lang, 'settings')}</h2>
+              <button type="button" onClick={() => setShowSettings(false)} className="p-1 cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="p-4 space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold text-muted-theme mb-1">Label Language / Script</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([['en', 'English'], ['hi', 'हिन्दी / संस्कृत'], ['te', 'తెలుగు']] as const).map(([code, lbl]) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => updatePref({ language: code })}
+                      className={`py-2 rounded-xl border font-bold cursor-pointer ${
+                        prefs.language === code ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-muted-theme mb-1">Chart Style</label>
+                  <select
+                    value={prefs.chartStyle}
+                    onChange={(e) => updatePref({ chartStyle: e.target.value as any })}
+                    className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card"
+                  >
+                    <option value="south">South Indian (Fixed)</option>
+                    <option value="north">North Indian (Diamond)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-muted-theme mb-1">Ayanamsha</label>
+                  <select
+                    value={prefs.ayanamsha}
+                    onChange={(e) => updatePref({ ayanamsha: e.target.value as AyanamshaType })}
+                    className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card"
+                  >
+                    <option value="lahiri">Lahiri (Chitrapaksha)</option>
+                    <option value="raman">B.V. Raman</option>
+                    <option value="kp">KP (Krishnamurti)</option>
+                    <option value="true_citra">True Chitrapaksha</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-muted-theme mb-1">Lunar Nodes (Rahu/Ketu)</label>
+                  <select
+                    value={prefs.nodeType}
+                    onChange={(e) => updatePref({ nodeType: e.target.value as NodeType })}
+                    className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card"
+                  >
+                    <option value="mean">Mean Node</option>
+                    <option value="true">True Node</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-muted-theme mb-1">House System</label>
+                  <select
+                    value={prefs.houseSystem}
+                    onChange={(e) => updatePref({ houseSystem: e.target.value as HouseSystem })}
+                    className="w-full px-2.5 py-2 rounded-xl border border-theme surface-card"
+                  >
+                    <option value="whole">Whole Sign</option>
+                    <option value="sripati">Sripati (Bhava Chalit)</option>
+                    <option value="equal">Equal House</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={prefs.showDegreesInChart}
+                    onChange={(e) => updatePref({ showDegreesInChart: e.target.checked })}
+                    className="accent-amber-700"
+                  />
+                  Show degrees in chart
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={prefs.showRetroInChart}
+                    onChange={(e) => updatePref({ showRetroInChart: e.target.checked })}
+                    className="accent-amber-700"
+                  />
+                  Show (R) retrograde
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* New / Edit Chart Modal */}
+      {modalMode.open && (
+        <ChartModal
+          initial={modalMode.editing}
+          onSave={handleSaveChart}
+          onClose={() => setModalMode({ open: false, editing: null })}
+        />
+      )}
+    </div>
+  );
+}

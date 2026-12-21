@@ -1,0 +1,172 @@
+import { PlanetId, PlanetPosition, SevenPlanetId, SignIndex, SpecialPoint } from './types';
+import { degInSign, getNakshatraLord, houseFrom, norm360, signOf } from './constants';
+
+const DAY_GULIKA_PART: readonly number[] = [6, 5, 4, 3, 2, 1, 0]; // Sun..Sat 0-based octant
+const NIGHT_GULIKA_PART: readonly number[] = [2, 1, 0, 6, 5, 4, 3];
+
+// Kala, Mrityu, Ardhaprahara, Yamaghantaka octants (daytime)
+const DAY_KALA = [0, 6, 5, 4, 3, 2, 1];
+const DAY_MRITYU = [1, 0, 6, 5, 4, 3, 2];
+const DAY_ARDHA = [2, 1, 0, 6, 5, 4, 3];
+const DAY_YAMA = [3, 2, 1, 0, 6, 5, 4];
+
+function makePoint(
+  key: string,
+  label: string,
+  category: SpecialPoint['category'],
+  sidLon: number,
+  lagnaSign: SignIndex,
+  description: string,
+): SpecialPoint {
+  const lon = norm360(sidLon);
+  const sign = signOf(lon);
+  const nakIdx = Math.floor(lon / (360 / 27)) % 27;
+  const nakPada = Math.floor((lon % (360 / 27)) / (360 / 108)) + 1;
+  return {
+    key,
+    label,
+    category,
+    siderealLon: lon,
+    sign,
+    degreeInSign: degInSign(lon),
+    house: houseFrom(sign, lagnaSign),
+    nakshatraIndex: nakIdx,
+    nakshatraPada: nakPada,
+    description,
+  };
+}
+
+/**
+ * Computes Special Lagnas, Upagrahas, Sphutas, and Prarabdha Graha.
+ */
+export function computeSpecialPoints(
+  utcDate: Date,
+  lagnaLon: number,
+  lagnaSign: SignIndex,
+  planets: Record<PlanetId, PlanetPosition>,
+  sunriseUTC: Date,
+  sunsetUTC: Date,
+  isDayBirth: boolean,
+  varaIndex: number,
+  getAscAt: (date: Date) => number,
+): {
+  points: SpecialPoint[];
+  prarabdhaGraha: { lord: PlanetId; nakshatraIndex: number; house: number; sign: SignIndex };
+} {
+  const sunLon = planets.Sun.siderealLon;
+  const moonLon = planets.Moon.siderealLon;
+  const jupLon = planets.Jupiter.siderealLon;
+  const venLon = planets.Venus.siderealLon;
+  const marLon = planets.Mars.siderealLon;
+  const satLon = planets.Saturn.siderealLon;
+  const rahLon = planets.Rahu.siderealLon;
+
+  const points: SpecialPoint[] = [];
+
+  // ----- 1. Special Lagnas -----
+  const minsSinceSunrise =
+    (utcDate.getTime() - sunriseUTC.getTime()) / 60000;
+  const posMins = minsSinceSunrise >= 0 ? minsSinceSunrise : minsSinceSunrise + 1440;
+  // Hora Lagna (moves 1 sign / 60 min from Sun at sunrise)
+  const horaLagna = norm360(sunLon + (posMins / 60) * 30);
+  // Ghati Lagna (moves 1 sign / 24 min = 1 ghati from Sun at sunrise)
+  const ghatiLagna = norm360(sunLon + (posMins / 24) * 30);
+  // Bhava Lagna (moves 1 sign / 120 min from Sun at sunrise)
+  const bhavaLagna = norm360(sunLon + (posMins / 120) * 30);
+
+  // Indu Lagna (wealth indicator based on Kalas of 9th lords from Lagna & Moon)
+  const kalaValues: Record<SevenPlanetId, number> = {
+    Sun: 30, Moon: 16, Mars: 6, Mercury: 8, Jupiter: 10, Venus: 12, Saturn: 1,
+  };
+  const signLords: SevenPlanetId[] = ['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+  const l9 = signLords[(lagnaSign + 8) % 12];
+  const m9 = signLords[(planets.Moon.sign + 8) % 12];
+  const induSum = (kalaValues[l9] + kalaValues[m9]) % 12 || 12;
+  const induSign = (planets.Moon.sign + induSum - 1) % 12;
+  const induLon = induSign * 30 + planets.Moon.degreeInSign;
+
+  // Pranapada Lagna (approximate: 15° per 24 min? Standard BPHS: Vighatis/15 signs from Sun mod)
+  const mod = planets.Sun.sign % 3;
+  const baseSun = mod === 0 ? sunLon : mod === 1 ? norm360(sunLon + 240) : norm360(sunLon + 120);
+  const vighatis = posMins * 2.5;
+  const pranapada = norm360(baseSun + (vighatis / 15) * 30);
+
+  points.push(makePoint('HL', 'Hora Lagna (HL)', 'Lagna', horaLagna, lagnaSign, 'Wealth & financial prosperity lagna (1 sign per hour from sunrise).'));
+  points.push(makePoint('GL', 'Ghati Lagna (GL)', 'Lagna', ghatiLagna, lagnaSign, 'Power, fame, authority & status lagna (1 sign per 24 min from sunrise).'));
+  points.push(makePoint('BL', 'Bhava Lagna (BL)', 'Lagna', bhavaLagna, lagnaSign, 'Physical vitality & self lagna (1 sign per 2 hours from sunrise).'));
+  points.push(makePoint('IL', 'Indu Lagna (IL)', 'Lagna', induLon, lagnaSign, 'Classical wealth lagna computed from Kalas of 9th lords from Lagna & Moon.'));
+  points.push(makePoint('PP', 'Pranapada (PP)', 'Lagna', pranapada, lagnaSign, 'Vital breath point classically used in birth-time rectification.'));
+
+  // ----- 2. Solar-based Aprakashita Upagrahas -----
+  const dhuma = norm360(sunLon + 133 + 20 / 60);
+  const vyatipata = norm360(360 - dhuma);
+  const parivesha = norm360(vyatipata + 180);
+  const indrachapa = norm360(360 - parivesha);
+  const upaketu = norm360(indrachapa + 16 + 40 / 60);
+
+  points.push(makePoint('Dhuma', 'Dhuma', 'Upagraha', dhuma, lagnaSign, 'Sun + 133°20′ — fiery Upagraha linked to heat and intensity.'));
+  points.push(makePoint('Vyatipata', 'Vyatipata', 'Upagraha', vyatipata, lagnaSign, '360° − Dhuma — sudden reversals and transformation.'));
+  points.push(makePoint('Parivesha', 'Parivesha', 'Upagraha', parivesha, lagnaSign, 'Vyatipata + 180° — protective halo & karmic buffering.'));
+  points.push(makePoint('Indrachapa', 'Indrachapa', 'Upagraha', indrachapa, lagnaSign, '360° − Parivesha — Kodanda/rainbow point of sudden insight.'));
+  points.push(makePoint('Upaketu', 'Upaketu', 'Upagraha', upaketu, lagnaSign, 'Indrachapa + 16°40′ — subtle karmic completion point.'));
+
+  // ----- 3. Time-based Upagrahas (Gulika, Mandi, Kala, Mrityu, Ardhaprahara, Yamaghantaka) -----
+  const dayMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
+  const nightMs = Math.max(3600000, 86400000 - dayMs);
+  const baseStart = isDayBirth ? sunriseUTC.getTime() : sunsetUTC.getTime();
+  const partMs = (isDayBirth ? dayMs : nightMs) / 8;
+
+  const partToLon = (slot: number, mid = false) => {
+    const t = new Date(baseStart + (slot + (mid ? 0.5 : 0)) * partMs);
+    return getAscAt(t);
+  };
+
+  const gulikaSlot = isDayBirth ? DAY_GULIKA_PART[varaIndex] : NIGHT_GULIKA_PART[varaIndex];
+  const gulikaLon = partToLon(gulikaSlot, false);
+  const mandiLon = partToLon(gulikaSlot, true);
+
+  points.push(makePoint('Gulika', 'Gulika (Gk)', 'Upagraha', gulikaLon, lagnaSign, 'Start of Saturn’s portion — key karmic sensitivity & obstacle marker.'));
+  points.push(makePoint('Mandi', 'Mandi (Md)', 'Upagraha', mandiLon, lagnaSign, 'Midpoint of Saturn’s portion — classical Kerala & Parashari reference.'));
+  points.push(makePoint('Kala', 'Kala', 'Upagraha', partToLon(DAY_KALA[varaIndex]), lagnaSign, 'Son of Sun — timing pressure and duty.'));
+  points.push(makePoint('Mrityu', 'Mrityu', 'Upagraha', partToLon(DAY_MRITYU[varaIndex]), lagnaSign, 'Son of Mars — sharp vulnerability point.'));
+  points.push(makePoint('Ardhaprahara', 'Ardhaprahara', 'Upagraha', partToLon(DAY_ARDHA[varaIndex]), lagnaSign, 'Son of Mercury — abrupt interruptions.'));
+  points.push(makePoint('Yamaghantaka', 'Yamaghantaka', 'Upagraha', partToLon(DAY_YAMA[varaIndex]), lagnaSign, 'Son of Jupiter — auspicious protective upagraha.'));
+
+  // ----- 4. Classical Sphutas -----
+  const bhriguBindu = norm360(rahLon + norm360(moonLon - rahLon) / 2);
+  const beejaSphuta = norm360(sunLon + venLon + jupLon);
+  const kshetraSphuta = norm360(moonLon + marLon + jupLon);
+  const yogiLon = norm360(sunLon + moonLon + 93 + 20 / 60);
+  const avayogiLon = norm360(yogiLon + 186 + 40 / 60);
+  const trisphuta = norm360(lagnaLon + moonLon + gulikaLon);
+  const chatusphuta = norm360(trisphuta + sunLon);
+  const panchasphuta = norm360(chatusphuta + rahLon);
+  const vivahaSphuta = norm360(lagnaLon + venLon - satLon);
+  const spouseSphuta = norm360(planets.Sun.siderealLon + planets.Mars.siderealLon + planets.Venus.siderealLon);
+
+  points.push(makePoint('BB', 'Bhrigu Bindu (BB)', 'Sphuta', bhriguBindu, lagnaSign, 'Midpoint of Rahu → Moon arc; sensitive trigger point for major life transits.'));
+  points.push(makePoint('BS', 'Beeja Sphuta (BS)', 'Sphuta', beejaSphuta, lagnaSign, 'Sun + Venus + Jupiter — classical fertility/creative vitality point (odd signs favored).'));
+  points.push(makePoint('KS', 'Kshetra Sphuta (KS)', 'Sphuta', kshetraSphuta, lagnaSign, 'Moon + Mars + Jupiter — classical nourishment/receptive vitality point (even signs favored).'));
+  points.push(makePoint('Yogi', 'Yogi Point', 'Sphuta', yogiLon, lagnaSign, 'Sun + Moon + 93°20′ — prosperity & fortune nakshatra trigger.'));
+  points.push(makePoint('Avayogi', 'Avayogi Point', 'Sphuta', avayogiLon, lagnaSign, 'Yogi + 186°40′ — friction & delay marker.'));
+  points.push(makePoint('Tri', 'Trisphuta', 'Sphuta', trisphuta, lagnaSign, 'Lagna + Moon + Gulika — longevity and health vitality marker.'));
+  points.push(makePoint('Chatur', 'Chatusphuta', 'Sphuta', chatusphuta, lagnaSign, 'Trisphuta + Sun — core vitality composite.'));
+  points.push(makePoint('Pancha', 'Panchasphuta', 'Sphuta', panchasphuta, lagnaSign, 'Chatusphuta + Rahu — karmic composite point.'));
+  points.push(makePoint('Vivaha', 'Vivaha Sphuta', 'Sphuta', vivahaSphuta, lagnaSign, 'Lagna + Venus − Saturn — marriage timing sensitive point.'));
+  points.push(makePoint('Spouse', 'Spouse Direction Sphuta', 'Sphuta', spouseSphuta, lagnaSign, 'Sun + Mars + Venus — classical indicator for spouse direction/nature.'));
+
+  // ----- 5. Prarabdha Graha (lord of 6th Nakshatra from Moon) -----
+  const sixthNakIdx = (planets.Moon.nakshatraIndex + 5) % 27;
+  const prarabdhaLord = getNakshatraLord(sixthNakIdx);
+  const prPos = planets[prarabdhaLord];
+
+  return {
+    points,
+    prarabdhaGraha: {
+      lord: prarabdhaLord,
+      nakshatraIndex: sixthNakIdx,
+      house: prPos.house,
+      sign: prPos.sign,
+    },
+  };
+}

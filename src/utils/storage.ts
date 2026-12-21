@@ -1,0 +1,62 @@
+import { AppPreferences, BirthData } from '../engine/types';
+import { DEFAULT_PREFERENCES, SAMPLE_CHARTS } from '../engine/horoscope';
+
+const KEYS = {
+  charts: 'jyotishsutra_charts_v1',
+  prefs: 'jyotishsutra_prefs_v1',
+  activeId: 'jyotishsutra_active_id_v1',
+};
+
+export function loadCharts(): BirthData[] {
+  try {
+    const raw = localStorage.getItem(KEYS.charts);
+    if (!raw) return SAMPLE_CHARTS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    return SAMPLE_CHARTS;
+  } catch {
+    return SAMPLE_CHARTS;
+  }
+}
+
+export function saveCharts(charts: BirthData[]): void {
+  try {
+    localStorage.setItem(KEYS.charts, JSON.stringify(charts));
+  } catch {
+    // ignore storage quota errors gracefully
+  }
+}
+
+export function loadPreferences(): AppPreferences {
+  try {
+    const raw = localStorage.getItem(KEYS.prefs);
+    if (!raw) return DEFAULT_PREFERENCES;
+    return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+export function savePreferences(prefs: AppPreferences): void {
+  try {
+    localStorage.setItem(KEYS.prefs, JSON.stringify(prefs));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadActiveChartId(fallbackId: string): string {
+  try {
+    return localStorage.getItem(KEYS.activeId) || fallbackId;
+  } catch {
+    return fallbackId;
+  }
+}
+
+export function saveActiveChartId(id: string): void {
+  try {
+    localStorage.setItem(KEYS.activeId, id);
+  } catch {
+    // ignore
+  }
+}

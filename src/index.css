@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --color-parchment: #faf5eb;
+  --color-parchment-deep: #f2e8d5;
+  --color-card: #fffdf8;
+  --color-ink: #271a12;
+  --color-ink-muted: #6b5344;
+  --color-saffron: #c25e00;
+  --color-saffron-bright: #d97706;
+  --color-maroon: #7c2d12;
+  --color-gold: #b45309;
+  --color-border-warm: #e4d5bc;
+  --color-benefic: #15803d;
+  --color-malefic: #b91c1c;
+  --color-chart-line: #8c5a2b;
+  --font-sans: "Inter", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Georgia", "Noto Serif", "Noto Sans Telugu", "Noto Sans Devanagari", serif;
+}
+
+:root {
+  color-scheme: light;
+  --bg-page: #faf5eb;
+  --bg-card: #fffdf8;
+  --bg-muted: #f2e8d5;
+  --bg-accent: #7c2d12;
+  --text-main: #271a12;
+  --text-muted: #6b5344;
+  --border-main: #e4d5bc;
+  --saffron: #c25e00;
+  --chart-stroke: #8c5a2b;
+  --chart-bg: #fffaf0;
+  --chart-highlight: #fef3c7;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-page: #0d1321;
+  --bg-card: #151e32;
+  --bg-muted: #1e293b;
+  --bg-accent: #d97706;
+  --text-main: #f5efe6;
+  --text-muted: #b3a89a;
+  --border-main: #2b3852;
+  --saffron: #f59e0b;
+  --chart-stroke: #d97706;
+  --chart-bg: #11192c;
+  --chart-highlight: #2a2415;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-main);
+}
+
+.surface-muted {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-main);
+}
+
+.text-muted-theme {
+  color: var(--text-muted);
+}
+
+.border-theme {
+  border-color: var(--border-main);
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--chart-stroke) 35%, transparent);
+  border-radius: 9999px;
+}
+
+/* Safe area bottom padding for Android gesture bar */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
+}
+
+/* Print / A4 PDF styling */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .surface-card {
+    background: #ffffff !important;
+    border-color: #cccccc !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .print-break-before {
+    break-before: page;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Subtle Indic script readability */
+.lang-te {
+  font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif;
+}
+.lang-hi {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif;
+}

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.local
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Android / Gradle generated caches & local secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+*.jks
+*.keystore
+
+# Keep packaged release APK so it can be downloaded directly on mobile
+!releases/
+!releases/*.apk
