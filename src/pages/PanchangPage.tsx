@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppPreferences, CityEntry, HoroscopeChart } from '../engine/types';
+import { AppPreferences, BirthData, CityEntry, HoroscopeChart } from '../engine/types';
 import { calculateHoroscope } from '../engine/horoscope';
 import { formatCityDisplay, searchCities } from '../engine/atlas';
 import { computeChandrabala, computeTarabala } from '../engine/nakshatraProfile';
@@ -9,6 +9,8 @@ import {
   computeHoraTable,
   computeMonthlyPanchang,
 } from '../engine/monthlyPanchang';
+import { MuhurthamEventType } from '../engine/muhurtham';
+import { MuhurthamPanel } from '../components/MuhurthamPanel';
 import {
   MASA_NAMES,
   NITYA_YOGA_NAMES,
@@ -36,12 +38,17 @@ import {
 
 interface PanchangPageProps {
   activeChart: HoroscopeChart;
+  charts: BirthData[];
   preferences: AppPreferences;
   onUpdatePref: (patch: Partial<AppPreferences>) => void;
   onOpenGuide?: () => void;
+  initialSubTab?: PanchangTab;
+  initialMuhurthamEvent?: MuhurthamEventType;
+  initialPrimaryId?: string;
+  initialSecondaryId?: string;
 }
 
-type PanchangTab = 'daily' | 'monthly' | 'choghadiya' | 'hora' | 'ghati';
+export type PanchangTab = 'daily' | 'monthly' | 'muhurtham' | 'choghadiya' | 'hora' | 'ghati';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -54,6 +61,7 @@ const TAB_LABELS: Record<'en' | 'hi' | 'te', Record<PanchangTab, string>> = {
   en: {
     daily: 'Daily',
     monthly: 'Monthly & Festivals',
+    muhurtham: 'Muhurtham (AP/TS)',
     choghadiya: 'Choghadiya',
     hora: 'Hora (24)',
     ghati: 'Ghati Clock',
@@ -61,6 +69,7 @@ const TAB_LABELS: Record<'en' | 'hi' | 'te', Record<PanchangTab, string>> = {
   hi: {
     daily: 'दैनिक',
     monthly: 'मासिक एवं पर्व',
+    muhurtham: 'मुहूर्त (AP/TS)',
     choghadiya: 'चौघड़िया',
     hora: 'होरा (24)',
     ghati: 'घटी घड़ी',
@@ -68,6 +77,7 @@ const TAB_LABELS: Record<'en' | 'hi' | 'te', Record<PanchangTab, string>> = {
   te: {
     daily: 'దైనందిన',
     monthly: 'మాసిక & పండుగలు',
+    muhurtham: 'ముహూర్తం (AP/TS)',
     choghadiya: 'చోఘడియా',
     hora: 'హోర (24)',
     ghati: 'ఘటిక గడియారం',
@@ -89,12 +99,17 @@ function choghadiyaBadgeClass(nature: 'Best' | 'Good' | 'Neutral' | 'Avoid'): st
 
 export const PanchangPage: React.FC<PanchangPageProps> = ({
   activeChart,
+  charts,
   preferences,
   onUpdatePref,
   onOpenGuide,
+  initialSubTab,
+  initialMuhurthamEvent,
+  initialPrimaryId,
+  initialSecondaryId,
 }) => {
   const lang = preferences.language;
-  const [subTab, setSubTab] = useState<PanchangTab>('daily');
+  const [subTab, setSubTab] = useState<PanchangTab>(initialSubTab ?? 'daily');
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [timeStr, setTimeStr] = useState('06:30:00');
   const [place, setPlace] = useState<{ name: string; lat: number; lon: number; tz: string }>({
@@ -118,6 +133,10 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
   });
+
+  useEffect(() => {
+    if (initialSubTab) setSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   useEffect(() => {
     if (subTab !== 'ghati') return;
@@ -212,7 +231,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
 
       {/* Sub-tab bar */}
       <div className="flex flex-wrap gap-1.5">
-        {(['daily', 'monthly', 'choghadiya', 'hora', 'ghati'] as PanchangTab[]).map((id) => (
+        {(['daily', 'monthly', 'muhurtham', 'choghadiya', 'hora', 'ghati'] as PanchangTab[]).map((id) => (
           <button
             key={id}
             type="button"
@@ -557,6 +576,20 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* MUHURTHAM (TELUGU AP/TS) TAB */}
+      {subTab === 'muhurtham' && (
+        <MuhurthamPanel
+          activeChart={activeChart}
+          charts={charts}
+          preferences={preferences}
+          place={place}
+          startDateStr={dateStr}
+          initialEvent={initialMuhurthamEvent}
+          initialPrimaryId={initialPrimaryId}
+          initialSecondaryId={initialSecondaryId}
+        />
       )}
 
       {/* CHOGHADIYA TAB */}

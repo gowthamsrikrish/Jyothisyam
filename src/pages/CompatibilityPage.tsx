@@ -5,13 +5,14 @@ import { computeCompatibility } from '../engine/compatibility';
 import { ChartSvg } from '../components/ChartSvg';
 import { t } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
-import { HeartHandshake, Search, Users } from 'lucide-react';
+import { CalendarHeart, HeartHandshake, Search, Users } from 'lucide-react';
 
 interface CompatibilityPageProps {
   charts: BirthData[];
   preferences: AppPreferences;
   activeId: string;
   onOpenGuide?: () => void;
+  onFixWeddingMuhurtham?: (groomId: string, brideId: string) => void;
 }
 
 type MatchTab = 'pair' | 'finder';
@@ -21,6 +22,7 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
   preferences,
   activeId,
   onOpenGuide,
+  onFixWeddingMuhurtham,
 }) => {
   const lang = preferences.language;
   const [subTab, setSubTab] = useState<MatchTab>('pair');
@@ -115,6 +117,16 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
               <div className="text-xs font-bold">
                 {result.verdict} Match ({pct}%)
               </div>
+              {onFixWeddingMuhurtham && (
+                <button
+                  type="button"
+                  onClick={() => onFixWeddingMuhurtham(groomBirth.id, brideBirth.id)}
+                  className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-maroon text-amber-50 text-[11px] font-semibold cursor-pointer hover:opacity-90"
+                >
+                  <CalendarHeart className="w-3.5 h-3.5" />
+                  {lang === 'te' ? 'వివాహ ముహూర్తం →' : lang === 'hi' ? 'विवाह मुहूर्त तय करें →' : 'Fix Wedding Muhurtham →'}
+                </button>
+              )}
             </div>
 
             <div>

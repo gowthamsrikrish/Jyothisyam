@@ -33,6 +33,14 @@ import { computeLifeTimeline } from '../lifeTimeline';
 import { computeNameNumerology } from '../numerology';
 import { buildAiPromptContext, buildShareSummaryText } from '../shareContext';
 import { runPlanetInHouseResearch, runYogaResearch } from '../research';
+import {
+  MUHURTHAM_EVENTS,
+  MuhurthamEventType,
+  buildMuhurthamShareText,
+  buildPersonFromChart,
+  findLagnaWindowsForDate,
+  scanMuhurthamDates,
+} from '../muhurtham';
 import { DashaSystemId } from '../types';
 
 describe('JyotishSutra Core Engine Verification', () => {
@@ -450,5 +458,95 @@ describe('JyotishSutra Core Engine Verification', () => {
     expect(yRes.totalCharts).toBe(SAMPLE_CHARTS.length);
     const pRes = runPlanetInHouseResearch(SAMPLE_CHARTS, DEFAULT_PREFERENCES, 'Sun', chart.planets.Sun.house);
     expect(pRes.matches.length).toBeGreaterThanOrEqual(1);
+  });
+
+  // =========================================================================
+  // v3.1 Telugu (AP/TS) Muhurtham Engine Tests
+  // =========================================================================
+  it('scans all 8 Telugu (AP/TS) Muhurtham events, Lagna windows & share text', () => {
+    const groom = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const bride = calculateHoroscope(SAMPLE_CHARTS[1] || SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const allEvents: MuhurthamEventType[] = [
+      'wedding', 'grihaPravesham', 'land', 'vehicle',
+      'delivery', 'namakaranam', 'annaprashana', 'business',
+    ];
+    expect(Object.keys(MUHURTHAM_EVENTS)).toHaveLength(8);
+
+    for (const ev of allEvents) {
+      const results = scanMuhurthamDates({
+        eventType: ev,
+        startDateStr: '2026-11-01',
+        days: 15,
+        lat: 17.385,
+        lon: 78.4867,
+        tz: 'Asia/Kolkata',
+        preferences: DEFAULT_PREFERENCES,
+        primary: buildPersonFromChart(groom),
+        secondary: ev === 'wedding' || ev === 'grihaPravesham' ? buildPersonFromChart(bride) : undefined,
+      });
+      expect(results).toHaveLength(15);
+      expect(results[0].score).toBeGreaterThanOrEqual(10);
+      expect(results[0].score).toBeLessThanOrEqual(99);
+      expect(['Excellent', 'Good', 'Backup']).toContain(results[0].tier);
+
+      // Verify trilingual checklists exist for every event
+      expect(MUHURTHAM_EVENTS[ev].checklist.en.length).toBeGreaterThanOrEqual(3);
+      expect(MUHURTHAM_EVENTS[ev].checklist.hi.length).toBeGreaterThanOrEqual(3);
+      expect(MUHURTHAM_EVENTS[ev].checklist.te.length).toBeGreaterThanOrEqual(3);
+
+      // Verify Namakaranam returns 4 Akshara syllables
+      if (ev === 'namakaranam') {
+        expect(results[0].namingSyllables).toHaveLength(4);
+      }
+      // Verify Wedding evaluates both Ravi Bala (groom) & Guru Bala (bride)
+      if (ev === 'wedding') {
+        expect(results[0].primaryBala.raviBalaHouse).toBeGreaterThanOrEqual(1);
+        expect(results[0].secondaryBala?.guruBalaHouse).toBeGreaterThanOrEqual(1);
+      }
+      // Verify Delivery keeps calm medical-first messaging
+      if (ev === 'delivery') {
+        expect(MUHURTHAM_EVENTS.delivery.medicalSafetyNote).toBe(true);
+        const share = buildMuhurthamShareText({
+          eventType: 'delivery',
+          candidate: results[0],
+          placeName: 'Hyderabad, India',
+          lang: 'te',
+        });
+        expect(share).toContain('Medical/OB-GYN safety');
+      }
+    }
+
+    // Verify Lagna Su-Muhurtham windows for a specific Hyderabad date
+    const sample = scanMuhurthamDates({
+      eventType: 'grihaPravesham',
+      startDateStr: '2026-11-12',
+      days: 1,
+      lat: 17.385,
+      lon: 78.4867,
+      tz: 'Asia/Kolkata',
+      preferences: DEFAULT_PREFERENCES,
+      primary: buildPersonFromChart(groom),
+    })[0];
+    const windows = findLagnaWindowsForDate({
+      eventType: 'grihaPravesham',
+      dateStr: sample.dateStr,
+      lat: 17.385,
+      lon: 78.4867,
+      tzOffsetMinutes: 330,
+      panchang: sample.panchang,
+      preferences: DEFAULT_PREFERENCES,
+    });
+    expect(windows.length).toBeGreaterThanOrEqual(3);
+    expect(windows[0].start).toMatch(/^\d{2}:\d{2}$/);
+    expect(['Best', 'Good', 'Caution']).toContain(windows[0].status);
+
+    const shareTe = buildMuhurthamShareText({
+      eventType: 'grihaPravesham',
+      candidate: sample,
+      window: windows[0],
+      placeName: 'Hyderabad, India',
+      lang: 'te',
+    });
+    expect(shareTe).toContain('గృహ ప్రవేశం');
   });
 });

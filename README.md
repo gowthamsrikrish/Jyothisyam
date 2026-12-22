@@ -9,11 +9,11 @@
 > **Requires Android 7.0+ (API 24+) · ~4.7 MB · 100% Offline**
 
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v3.0):** [Download `JyotishSutra-v3.0-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.0-debug.apk)
+- **Direct APK (v3.1):** [Download `JyotishSutra-v3.1-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.1-debug.apk)
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v3.0-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v3.1-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
@@ -46,7 +46,7 @@
 - **Mundane & Eclipses**: Global Solar & Lunar Eclipses, 12 Sidereal Solar Ingresses (Sankrantis), and Ardra Pravesha
 
 ### Panchang, Insights, Gochar, Compatibility & Tools
-- **Panchang Hub**: Daily Amanta/Purnimanta Panchang (with exact end times, Durmuhurtam, Varjyam, Amrit Kalam, Tarabala/Chandrabala), **Monthly Calendar & Pan-Indian/Telugu Festivals**, **Choghadiya** (8 Day + 8 Night), **24 Unequal Horas**, and **Live Hindu Ghati / Pal Clock**
+- **Panchang Hub:** Daily Amanta/Purnimanta Panchang (with exact end times, Durmuhurtam, Varjyam, Amrit Kalam, Tarabala/Chandrabala), **Monthly Calendar & Pan-Indian/Telugu Festivals**, **Telugu (AP/TS) Muhurtham Finder** (8 events: Wedding for Bride & Groom with Guru/Ravi Bala, Griha Pravesham, Land/Property, Car/Vehicle, Deliveries with calm medical-first guidance, Namakaranam with 4 Akshara syllables, Annaprashana & Business Opening — exact Lagna windows with Ashtama Shuddhi, Shunya Masas, Guru/Shukra Moudhyami & step-by-step checklists + WhatsApp share), **Choghadiya** (8 Day + 8 Night), **24 Unequal Horas**, and **Live Hindu Ghati / Pal Clock**
 - **Insights**: Functional Roles (Yogakaraka/Maraka/Badhaka), Parashari Drishti, Nakshatra Deep Profile & Baby Syllables, calm EN/HI/TE Remedies
 - **Gochar (Transits)**: Live/custom transit overlay, Vedha checks, **Double Transit (Saturn+Jupiter)**, **Sade Sati & Dhaiya** (with 90-year timeline), BAV/SAV scores
 - **Compatibility**: **1-on-1 Match** (Ashtakoota 36-point Guna Milan, Dashakoota 10 Poruthams with serpentine Rajju & 12-pair Vedha, Mangal Dosha cancellations) + **Match Finder** ranked leaderboard across all saved charts
@@ -82,7 +82,7 @@ JDK 21 and the Android SDK (`platforms;android-36`, `build-tools;35.0.0`, `build
 npm run build:apk
 ```
 This runs `npm run cap:sync` on Windows, then runs [build_apk_wsl.sh](scripts/build_apk_wsl.sh) inside Oracle Linux WSL (staging into Linux FS for lock-free builds) and outputs the verified APK to:
-`releases/JyotishSutra-v3.0-debug.apk`.
+`releases/JyotishSutra-v3.1-debug.apk`.
 
 ### Option C — Native Windows Command Line (Gradle)
 If JDK 21+ and Android SDK (`ANDROID_HOME`) are installed on Windows, run:

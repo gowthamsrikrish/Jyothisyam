@@ -86,6 +86,12 @@ export default function App() {
     return loadActiveChartId(list[0]?.id ?? '');
   });
   const [activeTab, setActiveTab] = useState<TabId>('workbench');
+  const [muhurthamJump, setMuhurthamJump] = useState<{
+    subTab: 'muhurtham';
+    event: 'wedding';
+    groomId: string;
+    brideId: string;
+  } | null>(null);
   const [rectifyDraft, setRectifyDraft] = useState<{ date: string; time: string } | null>(null);
   const [showRectify, setShowRectify] = useState(false);
   const [modalMode, setModalMode] = useState<{ open: boolean; editing: BirthData | null }>({ open: false, editing: null });
@@ -316,7 +322,7 @@ export default function App() {
           })}
 
           <div className="mt-auto pt-4 px-2 text-[10px] text-muted-theme space-y-1 opacity-80">
-            <div className="font-bold">JyotishSutra v3.0</div>
+            <div className="font-bold">JyotishSutra v3.1</div>
             <div>Pure-TS VSOP87/ELP Engine</div>
             <div>100% Offline · Clean-Room</div>
           </div>
@@ -372,7 +378,17 @@ export default function App() {
             )}
             {activeTab === 'insights' && <InsightsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'dailyPanchang' && (
-              <PanchangPage activeChart={chart} preferences={prefs} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />
+              <PanchangPage
+                activeChart={chart}
+                charts={charts}
+                preferences={prefs}
+                onUpdatePref={updatePref}
+                onOpenGuide={() => setActiveTab('guide')}
+                initialSubTab={muhurthamJump?.subTab}
+                initialMuhurthamEvent={muhurthamJump?.event}
+                initialPrimaryId={muhurthamJump?.groomId}
+                initialSecondaryId={muhurthamJump?.brideId}
+              />
             )}
             {activeTab === 'chakras' && <ChakrasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'varshaphal' && <VarshaphalPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
@@ -396,7 +412,16 @@ export default function App() {
             {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'gochar' && <GocharPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'compatibility' && (
-              <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} onOpenGuide={() => setActiveTab('guide')} />
+              <CompatibilityPage
+                charts={charts}
+                preferences={prefs}
+                activeId={savedActiveBirth.id}
+                onOpenGuide={() => setActiveTab('guide')}
+                onFixWeddingMuhurtham={(groomId, brideId) => {
+                  setMuhurthamJump({ subTab: 'muhurtham', event: 'wedding', groomId, brideId });
+                  setActiveTab('dailyPanchang');
+                }}
+              />
             )}
             {activeTab === 'tools' && (
               <ToolsPage
