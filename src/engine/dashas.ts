@@ -248,12 +248,27 @@ export function computeAshtottari(chart: HoroscopeChart, targetDate = new Date()
 }
 
 /**
- * 4. Jaimini Chara Dasha (sign-based, K.N. Rao method)
+ * 4. Jaimini Chara Dasha (sign-based, K.N. Rao method with Scorpio/Aquarius dual-lords & exalt/debil +/-1 yr)
  */
-const SAVYA_GROUP: number[] = [0, 1, 2, 6, 7, 8]; // Ar, Ta, Ge, Li, Sc, Sg -> forward if 9th is odd? (Standard K.N. Rao)
+const SAVYA_GROUP: number[] = [0, 1, 2, 6, 7, 8]; // Ar, Ta, Ge, Li, Sc, Sg
+
+function getCharaEffectiveLord(sign: SignIndex, chart: HoroscopeChart): 'Mars' | 'Saturn' | 'Rahu' | 'Ketu' | 'Sun' | 'Moon' | 'Mercury' | 'Jupiter' | 'Venus' {
+  // Dual-lord signs in classical Jaimini: Scorpio (Mars/Ketu), Aquarius (Saturn/Rahu)
+  if (sign !== 7 && sign !== 10) return SIGN_LORDS[sign];
+  const l1 = sign === 7 ? 'Mars' : 'Saturn';
+  const l2 = sign === 7 ? 'Ketu' : 'Rahu';
+  // If one lord is in the sign itself, choose the OTHER lord
+  if (chart.planets[l1].sign === sign && chart.planets[l2].sign !== sign) return l2;
+  if (chart.planets[l2].sign === sign && chart.planets[l1].sign !== sign) return l1;
+  // Choose lord associated with more planets; tie-breaker: exalted/own or higher degree
+  const c1 = Object.values(chart.planets).filter((p) => p.sign === chart.planets[l1].sign).length;
+  const c2 = Object.values(chart.planets).filter((p) => p.sign === chart.planets[l2].sign).length;
+  if (c1 !== c2) return c1 > c2 ? l1 : l2;
+  return chart.planets[l1].degreeInSign >= chart.planets[l2].degreeInSign ? l1 : l2;
+}
 
 function charaYearsForSign(sign: SignIndex, chart: HoroscopeChart): number {
-  const lord = SIGN_LORDS[sign];
+  const lord = getCharaEffectiveLord(sign, chart);
   const lordPos = chart.planets[lord];
   const isDirectGroup = SAVYA_GROUP.includes(sign);
   let steps: number;
@@ -262,9 +277,11 @@ function charaYearsForSign(sign: SignIndex, chart: HoroscopeChart): number {
   } else {
     steps = ((sign - lordPos.sign) + 12) % 12;
   }
-  // If lord is in own sign => 12 years
   if (steps === 0) steps = 12;
-  return steps;
+  // Classical K.N. Rao / Parashara adjustment: +1 year if exalted, -1 year if debilitated
+  if (lordPos.dignity === 'Exalted' && steps < 12) steps += 1;
+  else if (lordPos.dignity === 'Debilitated' && steps > 1) steps -= 1;
+  return Math.max(1, Math.min(12, steps));
 }
 
 export function computeCharaDasha(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {

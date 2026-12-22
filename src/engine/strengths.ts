@@ -118,26 +118,46 @@ export function computeShadbala(
   const isWaxing = norm360(planets.Moon.siderealLon - planets.Sun.siderealLon) < 180;
   const pakshaRaw = (moonSunDist / 180) * 60;
 
-  // Fractional day/night progress for Natonnata & Hora
-  const localHoursSinceMidnight =
-    (utcDate.getTime() - sunriseUTC.getTime()) / 3600000;
-  const dayLen = Math.max(1, (sunsetUTC.getTime() - sunriseUTC.getTime()) / 3600000);
-  const nightLen = 24 - dayLen;
-  const horaIdx = Math.floor(Math.max(0, localHoursSinceMidnight < 0 ? localHoursSinceMidnight + 24 : localHoursSinceMidnight)) % 24;
+  // True unequal planetary Hora (day ÷ 12 from sunrise, night ÷ 12 from sunset)
+  const dayLenMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
+  const nightLenMs = Math.max(3600000, 86400000 - dayLenMs);
+  const sinceSunriseMs = utcDate.getTime() - sunriseUTC.getTime();
+  let horaIdx = 0;
+  if (isDayBirth) {
+    horaIdx = Math.min(11, Math.max(0, Math.floor((sinceSunriseMs / dayLenMs) * 12)));
+  } else {
+    const sinceSunsetMs = sinceSunriseMs >= dayLenMs ? sinceSunriseMs - dayLenMs : sinceSunriseMs + nightLenMs;
+    horaIdx = 12 + Math.min(11, Math.max(0, Math.floor((sinceSunsetMs / nightLenMs) * 12)));
+  }
   const chaldean: SevenPlanetId[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
   const dayLordStart = chaldean.indexOf(varaLord);
   const horaLord = chaldean[(dayLordStart + horaIdx) % 7];
 
+  // Abda (Year) & Masa (Month) lords from Ahargana-aligned weekday cycle (BPHS Ch. 27)
+  const yearStartUtc = Date.UTC(utcDate.getUTCFullYear(), 0, 1);
+  const monthStartUtc = Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), 1);
+  const abdaLord = (['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])[new Date(yearStartUtc).getUTCDay()];
+  const masaLord = (['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])[new Date(monthStartUtc).getUTCDay()];
+
   // Tribhaga Bala lord
+  const dayLen = dayLenMs / 3600000;
+  const nightLen = nightLenMs / 3600000;
   let tribhagaLord: SevenPlanetId = 'Jupiter';
   if (isDayBirth) {
-    const p = localHoursSinceMidnight / dayLen;
+    const p = (sinceSunriseMs / 3600000) / dayLen;
     tribhagaLord = p < 1 / 3 ? 'Mercury' : p < 2 / 3 ? 'Sun' : 'Saturn';
   } else {
-    const nHours = localHoursSinceMidnight < 0 ? localHoursSinceMidnight + 24 - dayLen : localHoursSinceMidnight - dayLen;
+    const nHours = sinceSunriseMs >= dayLenMs ? (sinceSunriseMs - dayLenMs) / 3600000 : (sinceSunriseMs + nightLenMs) / 3600000;
     const p = Math.max(0, Math.min(1, nHours / nightLen));
     tribhagaLord = p < 1 / 3 ? 'Moon' : p < 2 / 3 ? 'Venus' : 'Mars';
   }
+
+  // Unified Mercury benefic/malefic association (BPHS: benefic unless conjunct ONLY malefics)
+  const maleficsSet = new Set<PlanetId>(['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']);
+  const mercCo = (['Sun', 'Moon', 'Mars', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'] as PlanetId[]).filter(
+    (op) => planets[op].sign === planets.Mercury.sign,
+  );
+  const isMercuryBenefic = mercCo.length === 0 || mercCo.some((op) => !maleficsSet.has(op) && (op !== 'Moon' || isWaxing));
 
   const allSigns = {} as Record<SevenPlanetId, SignIndex>;
   for (const p of SEVEN_PLANETS) allSigns[p] = planets[p].sign;
@@ -194,14 +214,21 @@ export function computeShadbala(
           ? dayScore
           : 60 - dayScore;
 
-    const isBen = p === 'Jupiter' || p === 'Venus' || (p === 'Moon' && isWaxing);
-    const paksha = isBen ? pakshaRaw : 60 - pakshaRaw;
-    if (p === 'Moon') {
-      // BPHS doubles Moon's paksha bala
-    }
+    const isBen =
+      p === 'Jupiter' ||
+      p === 'Venus' ||
+      (p === 'Moon' && isWaxing) ||
+      (p === 'Mercury' && isMercuryBenefic);
+    // BPHS Ch. 27: Moon's Paksha Bala is DOUBLED (max 120 Virupas)
+    const paksha = p === 'Moon' ? pakshaRaw * 2 : isBen ? pakshaRaw : 60 - pakshaRaw;
 
-    const tribhaga = p === tribhagaLord || p === 'Jupiter' ? (p === 'Jupiter' ? 60 : 60) : 0;
-    const abdaMasaDinaHora = (p === varaLord ? 45 : 0) + (p === horaLord ? 60 : 0);
+    // BPHS Ch. 27: Jupiter ALWAYS receives 60 Virupas of Tribhaga Bala!
+    const tribhaga = p === 'Jupiter' || p === tribhagaLord ? 60 : 0;
+    const abdaMasaDinaHora =
+      (p === abdaLord ? 15 : 0) +
+      (p === masaLord ? 30 : 0) +
+      (p === varaLord ? 45 : 0) +
+      (p === horaLord ? 60 : 0);
 
     // Ayana Bala from declination
     const dec = pos.declination;
@@ -214,9 +241,16 @@ export function computeShadbala(
       ayana = ((24 + Math.abs(dec)) / 48) * 60;
     }
     ayana = Math.max(0, Math.min(60, ayana));
-    const yuddha = pos.inPlanetaryWarWith ? (pos.latitude > planets[pos.inPlanetaryWarWith].latitude ? 15 : -15) : 0;
+    // Classical Graha Yuddha winner (Venus always wins per Surya Siddhanta brightness rule, else higher latitude)
+    let yuddha = 0;
+    if (pos.inPlanetaryWarWith) {
+      const opp = pos.inPlanetaryWarWith;
+      const iWin =
+        p === 'Venus' ? true : opp === 'Venus' ? false : pos.latitude >= planets[opp].latitude;
+      yuddha = iWin ? 20 : -20;
+    }
 
-    const kalaTotal = natonnata + paksha + (p === tribhagaLord ? 60 : 0) + abdaMasaDinaHora + ayana + yuddha;
+    const kalaTotal = natonnata + paksha + tribhaga + abdaMasaDinaHora + ayana + yuddha;
 
     // 4. Chesta Bala (simplified classical motional strength)
     let chesta = 30;
@@ -240,7 +274,11 @@ export function computeShadbala(
       if (other === p) continue;
       const angle = norm360(pos.siderealLon - planets[other].siderealLon);
       const str = aspectStrength(other, angle);
-      const otherBen = other === 'Jupiter' || other === 'Venus' || (other === 'Moon' && isWaxing) || other === 'Mercury';
+      const otherBen =
+        other === 'Jupiter' ||
+        other === 'Venus' ||
+        (other === 'Moon' && isWaxing) ||
+        (other === 'Mercury' && isMercuryBenefic);
       drikSum += otherBen ? str / 4 : -str / 4;
     }
 
@@ -266,7 +304,7 @@ export function computeShadbala(
       kala: {
         natonnata: round1(natonnata),
         paksha: round1(paksha),
-        tribhaga: round1(tribhaga === 60 && p === tribhagaLord ? 60 : 0),
+        tribhaga: round1(tribhaga),
         abdaMasaDinaHora: round1(abdaMasaDinaHora),
         ayana: round1(ayana),
         yuddha: round1(yuddha),

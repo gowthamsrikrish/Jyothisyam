@@ -29,6 +29,7 @@ export function computeJaimini(
   lagnaSign: SignIndex,
   planets: Record<PlanetId, PlanetPosition>,
   scheme: KarakaScheme = 7,
+  d9LagnaSign?: SignIndex,
 ): JaiminiData {
   // 1. Chara Karakas (Rahu uses 30 - degInSign in 8-karaka scheme)
   const candidates: Array<{ planet: PlanetId; effectiveDeg: number }> = SEVEN_PLANETS.map((p) => ({
@@ -53,7 +54,8 @@ export function computeJaimini(
   const atmakaraka = karakas[0].planet;
   const amatyakaraka = karakas[1].planet;
   const karakamshaSign = planets[atmakaraka].navamshaSign;
-  const swamshaSign = karakamshaSign; // Swamsha is Navamsha Lagna reference / Karakamsha in D9
+  // Swamsha = D9 Navamsha Lagna (distinct from Karakamsha, which is AK's D9 sign transposed onto D1)
+  const swamshaSign = d9LagnaSign ?? karakamshaSign;
 
   // 2. Arudha Padas (AL, A2..A11, UL) with classical 1st/7th exception rule
   const arudhaPadas: JaiminiData['arudhaPadas'] = [];
@@ -102,14 +104,22 @@ export function computeJaimini(
     });
   }
 
-  // 4. Rudra (stronger of 8th lord from Lagna or 7th) & Maheshwara (8th lord from AK)
+  // 4. Rudra (stronger of 8th lord from Lagna or 7th using Jaimini Rashi strength tie-breakers)
   const eighthFromLagna = SIGN_LORDS[(lagnaSign + 7) % 12];
-  const eighthFromSeventh = SIGN_LORDS[(lagnaSign + 1) % 12]; // 2nd house
+  const eighthFromSeventh = SIGN_LORDS[(lagnaSign + 1) % 12];
+  const strengthScore = (p: SevenPlanetId): number => {
+    const pos = planets[p];
+    const occupants = SEVEN_PLANETS.filter((o) => planets[o].sign === pos.sign).length;
+    const digBonus = pos.dignity === 'Exalted' ? 5 : pos.dignity === 'Own' || pos.dignity === 'Moolatrikona' ? 4 : pos.dignity === 'Debilitated' ? -2 : 0;
+    return occupants * 3 + digBonus + pos.degreeInSign / 30;
+  };
   const rudra: SevenPlanetId =
-    planets[eighthFromLagna].dignity === 'Exalted' || planets[eighthFromLagna].dignity === 'Own'
-      ? eighthFromLagna
-      : eighthFromSeventh;
-  const maheshwara: SevenPlanetId = SIGN_LORDS[(planets[atmakaraka].sign + 7) % 12];
+    strengthScore(eighthFromLagna) >= strengthScore(eighthFromSeventh) ? eighthFromLagna : eighthFromSeventh;
+  // Maheshwara = 8th lord from Atmakaraka (if exalted/own with Rahu/Ketu, classically moves to 8th/12th from it)
+  let maheshwara: SevenPlanetId = SIGN_LORDS[(planets[atmakaraka].sign + 7) % 12];
+  if (planets[maheshwara].sign === planets.Rahu.sign || planets[maheshwara].sign === planets.Ketu.sign) {
+    maheshwara = SIGN_LORDS[(planets[maheshwara].sign + 7) % 12];
+  }
 
   return {
     karakas,

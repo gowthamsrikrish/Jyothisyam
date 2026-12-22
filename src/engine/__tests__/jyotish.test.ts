@@ -4,9 +4,12 @@ import { dateToJulianDay, localToUtcDate } from '../julian';
 import { calculateHoroscope, DEFAULT_PREFERENCES, SAMPLE_CHARTS } from '../horoscope';
 import { computeDasha } from '../dashas';
 import { evaluateYogas } from '../yogas';
-import { computeCompatibility } from '../compatibility';
+import { computeCompatibility, getRajjuIndex, hasVedhaDosha } from '../compatibility';
 import { computeTransitOverlay, searchTransitEvents } from '../gochar';
 import { computeLifeStatus, computeSadeSatiTimeline } from '../sadeSati';
+import { computeFunctionalRoles, computeHouseAspects, computeDoubleTransit } from '../analysis';
+import { NAKSHATRA_PROFILES, computeTarabala, computeChandrabala } from '../nakshatraProfile';
+import { PLANET_REMEDIES } from '../remedies';
 import { parseJhdFile } from '../jhdParser';
 import { searchCities, CITIES } from '../atlas';
 import { VARGA_LIST } from '../vargas';
@@ -221,5 +224,86 @@ describe('JyotishSutra Core Engine Verification', () => {
       expect(c.endDate.getTime()).toBeGreaterThan(c.startDate.getTime());
       expect(c.segments.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  // =========================================================================
+  // v2.0 Classical Audit Regression Tests
+  // =========================================================================
+  it('computes true serpentine 5-limb Rajju and complete Vedha matrix', () => {
+    // Ashwini(0) = Pada(0), Bharani(1) = Kati(1), Mrigashira(4) = Shiro(4), Ashlesha(8) = Pada(0)
+    expect(getRajjuIndex(0)).toBe(0);
+    expect(getRajjuIndex(1)).toBe(1);
+    expect(getRajjuIndex(4)).toBe(4); // Shiro
+    expect(getRajjuIndex(8)).toBe(0);
+    expect(getRajjuIndex(13)).toBe(4); // Chitra = Shiro
+    expect(getRajjuIndex(22)).toBe(4); // Dhanishta = Shiro
+
+    // Vedha pairs & triad
+    expect(hasVedhaDosha(0, 17)).toBe(true);  // Ashwini - Jyeshtha
+    expect(hasVedhaDosha(2, 15)).toBe(true);  // Krittika - Vishakha
+    expect(hasVedhaDosha(12, 23)).toBe(true); // Hasta - Shatabhisha
+    expect(hasVedhaDosha(4, 13)).toBe(true);  // Mrigashira - Chitra triad
+    expect(hasVedhaDosha(13, 22)).toBe(true); // Chitra - Dhanishta triad
+    expect(hasVedhaDosha(0, 1)).toBe(false);  // Ashwini - Bharani no vedha
+  });
+
+  it('doubles Moon Paksha Bala & gives Jupiter permanent 60 Tribhaga Bala (BPHS)', () => {
+    // Pick a bright waxing/full Moon chart (2026-12-23 near Purnima)
+    const bright = calculateHoroscope(
+      { ...SAMPLE_CHARTS[0], date: '2026-12-23', time: '12:00:00' },
+      DEFAULT_PREFERENCES,
+    );
+    const moonRow = bright.shadbala.find((r) => r.planet === 'Moon')!;
+    const jupRow = bright.shadbala.find((r) => r.planet === 'Jupiter')!;
+    expect(moonRow.kala.paksha).toBeGreaterThan(60); // ONLY possible when doubled!
+    expect(jupRow.kala.tribhaga).toBe(60);           // Jupiter ALWAYS 60!
+  });
+
+  it('supports Amanta & Purnimanta Masa plus Telugu Muhurta timings', () => {
+    const amanta = calculateHoroscope(SAMPLE_CHARTS[0], { ...DEFAULT_PREFERENCES, masaSystem: 'amanta' });
+    const purni = calculateHoroscope(SAMPLE_CHARTS[0], { ...DEFAULT_PREFERENCES, masaSystem: 'purnimanta' });
+    expect(amanta.panchang.masaSystem).toBe('amanta');
+    expect(purni.panchang.masaSystem).toBe('purnimanta');
+    expect(amanta.panchang.durmuhurtam.length).toBeGreaterThanOrEqual(1);
+    expect(amanta.panchang.varjyam[0]).toMatch(/^\d{2}:\d{2}$/);
+    expect(amanta.panchang.amritKalam[0]).toMatch(/^\d{2}:\d{2}$/);
+    // During Krishna Paksha, Purnimanta shifts month forward by 1
+    if (amanta.panchang.paksha === 'Krishna') {
+      expect(purni.panchang.masaIndex).toBe((amanta.panchang.masaIndex + 1) % 12);
+    }
+  });
+
+  it('separates Jaimini Swamsha (D9 Lagna) from Karakamsha', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    expect(chart.jaimini.swamshaSign).toBe(chart.vargas.D9.lagnaSign);
+  });
+
+  it('identifies classical Yogakarakas, Badhaka, Drishti & Double Transit', () => {
+    expect(computeFunctionalRoles(1).yogakarakas).toContain('Saturn');  // Taurus Lagna
+    expect(computeFunctionalRoles(3).yogakarakas).toContain('Mars');    // Cancer Lagna
+    expect(computeFunctionalRoles(4).yogakarakas).toContain('Mars');    // Leo Lagna
+    expect(computeFunctionalRoles(10).yogakarakas).toContain('Venus');  // Aquarius Lagna
+    expect(computeFunctionalRoles(0).badhakaHouse).toBe(11);            // Movable -> 11th
+    expect(computeFunctionalRoles(1).badhakaHouse).toBe(9);             // Fixed -> 9th
+    expect(computeFunctionalRoles(2).badhakaHouse).toBe(7);             // Dual -> 7th
+
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    expect(computeHouseAspects(chart)).toHaveLength(12);
+    const dt = computeDoubleTransit(chart, new Date('2026-12-21T00:00:00Z'));
+    expect(dt.saturnSign).toBeGreaterThanOrEqual(0);
+    expect(dt.jupiterSign).toBeGreaterThanOrEqual(0);
+  });
+
+  it('provides all 27 Nakshatra profiles, Tarabala, Chandrabala & trilingual Remedies', () => {
+    expect(NAKSHATRA_PROFILES).toHaveLength(27);
+    for (const p of NAKSHATRA_PROFILES) {
+      expect(p.syllables).toHaveLength(4);
+      expect(p.deity.length).toBeGreaterThan(1);
+    }
+    expect(computeTarabala(0, 1).name).toBe('Sampat');
+    expect(computeTarabala(0, 1).favorable).toBe(true);
+    expect(computeChandrabala(0, 10, 'en').favorable).toBe(true); // H11
+    expect(PLANET_REMEDIES.Saturn.mantra.length).toBeGreaterThan(5);
+    expect(PLANET_REMEDIES.Saturn.dana.te.length).toBeGreaterThan(5);
   });
 });

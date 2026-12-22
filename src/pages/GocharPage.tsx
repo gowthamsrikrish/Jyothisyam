@@ -3,6 +3,7 @@ import { HoroscopeChart, TransitEvent } from '../engine/types';
 import { ALL_PLANETS, formatDMS } from '../engine/constants';
 import { computeTransitOverlay, searchTransitEvents } from '../engine/gochar';
 import { computeLifeStatus, computeSadeSatiTimeline, statusBadgeLabel } from '../engine/sadeSati';
+import { computeDoubleTransit } from '../engine/analysis';
 import { formatDateShort } from '../engine/julian';
 import { ChartSvg } from '../components/ChartSvg';
 import { nakshatraLabel, planetLabel, signLabel, t } from '../i18n/labels';
@@ -14,6 +15,27 @@ interface GocharPageProps {
   onOpenGuide?: () => void;
 }
 
+function localizePhase(lang: 'en' | 'hi' | 'te', phase: string): string {
+  if (lang === 'en') return phase;
+  const mapHi: Record<string, string> = {
+    'None': 'नहीं',
+    'Rising (12th)': 'प्रथम चरण (12वाँ)',
+    'Peak (1st)': 'मध्य चरण (1ला)',
+    'Setting (2nd)': 'अंतिम चरण (2रा)',
+    'Dhaiya (4th)': 'अर्धाष्टम (4था)',
+    'Dhaiya (8th)': 'अष्टम शनि (8वाँ)',
+  };
+  const mapTe: Record<string, string> = {
+    'None': 'లేదు',
+    'Rising (12th)': 'ప్రారంభం (12వ)',
+    'Peak (1st)': 'శిఖరం (1వ)',
+    'Setting (2nd)': 'చివరి (2వ)',
+    'Dhaiya (4th)': 'అర్ధాష్టమ (4వ)',
+    'Dhaiya (8th)': 'అష్టమ శని (8వ)',
+  };
+  return (lang === 'hi' ? mapHi[phase] : mapTe[phase]) ?? phase;
+}
+
 export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) => {
   const lang = chart.preferences.language;
   const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
@@ -23,6 +45,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
   const transitDate = useMemo(() => new Date(`${dateStr}T12:00:00Z`), [dateStr]);
   const overlay = useMemo(() => computeTransitOverlay(chart, transitDate), [chart, transitDate]);
   const lifeStatus = useMemo(() => computeLifeStatus(chart, transitDate), [chart, transitDate]);
+  const doubleTransit = useMemo(() => computeDoubleTransit(chart, transitDate), [chart, transitDate]);
   const timeline = useMemo(() => computeSadeSatiTimeline(chart, 90, transitDate), [chart, transitDate]);
 
   const handleSearch = () => {
@@ -58,9 +81,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
             ? 'bg-orange-500/15 border-orange-500/40 text-orange-800 dark:text-orange-300'
             : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
         }`}>
-          {overlay.sadeSati.active
-            ? `Saturn Transit: ${overlay.sadeSati.phase} (H${overlay.sadeSati.saturnHouseFromMoon} from Moon)`
-            : `No Sade Sati / Dhaiya (Saturn H${overlay.sadeSati.saturnHouseFromMoon} from Moon)`}
+          {lifeStatus.sadeSati.label[lang]}
         </div>
       </div>
 
@@ -95,6 +116,39 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
             {signLabel(lang, lifeStatus.rahuKetu.rahuSign)} / {signLabel(lang, lifeStatus.rahuKetu.ketuSign)}
           </div>
         </div>
+      </div>
+
+      {/* K.N. Rao Double Transit (Saturn + Jupiter simultaneous activation) */}
+      <div className="surface-card rounded-2xl p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold" style={{ color: 'var(--saffron)' }}>
+            {lang === 'hi'
+              ? 'द्वि-गोचर (शनि + गुरु संयुक्त सक्रिय भाव)'
+              : lang === 'te'
+                ? 'ద్వి-గోచారం (శని + గురు సక్రియ భావాలు)'
+                : 'Double Transit Activation (K.N. Rao: Saturn + Jupiter)'}
+          </h3>
+          <span className="text-[11px] text-muted-theme">
+            {planetLabel(lang, 'Saturn', true)}: {signLabel(lang, doubleTransit.saturnSign)} · {planetLabel(lang, 'Jupiter', true)}: {signLabel(lang, doubleTransit.jupiterSign)}
+          </span>
+        </div>
+        {doubleTransit.activatedHouses.length === 0 ? (
+          <div className="text-xs text-muted-theme">No house receives both Saturn & Jupiter influence simultaneously on this date.</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {doubleTransit.activatedHouses.map((ah) => (
+              <div key={ah.house} className="surface-muted rounded-xl p-2.5 text-xs space-y-0.5 border border-theme">
+                <div className="font-bold">
+                  H{ah.house} · {signLabel(lang, ah.sign, true)}
+                  <span className="ml-1.5 text-[10px] font-normal text-muted-theme">
+                    Sa:{ah.bySaturn === 'Occupy' ? '●' : '∠'} Ju:{ah.byJupiter === 'Occupy' ? '●' : '∠'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-muted-theme">{ah.theme[lang]}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -229,7 +283,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
                       seg.status === 'active' ? 'bg-red-500/15 font-bold' : 'surface-card'
                     }`}
                   >
-                    <span>{seg.phase} · {signLabel(lang, seg.sign, true)}</span>
+                    <span>{localizePhase(lang, seg.phase)} · {signLabel(lang, seg.sign, true)}</span>
                     <span className="font-mono text-muted-theme">
                       {formatDateShort(seg.startDate)} – {formatDateShort(seg.endDate)}
                     </span>
@@ -259,7 +313,7 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
                   }`}
                 >
                   <div>
-                    <div className="font-semibold">{dp.phase} · {signLabel(lang, dp.sign)}</div>
+                    <div className="font-semibold">{localizePhase(lang, dp.phase)} · {signLabel(lang, dp.sign)}</div>
                     <div className="font-mono text-[10px] text-muted-theme">
                       {formatDateShort(dp.startDate)} → {formatDateShort(dp.endDate)}
                     </div>

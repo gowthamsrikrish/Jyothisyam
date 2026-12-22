@@ -106,6 +106,7 @@ export interface AppPreferences {
   showDegreesInChart: boolean;
   showRetroInChart: boolean;
   showTransitsInWorkbench: boolean;
+  masaSystem: 'amanta' | 'purnimanta';
 }
 
 export interface CityEntry {
@@ -176,8 +177,13 @@ export interface PanchangInfo {
   karanaName: string;
   masaIndex: number; // 0..11 (Chaitra..Phalguna)
   masaName: string;
+  masaSystem: 'amanta' | 'purnimanta';
+  isAdhikaMasa: boolean;
   samvatsaraIndex: number; // 0..59
   samvatsaraName: string;
+  tithiEndLocal?: string;
+  nakshatraEndLocal?: string;
+  yogaEndLocal?: string;
   sunriseLocal: string;
   sunsetLocal: string;
   sunriseUTC: Date;
@@ -188,6 +194,9 @@ export interface PanchangInfo {
   gulikaKaal: [string, string];
   abhijitMuhurta: [string, string];
   brahmaMuhurta: [string, string];
+  durmuhurtam: Array<[string, string]>;
+  varjyam: [string, string];
+  amritKalam: [string, string];
   sunSign: SignIndex;
   moonSign: SignIndex;
   ayana: 'Uttarayana' | 'Dakshinayana';

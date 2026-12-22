@@ -10,6 +10,7 @@ import {
   Plus,
   Radar,
   Settings,
+  Shield,
   Sparkles,
   Sun,
   Timer,
@@ -36,17 +37,21 @@ import { GocharPage } from './pages/GocharPage';
 import { CompatibilityPage } from './pages/CompatibilityPage';
 import { ToolsPage } from './pages/ToolsPage';
 import { GuidePage } from './pages/GuidePage';
+import { InsightsPage } from './pages/InsightsPage';
+import { PanchangPage } from './pages/PanchangPage';
 
-type TabId = 'workbench' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'compatibility' | 'tools' | 'guide';
+type TabId = 'workbench' | 'insights' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'dailyPanchang' | 'compatibility' | 'tools' | 'guide';
 
 const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
   { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
-  { id: 'vargas', icon: Grid3X3, mobilePrimary: true },
+  { id: 'insights', icon: Shield, mobilePrimary: true },
+  { id: 'vargas', icon: Grid3X3 },
   { id: 'dashas', icon: Timer, mobilePrimary: true },
-  { id: 'yogas', icon: Sparkles, mobilePrimary: true },
   { id: 'strengths', icon: Activity },
+  { id: 'yogas', icon: Sparkles },
   { id: 'jaimini', icon: Compass },
   { id: 'gochar', icon: Radar },
+  { id: 'dailyPanchang', icon: Sun, mobilePrimary: true },
   { id: 'compatibility', icon: HeartHandshake },
   { id: 'tools', icon: Wrench },
   { id: 'guide', icon: BookOpen, mobilePrimary: true },
@@ -337,6 +342,10 @@ export default function App() {
               onToggleTransit={() => updatePref({ showTransitsInWorkbench: !prefs.showTransitsInWorkbench })}
             />
           )}
+          {activeTab === 'insights' && <InsightsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+          {activeTab === 'dailyPanchang' && (
+            <PanchangPage activeChart={chart} preferences={prefs} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />
+          )}
           {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
           {activeTab === 'dashas' && <DashasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
           {activeTab === 'strengths' && <StrengthsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
@@ -558,6 +567,24 @@ export default function App() {
                     <option value="sripati">Sripati (Bhava Chalit)</option>
                     <option value="equal">Equal House</option>
                   </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'masaSystemLabel')}</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {([['amanta', 'Amanta (Telugu / South)'], ['purnimanta', 'Purnimanta (North)']] as const).map(([ms, lbl]) => (
+                    <button
+                      key={ms}
+                      type="button"
+                      onClick={() => updatePref({ masaSystem: ms })}
+                      className={`py-2 rounded-xl border font-bold cursor-pointer ${
+                        prefs.masaSystem === ms ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
                 </div>
               </div>
 

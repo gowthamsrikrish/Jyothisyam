@@ -2,7 +2,8 @@ import { AppPreferences, BirthData, HoroscopeChart } from './types';
 import { ALL_PLANETS, norm360 } from './constants';
 import { AYANAMSHA_LABELS, getAyanamshaDeg } from './ayanamsha';
 import { dateToJulianDay, formatLocalMeanTime, getLocalDateTimeParts, localToUtcDate } from './julian';
-import { computeAllPositions, computeAscendantAndMC, computeSunriseSunset } from './ephemeris';
+import { computeAllPositions, computeAscendantAndMC, computeSunriseSunset, getTropicalEclipticPosition } from './ephemeris';
+import * as Astronomy from 'astronomy-engine';
 import { computePanchang } from './panchang';
 import { computeAllVargas } from './vargas';
 import { computeAshtakavarga, computeBhavaBala, computeShadbala, computeVimshopaka } from './strengths';
@@ -22,6 +23,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   showDegreesInChart: true,
   showRetroInChart: true,
   showTransitsInWorkbench: false,
+  masaSystem: 'amanta',
 };
 
 export const SAMPLE_CHARTS: BirthData[] = [
@@ -125,6 +127,8 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
     sunriseUTC,
     sunsetUTC,
     tzOffsetMinutes,
+    preferences.masaSystem || 'amanta',
+    preferences.ayanamsha,
   );
 
   const vargas = computeAllVargas(pos.lagnaLon, pos.planets, {
@@ -148,6 +152,11 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
   const vimshopaka = computeVimshopaka(vargas);
   const ashtakavarga = computeAshtakavarga(pos.lagnaSign, pos.planets);
 
+  // Classical BPHS accuracy: Sun's sidereal longitude AT SUNRISE anchors HL, GL, BL & Pranapada
+  const srJd = dateToJulianDay(sunriseUTC);
+  const srSunTrop = getTropicalEclipticPosition(Astronomy.Body.Sun, sunriseUTC).lon;
+  const sunriseSunSidLon = norm360(srSunTrop - getAyanamshaDeg(srJd, preferences.ayanamsha));
+
   const { points: specialPoints, prarabdhaGraha } = computeSpecialPoints(
     utcDate,
     pos.lagnaLon,
@@ -162,9 +171,10 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
       const { ascTropical } = computeAscendantAndMC(jdD, birth.latitude, birth.longitude);
       return norm360(ascTropical - getAyanamshaDeg(jdD, preferences.ayanamsha));
     },
+    sunriseSunSidLon,
   );
 
-  const jaimini = computeJaimini(pos.lagnaSign, pos.planets, preferences.karakaScheme);
+  const jaimini = computeJaimini(pos.lagnaSign, pos.planets, preferences.karakaScheme, vargas.D9.lagnaSign);
 
   const lagnaNakIdx = Math.floor(pos.lagnaLon / (360 / 27)) % 27;
   const lagnaNakPada = Math.floor((pos.lagnaLon % (360 / 27)) / (360 / 108)) + 1;

@@ -1,6 +1,8 @@
-import { PanchangInfo, PlanetId, SevenPlanetId } from './types';
+import * as Astronomy from 'astronomy-engine';
+import { AyanamshaType, PanchangInfo, PlanetId, SevenPlanetId } from './types';
 import { norm360, signOf } from './constants';
-import { formatUtcInOffset } from './julian';
+import { dateToJulianDay, formatUtcInOffset } from './julian';
+import { getAyanamshaDeg } from './ayanamsha';
 import { NAKSHATRA_NAMES, TITHI_NAMES, NITYA_YOGA_NAMES, VARA_NAMES, MASA_NAMES } from '../i18n/labels';
 
 const TITHI_LORDS: readonly PlanetId[] = [
@@ -25,18 +27,148 @@ export const SAMVATSARA_NAMES: readonly string[] = [
   'Pingala', 'Kalayukti', 'Siddharthi', 'Raudra', 'Durmati', 'Dundubhi', 'Rudhirodgari', 'Raktaksha', 'Krodhana', 'Akshaya',
 ];
 
-// 1-indexed octant (0..7) of daytime for Rahu Kaal, Yamaganda, Gulika by weekday (0=Sun..6=Sat)
+// 0-based octants of daytime for Rahu Kaal, Yamaganda, Gulika by weekday (0=Sun..6=Sat)
 const RAHU_KAAL_SLOT = [7, 1, 6, 4, 5, 3, 2];
 const YAMAGANDA_SLOT = [4, 3, 2, 1, 0, 6, 5];
 const GULIKA_SLOT    = [6, 5, 4, 3, 2, 1, 0];
 
+// Classical Durmuhurtam daytime muhurta slots (0-based out of 15 daytime muhurtas, Telugu Siddhanta)
+const DURMUHURTAM_SLOTS: readonly (readonly number[])[] = [
+  [13],     // Sunday: 14th muhurta
+  [8, 11],  // Monday: 9th & 12th
+  [3, 12],  // Tuesday: 4th & 13th (or night 7th)
+  [7],      // Wednesday: 8th
+  [5, 11],  // Thursday: 6th & 12th
+  [3, 8],   // Friday: 4th & 9th
+  [0, 1],   // Saturday: 1st & 2nd
+];
+
+// Classical Varjyam start offset in Ghatis (out of 60 ghatis of Nakshatra) for Ashwini..Revati
+const VARJYAM_START_GHATIS: readonly number[] = [
+  50, 24, 30, 40, 14, 21, 30, 20, 32,
+  30, 20, 18, 21, 20, 14, 14, 10, 14,
+  20, 24, 20, 10, 10, 18, 16, 24, 30,
+];
+
+// Classical Amrit Kalam start offset in Ghatis for Ashwini..Revati
+const AMRIT_START_GHATIS: readonly number[] = [
+  42, 48, 54, 52, 38, 35, 54, 44, 56,
+  54, 44, 42, 45, 44, 38, 38, 34, 38,
+  44, 48, 44, 34, 34, 42, 40, 48, 54,
+];
+
 function getKaranaName(halfTithiIndex: number): string {
-  // 0..59 half-tithi slots per lunar month
   if (halfTithiIndex === 0) return 'Kimstughna';
   if (halfTithiIndex === 57) return 'Shakuni';
   if (halfTithiIndex === 58) return 'Chatushpada';
   if (halfTithiIndex === 59) return 'Naga';
   return KARANA_MOVABLE[(halfTithiIndex - 1) % 7];
+}
+
+function sunSiderealAt(date: Date, ayanType: AyanamshaType): number {
+  const jd = dateToJulianDay(date);
+  const trop = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Sun, date, true)).elon;
+  return norm360(trop - getAyanamshaDeg(jd, ayanType));
+}
+
+function moonSiderealAt(date: Date, ayanType: AyanamshaType): number {
+  const jd = dateToJulianDay(date);
+  const trop = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, date, true)).elon;
+  return norm360(trop - getAyanamshaDeg(jd, ayanType));
+}
+
+/**
+ * Finds the exact UTC Date (to ~1 minute) when a monotonic angular index changes.
+ */
+function findTransitionTime(
+  startDate: Date,
+  maxHours: number,
+  currentIdx: number,
+  indexFn: (d: Date) => number,
+): Date | null {
+  const startMs = startDate.getTime();
+  const stepMs = 30 * 60000; // 30-min coarse scan
+  let prevMs = startMs;
+  for (let ms = startMs + stepMs; ms <= startMs + maxHours * 3600000; ms += stepMs) {
+    if (indexFn(new Date(ms)) !== currentIdx) {
+      let lo = prevMs, hi = ms;
+      for (let i = 0; i < 6; i++) {
+        const mid = (lo + hi) / 2;
+        if (indexFn(new Date(mid)) === currentIdx) lo = mid;
+        else hi = mid;
+      }
+      return new Date(Math.round(hi));
+    }
+    prevMs = ms;
+  }
+  return null;
+}
+
+/**
+ * Computes true Amanta / Purnimanta lunar month & Adhika Masa by checking the
+ * actual previous & next New Moon (Amavasya) Sun signs via astronomy-engine!
+ */
+function computeExactLunarMasa(
+  utcDate: Date,
+  paksha: 'Shukla' | 'Krishna',
+  masaSystem: 'amanta' | 'purnimanta',
+  ayanType: AyanamshaType,
+): { masaIndex: number; isAdhikaMasa: boolean; samvatsaraYearOffset: number } {
+  let prevNewMoon: Date;
+  let nextNewMoon: Date;
+  try {
+    const nmBack = Astronomy.SearchMoonPhase(0, new Date(utcDate.getTime() - 32 * 86400000), 35);
+    let cand = nmBack ? nmBack.date : new Date(utcDate.getTime() - 15 * 86400000);
+    // Advance until cand is the latest New Moon <= utcDate
+    if (cand.getTime() > utcDate.getTime()) {
+      const earlier = Astronomy.SearchMoonPhase(0, new Date(utcDate.getTime() - 35 * 86400000), 35);
+      cand = earlier ? earlier.date : cand;
+    }
+    prevNewMoon = cand;
+    const nmNext = Astronomy.SearchMoonPhase(0, new Date(prevNewMoon.getTime() + 2 * 86400000), 33);
+    nextNewMoon = nmNext ? nmNext.date : new Date(prevNewMoon.getTime() + 29.53 * 86400000);
+    // If utcDate is after nextNewMoon, shift forward one lunation
+    if (utcDate.getTime() >= nextNewMoon.getTime()) {
+      prevNewMoon = nextNewMoon;
+      const nmNext2 = Astronomy.SearchMoonPhase(0, new Date(prevNewMoon.getTime() + 2 * 86400000), 33);
+      nextNewMoon = nmNext2 ? nmNext2.date : new Date(prevNewMoon.getTime() + 29.53 * 86400000);
+    }
+  } catch {
+    const sunSign = signOf(sunSiderealAt(utcDate, ayanType));
+    return { masaIndex: (sunSign + 1) % 12, isAdhikaMasa: false, samvatsaraYearOffset: 0 };
+  }
+
+  const startSunSign = signOf(sunSiderealAt(prevNewMoon, ayanType));
+  const endSunSign = signOf(sunSiderealAt(nextNewMoon, ayanType));
+
+  // If Sun does NOT change sidereal sign between two consecutive New Moons => Adhika Masa (intercalary month)!
+  const isAdhikaMasa = startSunSign === endSunSign;
+
+  // Amanta Masa index: Chaitra(0) begins when Sun is in Pisces(11) at Amavasya -> (startSunSign + 1) % 12
+  let masaIndex = (startSunSign + 1) % 12;
+
+  // Purnimanta shifts Krishna Paksha forward by 1 month
+  if (masaSystem === 'purnimanta' && paksha === 'Krishna') {
+    masaIndex = (masaIndex + 1) % 12;
+  }
+
+  // Exact Ugadi / Chaitra Shukla Pratipada year check:
+  // If we're in Jan–Apr and the lunar month is still Magha(10)/Phalguna(11)/Pausha(9), we are still in the previous Samvatsara!
+  const gregMonth = utcDate.getUTCMonth(); // 0=Jan..11=Dec
+  const samvatsaraYearOffset = gregMonth <= 4 && masaIndex >= 9 ? -1 : 0;
+
+  return { masaIndex, isAdhikaMasa, samvatsaraYearOffset };
+}
+
+function formatTimeWithDayHint(target: Date | null, refDate: Date, offsetMin: number): string | undefined {
+  if (!target) return undefined;
+  const tLocal = new Date(target.getTime() + offsetMin * 60000);
+  const rLocal = new Date(refDate.getTime() + offsetMin * 60000);
+  const hhmm = formatUtcInOffset(target, offsetMin);
+  if (tLocal.getUTCDate() !== rLocal.getUTCDate()) {
+    return `${hhmm} (+1d)`;
+  }
+  return hhmm;
 }
 
 export function computePanchang(
@@ -47,6 +179,8 @@ export function computePanchang(
   sunriseUTC: Date,
   sunsetUTC: Date,
   tzOffsetMinutes: number,
+  masaSystem: 'amanta' | 'purnimanta' = 'amanta',
+  ayanamshaType: AyanamshaType = 'lahiri',
 ): PanchangInfo {
   const diff = norm360(moonSidLon - sunSidLon);
   const tithiFloat = diff / 12;
@@ -54,7 +188,7 @@ export function computePanchang(
   const tithiPercentLeft = Math.round((1 - (tithiFloat - Math.floor(tithiFloat))) * 1000) / 10;
   const paksha: 'Shukla' | 'Krishna' = tithiIndex < 15 ? 'Shukla' : 'Krishna';
 
-  // Local Hindu weekday (day changes at sunrise)
+  // Local Hindu weekday (changes at sunrise)
   const localMs = utcDate.getTime() + tzOffsetMinutes * 60000;
   const localDate = new Date(localMs);
   let varaIndex = localDate.getUTCDay();
@@ -77,36 +211,67 @@ export function computePanchang(
   const sunSign = signOf(sunSidLon);
   const moonSign = signOf(moonSidLon);
 
-  // Approximate Amanta lunar month from Sun sign adjusted by lunar phase
-  let masaIndex = (sunSign + 1) % 12;
-  if (paksha === 'Krishna' && sunSidLon % 30 > 24) {
-    masaIndex = (masaIndex + 1) % 12;
-  }
+  // Exact Amavasya-based Masa, Adhika Masa & Ugadi-aware Samvatsara
+  const { masaIndex, isAdhikaMasa, samvatsaraYearOffset } = computeExactLunarMasa(
+    utcDate,
+    paksha,
+    masaSystem,
+    ayanamshaType,
+  );
+  const gregYear = localDate.getUTCFullYear() + samvatsaraYearOffset;
+  // South Indian Prabhava alignment: 1987-88 = Prabhava (index 0)
+  const samvatsaraIndex = (((gregYear - 1987) % 60) + 60) % 60;
 
-  // Prabhava 60-year cycle (South Indian Kali/Shaka alignment: 1987-88 = Prabhava, index 0)
-  const gregYear = localDate.getUTCFullYear();
-  const adjustedYear = localDate.getUTCMonth() < 3 ? gregYear - 1 : gregYear;
-  const samvatsaraIndex = (((adjustedYear - 1987) % 60) + 60) % 60;
+  // Exact end times for Tithi, Nakshatra & Yoga
+  const tithiEndDt = findTransitionTime(utcDate, 30, tithiIndex, (d) =>
+    Math.floor(norm360(moonSiderealAt(d, ayanamshaType) - sunSiderealAt(d, ayanamshaType)) / 12) % 30,
+  );
+  const nakEndDt = findTransitionTime(utcDate, 30, nakshatraIndex, (d) =>
+    Math.floor(norm360(moonSiderealAt(d, ayanamshaType)) / (360 / 27)) % 27,
+  );
+  const yogaEndDt = findTransitionTime(utcDate, 30, yogaIndex, (d) =>
+    Math.floor(norm360(sunSiderealAt(d, ayanamshaType) + moonSiderealAt(d, ayanamshaType)) / (360 / 27)) % 27,
+  );
 
+  // Daytime slots (Rahu Kaal, Yamaganda, Gulika, Abhijit, Brahma, Durmuhurtam)
   const dayMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
   const partMs = dayMs / 8;
-
   const slotRange = (slot: number): [string, string] => {
     const start = new Date(sunriseUTC.getTime() + slot * partMs);
     const end = new Date(start.getTime() + partMs);
     return [formatUtcInOffset(start, tzOffsetMinutes), formatUtcInOffset(end, tzOffsetMinutes)];
   };
 
-  // Abhijit Muhurta: 8th of 15 daytime muhurtas (centered on solar noon)
   const muhurtaMs = dayMs / 15;
   const abhijitStart = new Date(sunriseUTC.getTime() + 7 * muhurtaMs);
   const abhijitEnd = new Date(abhijitStart.getTime() + muhurtaMs);
 
-  // Brahma Muhurta: 96 minutes to 48 minutes before sunrise
   const brahmaStart = new Date(sunriseUTC.getTime() - 96 * 60000);
   const brahmaEnd = new Date(sunriseUTC.getTime() - 48 * 60000);
 
-  // Sidereal Ayana (Uttarayana from Makara..Mithuna, Dakshinayana from Karka..Dhanu)
+  const durmuhurtam: Array<[string, string]> = DURMUHURTAM_SLOTS[varaIndex].map((slot) => {
+    const s = new Date(sunriseUTC.getTime() + slot * muhurtaMs);
+    const e = new Date(s.getTime() + muhurtaMs);
+    return [formatUtcInOffset(s, tzOffsetMinutes), formatUtcInOffset(e, tzOffsetMinutes)];
+  });
+
+  // Varjyam & Amrit Kalam (4 ghatis = 96 minutes duration based on Nakshatra progress)
+  const nakDurationHours = 24.3; // average lunar sidereal star duration
+  const nakStartMs = utcDate.getTime() - ((100 - nakshatraPercentLeft) / 100) * nakDurationHours * 3600000;
+  const totalNakMs = nakEndDt ? Math.max(18 * 3600000, nakEndDt.getTime() - nakStartMs) : nakDurationHours * 3600000;
+  const varjStartMs = nakStartMs + (VARJYAM_START_GHATIS[nakshatraIndex] / 60) * totalNakMs;
+  const amritStartMs = nakStartMs + (AMRIT_START_GHATIS[nakshatraIndex] / 60) * totalNakMs;
+  const fourGhatiMs = (4 / 60) * totalNakMs;
+
+  const varjyam: [string, string] = [
+    formatUtcInOffset(new Date(varjStartMs), tzOffsetMinutes),
+    formatUtcInOffset(new Date(varjStartMs + fourGhatiMs), tzOffsetMinutes),
+  ];
+  const amritKalam: [string, string] = [
+    formatUtcInOffset(new Date(amritStartMs), tzOffsetMinutes),
+    formatUtcInOffset(new Date(amritStartMs + fourGhatiMs), tzOffsetMinutes),
+  ];
+
   const ayana: 'Uttarayana' | 'Dakshinayana' =
     sunSign === 9 || sunSign === 10 || sunSign === 11 || sunSign === 0 || sunSign === 1 || sunSign === 2
       ? 'Uttarayana'
@@ -132,9 +297,14 @@ export function computePanchang(
     karanaIndex,
     karanaName,
     masaIndex,
-    masaName: MASA_NAMES.en[masaIndex],
+    masaName: isAdhikaMasa ? `Adhika ${MASA_NAMES.en[masaIndex]}` : MASA_NAMES.en[masaIndex],
+    masaSystem,
+    isAdhikaMasa,
     samvatsaraIndex,
     samvatsaraName: SAMVATSARA_NAMES[samvatsaraIndex],
+    tithiEndLocal: formatTimeWithDayHint(tithiEndDt, utcDate, tzOffsetMinutes),
+    nakshatraEndLocal: formatTimeWithDayHint(nakEndDt, utcDate, tzOffsetMinutes),
+    yogaEndLocal: formatTimeWithDayHint(yogaEndDt, utcDate, tzOffsetMinutes),
     sunriseLocal: formatUtcInOffset(sunriseUTC, tzOffsetMinutes),
     sunsetLocal: formatUtcInOffset(sunsetUTC, tzOffsetMinutes),
     sunriseUTC,
@@ -145,6 +315,9 @@ export function computePanchang(
     gulikaKaal: slotRange(GULIKA_SLOT[varaIndex]),
     abhijitMuhurta: [formatUtcInOffset(abhijitStart, tzOffsetMinutes), formatUtcInOffset(abhijitEnd, tzOffsetMinutes)],
     brahmaMuhurta: [formatUtcInOffset(brahmaStart, tzOffsetMinutes), formatUtcInOffset(brahmaEnd, tzOffsetMinutes)],
+    durmuhurtam,
+    varjyam,
+    amritKalam,
     sunSign,
     moonSign,
     ayana,

@@ -4,11 +4,16 @@ import { degInSign, getNakshatraLord, houseFrom, norm360, signOf } from './const
 const DAY_GULIKA_PART: readonly number[] = [6, 5, 4, 3, 2, 1, 0]; // Sun..Sat 0-based octant
 const NIGHT_GULIKA_PART: readonly number[] = [2, 1, 0, 6, 5, 4, 3];
 
-// Kala, Mrityu, Ardhaprahara, Yamaghantaka octants (daytime)
-const DAY_KALA = [0, 6, 5, 4, 3, 2, 1];
-const DAY_MRITYU = [1, 0, 6, 5, 4, 3, 2];
-const DAY_ARDHA = [2, 1, 0, 6, 5, 4, 3];
-const DAY_YAMA = [3, 2, 1, 0, 6, 5, 4];
+// Kala, Mrityu, Ardhaprahara, Yamaghantaka octants (Daytime & Nighttime tables per BPHS Ch. 3)
+// Night octants start from the 5th lord from weekday lord
+const DAY_KALA   = [0, 6, 5, 4, 3, 2, 1];
+const NIGHT_KALA = [3, 2, 1, 0, 6, 5, 4];
+const DAY_MRITYU   = [1, 0, 6, 5, 4, 3, 2];
+const NIGHT_MRITYU = [4, 3, 2, 1, 0, 6, 5];
+const DAY_ARDHA   = [2, 1, 0, 6, 5, 4, 3];
+const NIGHT_ARDHA = [5, 4, 3, 2, 1, 0, 6];
+const DAY_YAMA   = [3, 2, 1, 0, 6, 5, 4];
+const NIGHT_YAMA = [6, 5, 4, 3, 2, 1, 0];
 
 function makePoint(
   key: string,
@@ -49,11 +54,14 @@ export function computeSpecialPoints(
   isDayBirth: boolean,
   varaIndex: number,
   getAscAt: (date: Date) => number,
+  sunriseSunSidLon?: number,
 ): {
   points: SpecialPoint[];
   prarabdhaGraha: { lord: PlanetId; nakshatraIndex: number; house: number; sign: SignIndex };
 } {
   const sunLon = planets.Sun.siderealLon;
+  // Classical BPHS rule: HL, GL, BL & Pranapada progress from Sun's longitude AT SUNRISE
+  const baseSunAtSunrise = typeof sunriseSunSidLon === 'number' ? sunriseSunSidLon : sunLon;
   const moonLon = planets.Moon.siderealLon;
   const jupLon = planets.Jupiter.siderealLon;
   const venLon = planets.Venus.siderealLon;
@@ -63,16 +71,13 @@ export function computeSpecialPoints(
 
   const points: SpecialPoint[] = [];
 
-  // ----- 1. Special Lagnas -----
+  // ----- 1. Special Lagnas (from Sun at SUNRISE per BPHS Ch. 5) -----
   const minsSinceSunrise =
     (utcDate.getTime() - sunriseUTC.getTime()) / 60000;
   const posMins = minsSinceSunrise >= 0 ? minsSinceSunrise : minsSinceSunrise + 1440;
-  // Hora Lagna (moves 1 sign / 60 min from Sun at sunrise)
-  const horaLagna = norm360(sunLon + (posMins / 60) * 30);
-  // Ghati Lagna (moves 1 sign / 24 min = 1 ghati from Sun at sunrise)
-  const ghatiLagna = norm360(sunLon + (posMins / 24) * 30);
-  // Bhava Lagna (moves 1 sign / 120 min from Sun at sunrise)
-  const bhavaLagna = norm360(sunLon + (posMins / 120) * 30);
+  const horaLagna = norm360(baseSunAtSunrise + (posMins / 60) * 30);
+  const ghatiLagna = norm360(baseSunAtSunrise + (posMins / 24) * 30);
+  const bhavaLagna = norm360(baseSunAtSunrise + (posMins / 120) * 30);
 
   // Indu Lagna (wealth indicator based on Kalas of 9th lords from Lagna & Moon)
   const kalaValues: Record<SevenPlanetId, number> = {
@@ -85,9 +90,10 @@ export function computeSpecialPoints(
   const induSign = (planets.Moon.sign + induSum - 1) % 12;
   const induLon = induSign * 30 + planets.Moon.degreeInSign;
 
-  // Pranapada Lagna (approximate: 15° per 24 min? Standard BPHS: Vighatis/15 signs from Sun mod)
-  const mod = planets.Sun.sign % 3;
-  const baseSun = mod === 0 ? sunLon : mod === 1 ? norm360(sunLon + 240) : norm360(sunLon + 120);
+  // Pranapada Lagna (BPHS Ch. 3: from sunrise Sun based on sign modality)
+  const srSunSign = signOf(baseSunAtSunrise);
+  const mod = srSunSign % 3;
+  const baseSun = mod === 0 ? baseSunAtSunrise : mod === 1 ? norm360(baseSunAtSunrise + 240) : norm360(baseSunAtSunrise + 120);
   const vighatis = posMins * 2.5;
   const pranapada = norm360(baseSun + (vighatis / 15) * 30);
 
@@ -127,10 +133,10 @@ export function computeSpecialPoints(
 
   points.push(makePoint('Gulika', 'Gulika (Gk)', 'Upagraha', gulikaLon, lagnaSign, 'Start of Saturn’s portion — key karmic sensitivity & obstacle marker.'));
   points.push(makePoint('Mandi', 'Mandi (Md)', 'Upagraha', mandiLon, lagnaSign, 'Midpoint of Saturn’s portion — classical Kerala & Parashari reference.'));
-  points.push(makePoint('Kala', 'Kala', 'Upagraha', partToLon(DAY_KALA[varaIndex]), lagnaSign, 'Son of Sun — timing pressure and duty.'));
-  points.push(makePoint('Mrityu', 'Mrityu', 'Upagraha', partToLon(DAY_MRITYU[varaIndex]), lagnaSign, 'Son of Mars — sharp vulnerability point.'));
-  points.push(makePoint('Ardhaprahara', 'Ardhaprahara', 'Upagraha', partToLon(DAY_ARDHA[varaIndex]), lagnaSign, 'Son of Mercury — abrupt interruptions.'));
-  points.push(makePoint('Yamaghantaka', 'Yamaghantaka', 'Upagraha', partToLon(DAY_YAMA[varaIndex]), lagnaSign, 'Son of Jupiter — auspicious protective upagraha.'));
+  points.push(makePoint('Kala', 'Kala', 'Upagraha', partToLon(isDayBirth ? DAY_KALA[varaIndex] : NIGHT_KALA[varaIndex]), lagnaSign, 'Son of Sun — timing pressure and duty.'));
+  points.push(makePoint('Mrityu', 'Mrityu', 'Upagraha', partToLon(isDayBirth ? DAY_MRITYU[varaIndex] : NIGHT_MRITYU[varaIndex]), lagnaSign, 'Son of Mars — sharp vulnerability point.'));
+  points.push(makePoint('Ardhaprahara', 'Ardhaprahara', 'Upagraha', partToLon(isDayBirth ? DAY_ARDHA[varaIndex] : NIGHT_ARDHA[varaIndex]), lagnaSign, 'Son of Mercury — abrupt interruptions.'));
+  points.push(makePoint('Yamaghantaka', 'Yamaghantaka', 'Upagraha', partToLon(isDayBirth ? DAY_YAMA[varaIndex] : NIGHT_YAMA[varaIndex]), lagnaSign, 'Son of Jupiter — auspicious protective upagraha.'));
 
   // ----- 4. Classical Sphutas -----
   const bhriguBindu = norm360(rahLon + norm360(moonLon - rahLon) / 2);
