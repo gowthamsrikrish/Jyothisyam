@@ -4,12 +4,19 @@
 
 ---
 
-## Download Android APK
+## Live Website & Download Android APK
 
-> **Requires Android 7.0+ (API 24+) · ~4.7 MB · 100% Offline**
+> **100% Offline PWA · Android 7.0+ (API 24+) · ~4.8 MB · Zero Accounts / Ads**
 
+- **Live Website (GitHub Pages):** [Open JyotishSutra Web App](https://gowthamsrikrish.github.io/Jyothisyam/)
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
 - **Direct APK (v3.1):** [Download `JyotishSutra-v3.1-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.1-debug.apk)
+
+### Enable GitHub Pages (one-time setup)
+1. Push `main` to GitHub.
+2. Open repo **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. The [deploy-pages.yml](.github/workflows/deploy-pages.yml) workflow automatically runs `typecheck`, `test`, `vite build`, and deploys to **`https://gowthamsrikrish.github.io/Jyothisyam/`** on every push to `main`.
 
 ### Install on Android
 1. Tap the download link above on your Android phone.

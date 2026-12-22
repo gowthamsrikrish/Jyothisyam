@@ -1,9 +1,11 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   Activity,
   BookOpen,
   CalendarRange,
   Compass,
+  Download,
   Grid3X3,
   HeartHandshake,
   LayoutDashboard,
@@ -13,6 +15,7 @@ import {
   Radar,
   Settings,
   Shield,
+  Smartphone,
   Sparkles,
   Sun,
   Timer,
@@ -78,6 +81,11 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
   { id: 'tools', icon: Wrench },
   { id: 'guide', icon: BookOpen, mobilePrimary: true },
 ];
+
+const APK_DOWNLOAD_URL =
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.1-debug.apk';
+
+const isNativeApp = Capacitor.isNativePlatform();
 
 export default function App() {
   const [charts, setCharts] = useState<BirthData[]>(() => loadCharts());
@@ -336,12 +344,26 @@ export default function App() {
             );
           })}
 
-          <div className="mt-auto pt-5 px-3 border-t border-theme/70 space-y-0.5">
-            <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-              JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.1</span>
+          <div className="mt-auto pt-5 px-3 border-t border-theme/70 space-y-2">
+            {!isNativeApp && (
+              <a
+                href={APK_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
+                aria-label="Download Android APK version 3.1"
+              >
+                <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
+                {lang === 'te' ? 'Android APK (v3.1)' : lang === 'hi' ? 'Android APK (v3.1)' : 'Android APK (v3.1)'}
+              </a>
+            )}
+            <div className="space-y-0.5">
+              <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.1</span>
+              </div>
+              <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
+              <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
             </div>
-            <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
-            <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
           </div>
         </aside>
 
@@ -698,6 +720,20 @@ export default function App() {
                   {t(lang, 'showRetro')}
                 </label>
               </div>
+
+              {!isNativeApp && (
+                <div className="pt-3 border-t border-theme">
+                  <a
+                    href={APK_DOWNLOAD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.1)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.1)' : 'Download Android APK (v3.1)'}
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>

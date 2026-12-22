@@ -1,11 +1,12 @@
 {
-  "name": "JyotishSutra — Vedic Astrology",
+  "name": "JyotishSutra — Vedic Astrology Patrika",
   "short_name": "JyotishSutra",
-  "description": "Offline Vedic astrology workbench with North/South Indian charts, Shodashavargas, 5+ Dasha systems, Shadbala, Ashtakavarga, Jaimini, Yogas, Gochar & Compatibility.",
+  "description": "Offline Telugu Agraharam Vedic astrology workbench: D1–D108 Vargas, 15 Dashas, 4 Chakras, Tajaka Varshaphal, Telugu (AP/TS) Muhurtham Finder, Monthly Panchang, Gochar, Match Finder & PDF Reports.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF5EB",
-  "theme_color": "#7C2D12",
+  "background_color": "#f8f2e4",
+  "theme_color": "#8a1b22",
   "orientation": "any",
   "icons": [
     {
