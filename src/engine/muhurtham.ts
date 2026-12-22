@@ -7,9 +7,9 @@ import {
   SignIndex,
 } from './types';
 import { calculateHoroscope } from './horoscope';
-import { computeAscendantAndMC, computeQuickSiderealLongitudes } from './ephemeris';
+import { computeAscendantAndMC, computeQuickSiderealLongitudes, computeSunriseSunset } from './ephemeris';
 import { getAyanamshaDeg } from './ayanamsha';
-import { dateToJulianDay, formatUtcInOffset } from './julian';
+import { dateToJulianDay, formatUtcInOffset, localToUtcDate } from './julian';
 import { houseFrom, norm180, norm360, signOf } from './constants';
 import { NAKSHATRA_PROFILES, computeChandrabala, computeTarabala } from './nakshatraProfile';
 import { MASA_NAMES, NAKSHATRA_NAMES, SIGN_NAMES, TITHI_NAMES, VARA_NAMES } from '../i18n/labels';
@@ -482,12 +482,17 @@ export function scanMuhurthamDates(params: {
     const curDate = new Date(baseMs + i * 86400000);
     const dateStr = curDate.toISOString().slice(0, 10);
 
+    // Evaluate at true local Udaya (sunrise + 5 min) so winter latitudes globally get the exact civil/Vedic day!
+    const noon = localToUtcDate(dateStr, '12:00:00', tz);
+    const { sunriseUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
+    const udayaTime = formatUtcInOffset(new Date(sunriseUTC.getTime() + 5 * 60000), noon.tzOffsetMinutes, true);
+
     const chart = calculateHoroscope(
       {
         id: `muh_${dateStr}`,
         name: 'Muhurtham',
         date: dateStr,
-        time: '07:30:00',
+        time: udayaTime,
         timezone: tz,
         placeName: '',
         latitude: lat,

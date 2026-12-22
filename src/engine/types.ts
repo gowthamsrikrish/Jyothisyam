@@ -173,9 +173,11 @@ export interface PanchangInfo {
   tithiPercentLeft: number;
   paksha: 'Shukla' | 'Krishna';
   tithiLord: PlanetId;
-  varaIndex: number; // 0=Sunday..6=Saturday
+  varaIndex: number; // Vedic Hindu weekday (0=Sun..6=Sat, changes at sunrise)
   varaName: string;
   varaLord: SevenPlanetId;
+  civilVaraIndex: number; // Local civil calendar weekday (changes at midnight)
+  isBeforeSunrise: boolean; // True when selected time is strictly before local sunrise
   nakshatraIndex: number; // 0..26
   nakshatraName: string;
   nakshatraPada: number;

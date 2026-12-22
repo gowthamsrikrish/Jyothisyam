@@ -293,8 +293,8 @@ describe('JyotishSutra Core Engine Verification', () => {
     expect(amanta.panchang.masaSystem).toBe('amanta');
     expect(purni.panchang.masaSystem).toBe('purnimanta');
     expect(amanta.panchang.durmuhurtam.length).toBeGreaterThanOrEqual(1);
-    expect(amanta.panchang.varjyam[0]).toMatch(/^\d{2}:\d{2}$/);
-    expect(amanta.panchang.amritKalam[0]).toMatch(/^\d{2}:\d{2}$/);
+    expect(amanta.panchang.varjyam[0]).toMatch(/^\d{2}:\d{2}( \([+-]\d+d\))?$/);
+    expect(amanta.panchang.amritKalam[0]).toMatch(/^\d{2}:\d{2}( \([+-]\d+d\))?$/);
     // During Krishna Paksha, Purnimanta shifts month forward by 1
     if (amanta.panchang.paksha === 'Krishna') {
       expect(purni.panchang.masaIndex).toBe((amanta.panchang.masaIndex + 1) % 12);
@@ -548,5 +548,57 @@ describe('JyotishSutra Core Engine Verification', () => {
       lang: 'te',
     });
     expect(shareTe).toContain('గృహ ప్రవేశం');
+  });
+
+  // =========================================================================
+  // v3.2 Expert Jyotish & QA Panchang Regression Tests
+  // =========================================================================
+  it('fixes pre-sunrise weekday, Udaya Monthly calendar, Durmuhurtam, Purnimanta Samvatsara & exact Varjyam', () => {
+    const base = {
+      id: 'qa_2026_12_22',
+      name: 'QA',
+      date: '2026-12-22',
+      timezone: 'Asia/Kolkata',
+      placeName: 'Hyderabad',
+      latitude: 17.385,
+      longitude: 78.4867,
+      createdAt: '',
+      updatedAt: '',
+    };
+
+    // 1. Pre-sunrise (06:30 < 06:41 sunrise): civil = Tuesday(2), Vedic = Monday(1) night
+    const preSr = calculateHoroscope({ ...base, time: '06:30:00' }, DEFAULT_PREFERENCES);
+    expect(preSr.panchang.isBeforeSunrise).toBe(true);
+    expect(preSr.panchang.civilVaraIndex).toBe(2);
+    expect(preSr.panchang.varaIndex).toBe(1);
+
+    // 2. Post-sunrise (09:00 > 06:41 sunrise): both civil & Vedic = Tuesday(2), 1 daytime Durmuhurtam
+    const postSr = calculateHoroscope({ ...base, time: '09:00:00' }, DEFAULT_PREFERENCES);
+    expect(postSr.panchang.isBeforeSunrise).toBe(false);
+    expect(postSr.panchang.varaIndex).toBe(2);
+    expect(postSr.panchang.durmuhurtam).toHaveLength(1);
+    expect(postSr.panchang.varjyam[0]).toMatch(/^\d{2}:\d{2}( \([+-]\d+d\))?$/);
+    expect(postSr.panchang.amritKalam[0]).toMatch(/^\d{2}:\d{2}( \([+-]\d+d\))?$/);
+
+    // 3. Friday (2026-12-25) has 2 daytime Durmuhurtam slots (4th & 12th)
+    const fri = calculateHoroscope({ ...base, date: '2026-12-25', time: '09:00:00' }, DEFAULT_PREFERENCES);
+    expect(fri.panchang.varaIndex).toBe(5);
+    expect(fri.panchang.durmuhurtam).toHaveLength(2);
+
+    // 4. Monthly calendar evaluates at true Udaya (sunrise+2m): Dec 22 MUST be Tuesday(2)!
+    const dec = computeMonthlyPanchang(2026, 12, 17.385, 78.4867, 'Asia/Kolkata', DEFAULT_PREFERENCES);
+    const dec22 = dec.find((d) => d.day === 22)!;
+    expect(dec22.varaIndex).toBe(2);
+
+    // 5. Purnimanta Krishna Phalguna (early March 2026, BEFORE Ugadi) must NOT jump Samvatsara year early
+    const amantaMar = calculateHoroscope(
+      { ...base, date: '2026-03-10', time: '09:00:00' },
+      { ...DEFAULT_PREFERENCES, masaSystem: 'amanta' },
+    );
+    const purniMar = calculateHoroscope(
+      { ...base, date: '2026-03-10', time: '09:00:00' },
+      { ...DEFAULT_PREFERENCES, masaSystem: 'purnimanta' },
+    );
+    expect(purniMar.panchang.samvatsaraName).toBe(amantaMar.panchang.samvatsaraName);
   });
 });

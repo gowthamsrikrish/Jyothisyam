@@ -84,6 +84,69 @@ const TAB_LABELS: Record<'en' | 'hi' | 'te', Record<PanchangTab, string>> = {
   },
 };
 
+const KARANA_LABELS: Record<string, { hi: string; te: string }> = {
+  Bava: { hi: 'बव', te: 'బవ' },
+  Balava: { hi: 'बालव', te: 'బాలవ' },
+  Kaulava: { hi: 'कौलव', te: 'కౌలవ' },
+  Taitila: { hi: 'तैतिल', te: 'తైతిల' },
+  Garaja: { hi: 'गरज', te: 'గరజ' },
+  Vanija: { hi: 'वणिज', te: 'వణిజ' },
+  'Vishti (Bhadra)': { hi: 'विष्टि (भद्रा)', te: 'విష్టి (భద్ర)' },
+  Kimstughna: { hi: 'किंस्तुघ्न', te: 'కింస్తుఘ్న' },
+  Shakuni: { hi: 'शकुनि', te: 'శకుని' },
+  Chatushpada: { hi: 'चतुष्पाद', te: 'చతుష్పాద' },
+  Naga: { hi: 'नाग', te: 'నాగ' },
+};
+
+const P_UI = {
+  en: {
+    date: 'Date', refTime: 'Ref Time', city: 'City', changeCity: 'Search city...',
+    amanta: 'Amanta', purnimanta: 'Purnimanta', nowBtn: 'Now', sunriseBtn: 'At Sunrise',
+    ends: 'Ends', left: 'left', nityaYoga: 'Nitya Yoga', karanaMoon: 'Karana · Rashi',
+    moon: 'Moon', sun: 'Sun', shukla: 'Shukla Paksha', krishna: 'Krishna Paksha',
+    uttarayana: 'Uttarayana', dakshinayana: 'Dakshinayana', adhika: 'Adhika ',
+    tarabala: 'Personal Tarabala', chandrabala: 'Personal Chandrabala',
+    brahma: 'Brahma Muhurta', abhijit: 'Abhijit Muhurta', amrit: 'Amrit Kalam',
+    yamagandam: 'Yamagandam', gulika: 'Gulika Kaal', durmuhurtam: 'Durmuhurtam', varjyam: 'Varjyam',
+    auspicious: 'Auspicious Muhurtas', cautionary: 'Cautionary Windows (Avoid New Starts)',
+    tara: 'Tara',
+  },
+  hi: {
+    date: 'तिथि (दिनांक)', refTime: 'संदर्भ समय', city: 'शहर', changeCity: 'शहर खोजें...',
+    amanta: 'अमांत', purnimanta: 'पूर्णिमांत', nowBtn: 'अभी', sunriseBtn: 'सूर्योदय',
+    ends: 'समाप्ति', left: 'शेष', nityaYoga: 'नित्य योग', karanaMoon: 'करण · राशि',
+    moon: 'चन्द्र', sun: 'सूर्य', shukla: 'शुक्ल पक्ष', krishna: 'कृष्ण पक्ष',
+    uttarayana: 'उत्तरायण', dakshinayana: 'दक्षिणायन', adhika: 'अधिक ',
+    tarabala: 'व्यक्तिगत ताराबल', chandrabala: 'व्यक्तिगत चन्द्रबल',
+    brahma: 'ब्रह्म मुहूर्त', abhijit: 'अभिजित मुहूर्त', amrit: 'अमृत काल',
+    yamagandam: 'यमगंड', gulika: 'गुलिक काल', durmuhurtam: 'दुर्मुहूर्त', varjyam: 'वर्ज्यम',
+    auspicious: 'शुभ मुहूर्त', cautionary: 'अशुभ / त्याज्य काल',
+    tara: 'तारा',
+  },
+  te: {
+    date: 'తేదీ', refTime: 'సమయం', city: 'నగరం', changeCity: 'నగరం వెతకండి...',
+    amanta: 'అమాంతం', purnimanta: 'పూర్ణిమాంతం', nowBtn: 'ఇప్పుడు', sunriseBtn: 'సూర్యోదయం',
+    ends: 'వరకు', left: 'మిగిలింది', nityaYoga: 'నిత్య యోగం', karanaMoon: 'కరణం · రాశి',
+    moon: 'చంద్ర', sun: 'సూర్య', shukla: 'శుక్ల పక్షం', krishna: 'కృష్ణ పక్షం',
+    uttarayana: 'ఉత్తరాయణం', dakshinayana: 'దక్షిణాయనం', adhika: 'అధిక ',
+    tarabala: 'వ్యక్తిగత తారాబలం', chandrabala: 'వ్యక్తిగత చంద్రబలం',
+    brahma: 'బ్రహ్మ ముహూర్తం', abhijit: 'అభిజిత్ ముహూర్తం', amrit: 'అమృత కాలం',
+    yamagandam: 'యమగండం', gulika: 'గుళిక కాలం', durmuhurtam: 'దుర్ముహూర్తం', varjyam: 'వర్జ్యం',
+    auspicious: 'శుభ ముహూర్తాలు', cautionary: 'వర్జ్య / అశుభ కాలాలు',
+    tara: 'తార',
+  },
+} as const;
+
+function getLocalTodayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getLocalNowTimeStr(): string {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+}
+
 function choghadiyaBadgeClass(nature: 'Best' | 'Good' | 'Neutral' | 'Avoid'): string {
   switch (nature) {
     case 'Best':
@@ -109,9 +172,10 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   initialSecondaryId,
 }) => {
   const lang = preferences.language;
+  const ui = P_UI[lang];
   const [subTab, setSubTab] = useState<PanchangTab>(initialSubTab ?? 'daily');
-  const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
-  const [timeStr, setTimeStr] = useState('06:30:00');
+  const [dateStr, setDateStr] = useState(() => getLocalTodayStr());
+  const [timeStr, setTimeStr] = useState(() => getLocalNowTimeStr());
   const [place, setPlace] = useState<{ name: string; lat: number; lon: number; tz: string }>({
     name: activeChart.birth.placeName,
     lat: activeChart.birth.latitude,
@@ -245,34 +309,62 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
         ))}
       </div>
 
-      {/* Shared Date, Time, City & Amanta/Purnimanta Controls */}
-      <div className="surface-card rounded-2xl p-3.5 grid grid-cols-1 md:grid-cols-4 gap-2.5 items-end text-xs">
-        <div>
-          <label className="block font-semibold text-muted-theme mb-1 flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" /> Date
+      {/* Shared Date, Time, City & Amanta/Purnimanta Controls — crisp aligned baseline */}
+      <div className="surface-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+        <div className="flex flex-col gap-1.5">
+          <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 h-5">
+            <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.date}
           </label>
           <input
             type="date"
             value={dateStr}
             onChange={(e) => setDateStr(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-theme surface-card"
+            className="w-full h-10 px-3 rounded-lg border border-theme surface-card tabular-nums"
           />
         </div>
-        <div>
-          <label className="block font-semibold text-muted-theme mb-1 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" /> Ref Time
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-1 h-5">
+            <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.refTime}
+            </label>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const [hh = '06', mm = '45'] = p.sunriseLocal.split(':');
+                  const totalMin = Number(hh) * 60 + Number(mm) + 2;
+                  const nh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0');
+                  const nm = String(totalMin % 60).padStart(2, '0');
+                  setTimeStr(`${nh}:${nm}:00`);
+                }}
+                className="text-[10.5px] font-bold underline cursor-pointer"
+                style={{ color: 'var(--saffron)' }}
+              >
+                {ui.sunriseBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDateStr(getLocalTodayStr());
+                  setTimeStr(getLocalNowTimeStr());
+                }}
+                className="text-[10.5px] font-bold underline cursor-pointer text-muted-theme"
+              >
+                {ui.nowBtn}
+              </button>
+            </div>
+          </div>
           <input
             type="time"
             step="1"
             value={timeStr}
             onChange={(e) => setTimeStr(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-theme surface-card"
+            className="w-full h-10 px-3 rounded-lg border border-theme surface-card tabular-nums"
           />
         </div>
-        <div className="relative">
-          <label className="block font-semibold text-muted-theme mb-1 flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5" /> City ({place.name.split(',')[0]})
+        <div className="relative flex flex-col gap-1.5">
+          <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 h-5 truncate">
+            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.city} ({place.name.split(',')[0]})
           </label>
           <input
             type="text"
@@ -282,11 +374,11 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
               setQuery(e.target.value);
               setShowCities(true);
             }}
-            placeholder="Change city..."
-            className="w-full px-2.5 py-1.5 rounded-lg border border-theme surface-card"
+            placeholder={ui.changeCity}
+            className="w-full h-10 px-3 rounded-lg border border-theme surface-card"
           />
           {showCities && suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 mt-1 surface-card border border-theme rounded-xl shadow-xl max-h-48 overflow-y-auto z-20">
+            <div className="absolute left-0 right-0 top-full mt-1 surface-card border border-theme rounded-xl shadow-xl max-h-48 overflow-y-auto z-20">
               {suggestions.map((c, idx) => (
                 <button
                   key={idx}
@@ -300,138 +392,175 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             </div>
           )}
         </div>
-        <div className="flex gap-1">
-          {(['amanta', 'purnimanta'] as const).map((ms) => (
-            <button
-              key={ms}
-              type="button"
-              onClick={() => onUpdatePref({ masaSystem: ms })}
-              className={`flex-1 py-1.5 rounded-lg border font-bold cursor-pointer capitalize ${
-                preferences.masaSystem === ms ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
-              }`}
-            >
-              {ms === 'amanta' ? (lang === 'te' ? 'అమాంత' : 'Amanta') : (lang === 'hi' ? 'पूर्णिमांत' : 'Purnimanta')}
-            </button>
-          ))}
+        <div className="flex flex-col gap-1.5">
+          <span className="h-5 font-semibold text-muted-theme hidden md:inline-flex items-center">
+            {t(lang, 'masaSystemLabel')}
+          </span>
+          <div className="flex gap-1.5 h-10">
+            {(['amanta', 'purnimanta'] as const).map((ms) => (
+              <button
+                key={ms}
+                type="button"
+                onClick={() => onUpdatePref({ masaSystem: ms })}
+                aria-pressed={preferences.masaSystem === ms}
+                className={`flex-1 h-10 px-2 rounded-lg border font-bold cursor-pointer whitespace-nowrap text-[11.5px] ${
+                  preferences.masaSystem === ms ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                }`}
+              >
+                {ms === 'amanta' ? ui.amanta : ui.purnimanta}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Clear Pre-Sunrise Explanation Pill (prevents confusion when Vedic Vara = previous night!) */}
+      {subTab === 'daily' && p.isBeforeSunrise && (
+        <div className="rounded-xl px-3.5 py-2.5 border border-amber-600/40 bg-amber-500/10 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-950 dark:text-amber-100">
+          <span>
+            {lang === 'te'
+              ? `సూర్యోదయం (${p.sunriseLocal}) కు ముందు సమయం — క్యాలెండర్ ${VARA_NAMES.te[p.civilVaraIndex]}, వైదిక వారం ${VARA_NAMES.te[p.varaIndex]} రాత్రి.`
+              : lang === 'hi'
+                ? `सूर्योदय (${p.sunriseLocal}) से पूर्व का समय — अंग्रेज़ी दिन ${VARA_NAMES.hi[p.civilVaraIndex]}, वैदिक वार ${VARA_NAMES.hi[p.varaIndex]} रात्रि।`
+                : `Selected time is before local sunrise (${p.sunriseLocal}) — civil day is ${VARA_NAMES.en[p.civilVaraIndex]}, while Vedic weekday is still ${VARA_NAMES.en[p.varaIndex]} night.`}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const [hh = '06', mm = '45'] = p.sunriseLocal.split(':');
+              const totalMin = Number(hh) * 60 + Number(mm) + 2;
+              setTimeStr(`${String(Math.floor(totalMin / 60) % 24).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}:00`);
+            }}
+            className="px-2.5 py-1 rounded-lg bg-maroon text-amber-50 font-semibold text-[11px] whitespace-nowrap cursor-pointer"
+          >
+            {ui.sunriseBtn} ({p.sunriseLocal}) →
+          </button>
+        </div>
+      )}
 
       {/* DAILY TAB */}
       {subTab === 'daily' && (
         <>
           <div className="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-lg font-black flex items-center gap-2" style={{ color: 'var(--saffron)' }}>
-                <Sun className="w-5 h-5" />
+              <div className="font-display text-xl font-bold flex items-center gap-2" style={{ color: 'var(--saffron)' }}>
+                <Sun className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>
-                  {p.samvatsaraName} · {p.isAdhikaMasa ? 'Adhika ' : ''}{MASA_NAMES[lang][p.masaIndex]}
+                  {p.samvatsaraName} · {p.isAdhikaMasa ? ui.adhika : ''}{MASA_NAMES[lang][p.masaIndex]}
                 </span>
               </div>
-              <div className="text-xs text-muted-theme mt-0.5">
-                {p.paksha} Paksha · {p.ayana} · {p.masaSystem.toUpperCase()} · {VARA_NAMES[lang][p.varaIndex]}
+              <div className="text-xs text-muted-theme mt-1">
+                {p.paksha === 'Shukla' ? ui.shukla : ui.krishna} ·{' '}
+                {p.ayana === 'Uttarayana' ? ui.uttarayana : ui.dakshinayana} ·{' '}
+                {p.masaSystem === 'amanta' ? ui.amanta : ui.purnimanta} ·{' '}
+                <strong className="text-[var(--text-main)]">{VARA_NAMES[lang][p.varaIndex]}</strong>
               </div>
             </div>
-            <div className="flex items-center gap-3 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1"><Sunrise className="w-4 h-4 text-amber-600" /> {p.sunriseLocal}</span>
-              <span className="inline-flex items-center gap-1"><Sunset className="w-4 h-4 text-orange-600" /> {p.sunsetLocal}</span>
+            <div className="flex items-center gap-4 text-xs font-semibold tabular-nums">
+              <span className="inline-flex items-center gap-1.5"><Sunrise className="w-4 h-4 text-amber-700 dark:text-amber-400" aria-hidden="true" /> {p.sunriseLocal}</span>
+              <span className="inline-flex items-center gap-1.5"><Sunset className="w-4 h-4 text-orange-700 dark:text-orange-400" aria-hidden="true" /> {p.sunsetLocal}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="surface-card rounded-2xl p-3.5 space-y-1">
-              <div className="text-[10px] uppercase font-bold text-muted-theme">{t(lang, 'tithi')}</div>
+            <div className="surface-card rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">{t(lang, 'tithi')}</div>
               <div className="text-sm font-bold">{TITHI_NAMES[lang][p.tithiIndex]}</div>
-              <div className="text-[11px] text-muted-theme">
-                {p.tithiEndLocal ? `Ends ${p.tithiEndLocal}` : `${p.tithiPercentLeft}% left`} · {planetLabel(lang, p.tithiLord)}
+              <div className="text-xs text-muted-theme tabular-nums">
+                {p.tithiEndLocal ? `${ui.ends} ${p.tithiEndLocal}` : `${p.tithiPercentLeft}% ${ui.left}`} · {planetLabel(lang, p.tithiLord)}
               </div>
             </div>
-            <div className="surface-card rounded-2xl p-3.5 space-y-1">
-              <div className="text-[10px] uppercase font-bold text-muted-theme">{t(lang, 'nakshatra')}</div>
+            <div className="surface-card rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">{t(lang, 'nakshatra')}</div>
               <div className="text-sm font-bold">{nakshatraLabel(lang, p.nakshatraIndex)} (P{p.nakshatraPada})</div>
-              <div className="text-[11px] text-muted-theme">
-                {p.nakshatraEndLocal ? `Ends ${p.nakshatraEndLocal}` : `${p.nakshatraPercentLeft}% left`} · {planetLabel(lang, p.nakshatraLord)}
+              <div className="text-xs text-muted-theme tabular-nums">
+                {p.nakshatraEndLocal ? `${ui.ends} ${p.nakshatraEndLocal}` : `${p.nakshatraPercentLeft}% ${ui.left}`} · {planetLabel(lang, p.nakshatraLord)}
               </div>
             </div>
-            <div className="surface-card rounded-2xl p-3.5 space-y-1">
-              <div className="text-[10px] uppercase font-bold text-muted-theme">Nitya Yoga</div>
+            <div className="surface-card rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">{ui.nityaYoga}</div>
               <div className="text-sm font-bold">{NITYA_YOGA_NAMES[lang][p.yogaIndex]}</div>
-              <div className="text-[11px] text-muted-theme">
-                {p.yogaEndLocal ? `Ends ${p.yogaEndLocal}` : `${p.yogaPercentLeft}% left`}
+              <div className="text-xs text-muted-theme tabular-nums">
+                {p.yogaEndLocal ? `${ui.ends} ${p.yogaEndLocal}` : `${p.yogaPercentLeft}% ${ui.left}`}
               </div>
             </div>
-            <div className="surface-card rounded-2xl p-3.5 space-y-1">
-              <div className="text-[10px] uppercase font-bold text-muted-theme">Karana · Moon Rashi</div>
-              <div className="text-sm font-bold">{p.karanaName}</div>
-              <div className="text-[11px] text-muted-theme">Moon: {signLabel(lang, p.moonSign)} · Sun: {signLabel(lang, p.sunSign)}</div>
+            <div className="surface-card rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">{ui.karanaMoon}</div>
+              <div className="text-sm font-bold">
+                {lang === 'en' ? p.karanaName : (KARANA_LABELS[p.karanaName]?.[lang] ?? p.karanaName)}
+              </div>
+              <div className="text-xs text-muted-theme">
+                {ui.moon}: {signLabel(lang, p.moonSign)} · {ui.sun}: {signLabel(lang, p.sunSign)}
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className={`surface-card rounded-2xl p-3.5 border-l-4 ${tarabala.favorable ? 'border-l-emerald-600' : 'border-l-amber-600'}`}>
-              <div className="text-[10px] uppercase font-bold text-muted-theme">
-                Personal Tarabala ({activeChart.birth.name})
+            <div className={`surface-card rounded-2xl p-4 border-l-4 ${tarabala.favorable ? 'border-l-emerald-700' : 'border-l-amber-600'}`}>
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">
+                {ui.tarabala} ({activeChart.birth.name})
               </div>
               <div className="text-sm font-bold mt-0.5">
-                {tarabala.name} Tara (#{tarabala.taraIndex})
+                {tarabala.name} {ui.tara} (#{tarabala.taraIndex})
               </div>
-              <div className="text-xs text-muted-theme">{tarabala.meaning[lang]}</div>
+              <div className="text-xs text-muted-theme mt-0.5">{tarabala.meaning[lang]}</div>
             </div>
-            <div className={`surface-card rounded-2xl p-3.5 border-l-4 ${chandrabala.favorable ? 'border-l-emerald-600' : 'border-l-amber-600'}`}>
-              <div className="text-[10px] uppercase font-bold text-muted-theme">
-                Personal Chandrabala ({activeChart.birth.name})
+            <div className={`surface-card rounded-2xl p-4 border-l-4 ${chandrabala.favorable ? 'border-l-emerald-700' : 'border-l-amber-600'}`}>
+              <div className="text-[11px] uppercase font-bold text-muted-theme tracking-wide">
+                {ui.chandrabala} ({activeChart.birth.name})
               </div>
               <div className="text-sm font-bold mt-0.5">{chandrabala.label}</div>
-              <div className="text-xs text-muted-theme">
+              <div className="text-xs text-muted-theme mt-0.5">
                 {signLabel(lang, activeChart.moonSign)} → {signLabel(lang, p.moonSign)}
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="surface-card rounded-2xl p-4 space-y-2">
-              <div className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                {lang === 'hi' ? 'शुभ मुहूर्त' : lang === 'te' ? 'శుభ ముహూర్తాలు' : 'Auspicious Muhurtas'}
+            <div className="surface-card rounded-2xl p-4 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-emerald-800 dark:text-emerald-400">
+                {ui.auspicious}
               </div>
               <div className="space-y-1.5 text-xs">
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Brahma Muhurta</span>
-                  <strong className="font-mono">{p.brahmaMuhurta[0]} – {p.brahmaMuhurta[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.brahma}</span>
+                  <strong className="font-mono tabular-nums">{p.brahmaMuhurta[0]} – {p.brahmaMuhurta[1]}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Abhijit Muhurta</span>
-                  <strong className="font-mono">{p.abhijitMuhurta[0]} – {p.abhijitMuhurta[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.abhijit}</span>
+                  <strong className="font-mono tabular-nums">{p.abhijitMuhurta[0]} – {p.abhijitMuhurta[1]}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Amrit Kalam</span>
-                  <strong className="font-mono">{p.amritKalam[0]} – {p.amritKalam[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.amrit}</span>
+                  <strong className="font-mono tabular-nums">{p.amritKalam[0]} – {p.amritKalam[1]}</strong>
                 </div>
               </div>
             </div>
 
-            <div className="surface-card rounded-2xl p-4 space-y-2">
-              <div className="text-xs font-bold uppercase text-red-700 dark:text-red-400">
-                {lang === 'hi' ? 'अशुभ / त्याज्य काल' : lang === 'te' ? 'వర్జ్య / అశుభ కాలాలు' : 'Cautionary Windows (Avoid New Starts)'}
+            <div className="surface-card rounded-2xl p-4 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-red-800 dark:text-red-400">
+                {ui.cautionary}
               </div>
               <div className="space-y-1.5 text-xs">
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>{t(lang, 'rahuKaal')}</span>
-                  <strong className="font-mono">{p.rahuKaal[0]} – {p.rahuKaal[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{t(lang, 'rahuKaal')}</span>
+                  <strong className="font-mono tabular-nums">{p.rahuKaal[0]} – {p.rahuKaal[1]}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Yamagandam</span>
-                  <strong className="font-mono">{p.yamaganda[0]} – {p.yamaganda[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.yamagandam}</span>
+                  <strong className="font-mono tabular-nums">{p.yamaganda[0]} – {p.yamaganda[1]}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Gulika Kaal</span>
-                  <strong className="font-mono">{p.gulikaKaal[0]} – {p.gulikaKaal[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.gulika}</span>
+                  <strong className="font-mono tabular-nums">{p.gulikaKaal[0]} – {p.gulikaKaal[1]}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Durmuhurtam</span>
-                  <strong className="font-mono">{p.durmuhurtam.map(([a, b]) => `${a}–${b}`).join(', ')}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.durmuhurtam}</span>
+                  <strong className="font-mono tabular-nums">{p.durmuhurtam.map(([a, b]) => `${a}–${b}`).join(', ')}</strong>
                 </div>
-                <div className="surface-muted rounded-xl px-3 py-2 flex justify-between">
-                  <span>Varjyam</span>
-                  <strong className="font-mono">{p.varjyam[0]} – {p.varjyam[1]}</strong>
+                <div className="surface-muted rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                  <span className="font-medium">{ui.varjyam}</span>
+                  <strong className="font-mono tabular-nums">{p.varjyam[0]} – {p.varjyam[1]}</strong>
                 </div>
               </div>
             </div>

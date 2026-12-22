@@ -20,34 +20,35 @@
 
 :root {
   color-scheme: light;
-  /* Traditional Telugu Agraharam daylight palette:
-     Chunnapu lime-ivory walls, Teakwood ink, Pasupu gold, Kumkuma crimson & Mamidi Toranam green */
-  --bg-page: #f8f2e4;
-  --bg-page-glow: rgba(200, 138, 18, 0.11);     /* Morning sun & Pasupu glow */
-  --bg-page-glow-2: rgba(138, 27, 34, 0.055);   /* Subtle Kumkuma warmth */
-  --bg-card: #fffdf7;                           /* Sun-warmed lime wall ivory */
-  --bg-card-elevated: #fffef9;
-  --bg-muted: #efe4ce;                          /* Sandalwood / Gandham wash */
-  --bg-header: rgba(253, 248, 236, 0.90);
-  --bg-accent: #8a1b22;
-  --text-main: #24160e;                         /* Aged Teakwood ink */
-  --text-muted: #664c38;
-  --border-main: rgba(145, 98, 42, 0.25);       /* Soft antique brass rule */
-  --border-strong: rgba(181, 130, 20, 0.50);    /* Kanchi-pattu jari hairline */
-  --saffron: #9c2b12;                           /* Temple Sindoor / Terracotta */
-  --gold: #b58214;                              /* Brass Deepam gold */
-  --pasupu: #d49b1a;                            /* Turmeric (పసుపు) */
-  --kumkum: #8a1b22;                            /* Kumkuma (కుంకుమ) */
-  --toranam: #1f613b;                           /* Mango-leaf green (మామిడి ఆకు) */
-  --chart-stroke: #8a5624;                      /* Carved teak & brass border */
-  --chart-stroke-soft: rgba(138, 86, 36, 0.42);
-  --chart-bg: #fffaf0;
-  --chart-bg-edge: #f3e4c6;
-  --chart-highlight: #faecc2;
-  --badge-arudha: #115e59;
+  /* Crisp High-Readability Telugu Agraharam daylight palette:
+     Pure sunlit lime-white cards over calm warm linen, deep Teakwood ink (>9:1 contrast),
+     Pasupu gold, Kumkuma crimson & Mamidi Toranam green */
+  --bg-page: #f3ece0;
+  --bg-page-glow: rgba(200, 138, 18, 0.07);
+  --bg-page-glow-2: rgba(138, 27, 34, 0.035);
+  --bg-card: #ffffff;                           /* Crisp white card for effortless reading */
+  --bg-card-elevated: #ffffff;
+  --bg-muted: #f4ece0;                          /* Soft clean sandalwood tint */
+  --bg-header: rgba(255, 253, 248, 0.94);
+  --bg-accent: #82171e;
+  --text-main: #1a120b;                         /* Deep espresso teak ink (~16:1 on white) */
+  --text-muted: #4a3526;                        /* Rich readable umber (~9.5:1 on white!) */
+  --border-main: rgba(128, 86, 36, 0.30);       /* Crisp antique brass hairline */
+  --border-strong: rgba(160, 108, 16, 0.56);    /* Clear Kanchi-pattu jari border */
+  --saffron: #8f260c;                           /* Deep readable Temple Sindoor */
+  --gold: #a6740e;                              /* Rich Brass Deepam gold */
+  --pasupu: #c98f14;                            /* Turmeric (పసుపు) */
+  --kumkum: #82171e;                            /* Kumkuma (కుంకుమ) */
+  --toranam: #195934;                           /* Mango-leaf green (మామిడి ఆకు) */
+  --chart-stroke: #7a4b1f;
+  --chart-stroke-soft: rgba(122, 75, 31, 0.48);
+  --chart-bg: #fffdf7;
+  --chart-bg-edge: #f5e9d2;
+  --chart-highlight: #fae8b8;
+  --badge-arudha: #0f524d;
   --badge-transit: #1d4ed8;
-  --shadow-card: 0 1px 2px rgba(48, 24, 10, 0.05), 0 8px 24px -15px rgba(56, 26, 10, 0.14);
-  --shadow-patrika: 0 3px 6px rgba(48, 24, 10, 0.05), 0 16px 38px -18px rgba(84, 34, 12, 0.22);
+  --shadow-card: 0 1px 2px rgba(32, 16, 6, 0.06), 0 6px 18px -12px rgba(48, 22, 8, 0.14);
+  --shadow-patrika: 0 2px 6px rgba(32, 16, 6, 0.07), 0 14px 32px -16px rgba(72, 28, 10, 0.20);
 }
 
 html.dark {
@@ -233,6 +234,29 @@ a:focus-visible {
 .patrika-enter {
   animation: patrikaEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Extra Light-Mode form & readability sharpness */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #ffffff;
+  border-color: #c2ae91;
+  color: #1a120b;
+}
+html:not(.dark) ::placeholder {
+  color: #6b5544;
+  opacity: 1;
+}
+html:not(.dark) .surface-muted {
+  border-color: rgba(128, 86, 36, 0.26);
+}
+html:not(.dark) .text-emerald-700 { color: #065f46; }
+html:not(.dark) .text-amber-700,
+html:not(.dark) .text-amber-800 { color: #78350f; }
+html:not(.dark) .text-red-600,
+html:not(.dark) .text-red-700 { color: #991b1b; }
+html:not(.dark) .text-teal-700 { color: #115e59; }
+html:not(.dark) .text-sky-700 { color: #075985; }
 
 /* Respect user reduced-motion accessibility preference */
 @media (prefers-reduced-motion: reduce) {

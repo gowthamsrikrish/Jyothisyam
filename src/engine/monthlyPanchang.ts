@@ -1,6 +1,7 @@
 import { AppPreferences, HoroscopeChart, SevenPlanetId } from './types';
 import { calculateHoroscope } from './horoscope';
-import { formatUtcInOffset } from './julian';
+import { computeSunriseSunset } from './ephemeris';
+import { formatUtcInOffset, localToUtcDate } from './julian';
 import { MASA_NAMES, SIGN_SANSKRIT } from '../i18n/labels';
 
 export interface ChoghadiyaSlot {
@@ -195,12 +196,16 @@ export function computeMonthlyPanchang(
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${year}-${String(month1to12).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    // Evaluate at true local Udaya (sunrise + 2 min) so weekday, Tithi & festivals match Drik/Telugu calendars year-round!
+    const noon = localToUtcDate(dateStr, '12:00:00', tz);
+    const { sunriseUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
+    const udayaTime = formatUtcInOffset(new Date(sunriseUTC.getTime() + 2 * 60000), noon.tzOffsetMinutes, true);
     const c = calculateHoroscope(
       {
         id: `mp_${dateStr}`,
         name: 'Monthly',
         date: dateStr,
-        time: '06:30:00',
+        time: udayaTime,
         timezone: tz,
         placeName: '',
         latitude: lat,
