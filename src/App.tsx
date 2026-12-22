@@ -223,33 +223,37 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Right Action Controls (accessible >=38-44px touch targets & aria labels) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleNowPrashna}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold hover:border-amber-600/60 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
               title="Cast Now / Prashna chart"
+              aria-label="Cast Now / Prashna chart"
             >
-              <Clock className="w-3.5 h-3.5" /> {t(lang, 'nowPrashna')}
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {t(lang, 'nowPrashna')}
             </button>
 
             <button
               type="button"
               onClick={() => setModalMode({ open: true, editing: null })}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-maroon text-amber-50 text-xs font-semibold hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-maroon text-amber-50 text-xs font-semibold whitespace-nowrap cursor-pointer"
+              aria-label={t(lang, 'newChart')}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t(lang, 'newChart')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowRectify((v) => !v)}
-              className={`px-2 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
-                showRectify || rectifyDraft ? 'bg-amber-600 text-white border-amber-600' : 'surface-muted border-theme'
+              className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                showRectify || rectifyDraft ? 'bg-amber-700 text-white border-amber-700' : 'surface-muted border-theme hover:border-[var(--border-strong)]'
               }`}
               title="Toggle Birth-Time Rectification bar"
+              aria-label="Toggle Birth-Time Rectification bar"
+              aria-pressed={showRectify || Boolean(rectifyDraft)}
             >
               ±t
             </button>
@@ -258,8 +262,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => updatePref({ chartStyle: prefs.chartStyle === 'south' ? 'north' : 'south' })}
-              className="hidden md:inline-flex px-2 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center min-h-[38px] px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
               title="Toggle North / South Indian Chart"
+              aria-label={`Switch chart style from ${prefs.chartStyle}`}
             >
               {prefs.chartStyle === 'south' ? t(lang, 'southIndian') : t(lang, 'northIndian')}
             </button>
@@ -271,8 +276,9 @@ export default function App() {
                 const order: LanguageCode[] = ['en', 'hi', 'te'];
                 updatePref({ language: order[(order.indexOf(lang) + 1) % order.length] });
               }}
-              className="px-2 py-1.5 rounded-lg border border-theme surface-muted text-xs font-bold cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-bold hover:border-[var(--border-strong)] cursor-pointer"
               title="Switch label script (English / हिन्दी / తెలుగు)"
+              aria-label={`Switch language (current: ${lang.toUpperCase()})`}
             >
               {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिं' : 'తె'}
             </button>
@@ -280,19 +286,21 @@ export default function App() {
             <button
               type="button"
               onClick={() => updatePref({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })}
-              className="p-1.5 rounded-lg border border-theme surface-muted cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] p-2 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
               title="Toggle light / dark theme"
+              aria-label={prefs.theme === 'dark' ? 'Switch to light Agraharam theme' : 'Switch to dark Sandhya Deepam theme'}
             >
-              {prefs.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              {prefs.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
             </button>
 
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="p-1.5 rounded-lg border border-theme surface-muted cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] p-2 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
               title="Preferences & Settings"
+              aria-label="Open Preferences and Settings"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -302,9 +310,9 @@ export default function App() {
       {/* Main Layout */}
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {/* Desktop / Tablet Sidebar */}
-        <aside className="no-print hidden lg:flex flex-col w-56 shrink-0 px-3 py-4 gap-0.5 border-r border-theme/80">
-          <div className="px-3 pb-2 text-[9.5px] uppercase tracking-[0.16em] font-bold opacity-80 flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
-            <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} />
+        <aside className="no-print hidden lg:flex flex-col w-56 shrink-0 px-3 py-4 gap-1 border-r border-theme/80" aria-label="Primary sections">
+          <div className="px-3 pb-2 text-[10px] uppercase tracking-[0.16em] font-bold flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
+            <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} aria-hidden="true" />
             {lang === 'te' ? 'పంచాంగ సూచిక' : lang === 'hi' ? 'पंचांग सूची' : 'Patrika Index'}
           </div>
           {NAV_ITEMS.map((item) => {
@@ -315,13 +323,14 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-r-lg text-[13px] transition cursor-pointer ${
+                aria-current={active ? 'page' : undefined}
+                className={`w-full flex items-center gap-2.5 min-h-[40px] px-3 py-2 rounded-r-lg text-[13px] transition cursor-pointer ${
                   active
                     ? 'nav-item-active font-bold'
                     : 'hover:bg-amber-700/6 text-muted-theme hover:text-[var(--text-main)] font-medium'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0 opacity-85" />
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{t(lang, item.id)}</span>
               </button>
             );
@@ -331,8 +340,8 @@ export default function App() {
             <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
               JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.1</span>
             </div>
-            <div className="text-[10px] text-muted-theme opacity-80">VSOP87 / ELP Sidereal</div>
-            <div className="text-[10px] text-muted-theme opacity-70">100% Offline · Clean-Room</div>
+            <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
+            <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
           </div>
         </aside>
 
@@ -376,14 +385,15 @@ export default function App() {
             />
           )}
 
-          {/* Active Page View */}
-          <Suspense
-            fallback={
-              <div className="surface-card rounded-2xl p-8 text-center text-xs text-muted-theme">
-                Loading module…
-              </div>
-            }
-          >
+          {/* Active Page View with gentle motion settle */}
+          <div key={activeTab} className="patrika-enter">
+            <Suspense
+              fallback={
+                <div className="surface-card rounded-2xl p-8 text-center text-xs text-muted-theme">
+                  Loading module…
+                </div>
+              }
+            >
             {activeTab === 'workbench' && (
               <WorkbenchPage
                 chart={chart}
@@ -451,12 +461,13 @@ export default function App() {
             {activeTab === 'guide' && (
               <GuidePage language={lang} onNavigate={(tb) => setActiveTab(tb as TabId)} />
             )}
-          </Suspense>
+            </Suspense>
+          </div>
         </main>
       </div>
 
       {/* Android-style Bottom Nav (Mobile) */}
-      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 header-bar border-t border-theme border-b-0 pb-safe">
+      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 header-bar border-t border-theme border-b-0 pb-safe" aria-label="Quick navigation">
         <div className="grid grid-cols-5">
           {NAV_ITEMS.filter((n) => n.mobilePrimary).map((item) => {
             const Icon = item.icon;
@@ -466,18 +477,20 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative py-2 flex flex-col items-center gap-0.5 text-[10px] font-semibold cursor-pointer transition ${
-                  active ? '' : 'text-muted-theme opacity-80'
+                aria-current={active ? 'page' : undefined}
+                className={`relative min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold cursor-pointer transition ${
+                  active ? '' : 'text-muted-theme'
                 }`}
                 style={active ? { color: 'var(--saffron)' } : undefined}
               >
                 {active && (
                   <span
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full"
                     style={{ backgroundColor: 'var(--gold)' }}
+                    aria-hidden="true"
                   />
                 )}
-                <Icon className="w-5 h-5" />
+                <Icon className="w-5 h-5" aria-hidden="true" />
                 <span className="truncate max-w-[68px]">{t(lang, item.id)}</span>
               </button>
             );

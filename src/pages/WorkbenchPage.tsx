@@ -197,8 +197,9 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
       <button
         type="button"
         onClick={() => onNavigate('gochar')}
-        className="w-full text-left surface-card rounded-2xl p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 hover:border-[var(--border-strong)] transition cursor-pointer"
+        className="w-full text-left surface-card rounded-2xl p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 hover:border-[var(--border-strong)] hover:shadow-md transition cursor-pointer"
         title="Tap for full Gochar & lifetime Sade Sati timeline"
+        aria-label="Open Gochar and Sade Sati lifetime timeline"
       >
         <div className={`rounded-xl px-3.5 py-2.5 border-l-3 text-xs ${
           lifeStatus.sadeSati.tone === 'intense'

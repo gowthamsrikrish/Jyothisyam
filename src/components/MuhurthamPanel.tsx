@@ -442,30 +442,31 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopy(cand, undefined, cand.dateStr)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg surface-muted border border-theme text-[11px] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg surface-muted border border-theme text-[11.5px] font-semibold whitespace-nowrap cursor-pointer"
                         title="Copy summary"
                       >
-                        {copiedId === cand.dateStr ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedId === cand.dateStr ? <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                         Copy
                       </button>
                       <button
                         type="button"
                         onClick={() => handleShare(cand)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg surface-muted border border-theme text-[11px] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg surface-muted border border-theme text-[11.5px] font-semibold whitespace-nowrap cursor-pointer"
                         title="Share via WhatsApp"
                       >
-                        <Share2 className="w-3.5 h-3.5" /> Share
+                        <Share2 className="w-3.5 h-3.5" aria-hidden="true" /> Share
                       </button>
                       <button
                         type="button"
                         onClick={() => setExpandedDate(isOpen ? null : cand.dateStr)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-maroon text-amber-50 text-[11px] font-semibold cursor-pointer"
+                        aria-expanded={isOpen}
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-maroon text-amber-50 text-[11.5px] font-semibold whitespace-nowrap cursor-pointer"
                       >
-                        <Clock className="w-3.5 h-3.5" />
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                         {isOpen ? 'Hide Times' : 'View Lagna Times'}
                       </button>
                     </div>
