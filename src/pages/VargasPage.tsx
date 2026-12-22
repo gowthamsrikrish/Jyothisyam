@@ -171,7 +171,7 @@ export const VargasPage: React.FC<VargasPageProps> = ({ chart, onUpdatePref, onO
               </table>
             </div>
             <div className="p-3 surface-muted text-[11px] text-muted-theme border-t border-theme">
-              Phase 2 roadmap will add further harmonic divisions up to <strong>D108</strong> (Ashtottaramsha) alongside full classical deities for every Varga.
+              All <strong>23 divisional charts</strong> up to <strong>D108</strong> (Ashtottaramsha), including Shodashavarga (16), D72 &amp; D81 (Navanavamsha), are active offline.
             </div>
           </div>
         </div>

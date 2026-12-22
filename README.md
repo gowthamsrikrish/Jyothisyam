@@ -9,11 +9,11 @@
 > **Requires Android 7.0+ (API 24+) · ~4.7 MB · 100% Offline**
 
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v2.0):** [Download `JyotishSutra-v2.0-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v2.0-debug.apk)
+- **Direct APK (v3.0):** [Download `JyotishSutra-v3.0-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.0-debug.apk)
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v2.0-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v3.0-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
@@ -31,31 +31,26 @@
 - **JHora `.jhd` file import** + full **JSON backup/restore**
 
 ### Divisional Charts (Vargas)
-- **Shodashavarga (16 classical)** + D5, D6, D8, D11 (**20 charts up to D60**)
+- **Shodashavarga (16 classical)** + D5, D6, D8, D11, D72, D81 (Navanavamsha), D108 (Ashtottaramsha) — **23 charts up to D108**
 - Study layout (with deities, scaled degrees & Vargottama indicators) and Grid layout
 - Selectable D2 Hora (Parashara / Kashinath) and D3 Drekkana (Parashara / Jagannatha) methods
 
-### Dashas (5 Full Systems)
-- **Vimshottari** (120 yrs, MD/AD/PD)
-- **Yogini** (36 yrs, MD/AD/PD)
-- **Ashtottari** (108 yrs, MD/AD/PD, with Paksha applicability indicator)
-- **Chara Dasha** (Jaimini sign-based, K.N. Rao method)
-- **Kalachakra Dasha** (Savya/Apasavya Navamsha cycle)
+### Dashas (15 Complete Systems)
+- **Vimshottari** (120 yrs, MD/AD/PD), **Yogini** (36 yrs), **Ashtottari** (108 yrs), **Chara Dasha** (Jaimini K.N. Rao), **Kalachakra Dasha**
+- **v3.0 Additions**: Narayana, Sthira, Chakra, Shasti Hayani, Dwadashottari, Shodashottari, Chaturashiti Sama, Dwisaptati Sama, Nirayana Shoola, Mandook
 - Side-by-side **Dasha Comparison** mode
 
-### Strengths & Special Points
-- **Shadbala** (all 6 balas: Sthana, Dig, Kala, Chesta, Naisargika, Drik + Ishta/Kashta Phala + visual ratio bars)
-- **Bhava Bala** (all 12 houses with rankings)
-- **Vimshopaka Bala** (Shadvarga, Saptavarga, Dashavarga, Shodashavarga)
-- **Ashtakavarga** (BAV, Lagna BAV, SAV = 337 exact invariant, Trikona & Ekadhipatya Shodhana, Prastara matrix)
-- **Special Lagnas** (HL, GL, BL, Indu, Pranapada), **Upagrahas** (Dhuma–Upaketu, Gulika, Mandi, Kala, Mrityu, Ardhaprahara, Yamaghantaka), **Sphutas** (Bhrigu Bindu, Beeja, Kshetra, Yogi/Avayogi, Trisphuta, Chatusphuta, Panchasphuta, Vivaha, Spouse), **Prarabdha Graha**
+### Four Classical Chakras, Tajaka Varshaphal & Mundane Mode (v3.0)
+- **Chakras**: Interactive **Sarvato Bhadra (9×9, 28 Nakshatras incl. Abhijit + Vedha lines)**, **Kota Chakra** (fort zones + Swami/Pala), **Sanghatta Chakra**, and **Kurma Chakra** (9 directions)
+- **Tajaka Annual Chart (Varshaphal)**: Exact Solar Return D1/D9, Muntha, Varsheshwara, Panchadhikari, 8 Sahams & Patyayini Dasha
+- **Mundane & Eclipses**: Global Solar & Lunar Eclipses, 12 Sidereal Solar Ingresses (Sankrantis), and Ardra Pravesha
 
-### Yogas, Jaimini, Gochar, Compatibility & Tools
-- **Classical Yoga Engine** (260+ rules from BPHS, Phaladeepika, Jataka Parijata & Uttara Kalamrita including 144 Bhava-lord placements, Pancha Mahapurusha, Raja, Dhana, Neecha Bhanga, Vipareeta, Parivartana, Nabhasa & Doshas)
-- **Jaimini**: 7/8 Chara Karakas, Atmakaraka, Amatyakaraka, Karakamsha/Swamsha, Arudha Padas (AL, A2–A11, UL), Argala/Virodhargala, Rudra & Maheshwara
-- **Gochar (Transits)**: Live/custom transit overlay, Vedha checks, Sade Sati & Dhaiya status, BAV/SAV scores, upcoming transit event search
-- **Compatibility**: Ashtakoota (36-point Guna Milan with Nadi/Bhakoot cancellations), Dashakoota (10 Poruthams), Mangal Dosha comparison, side-by-side charts
-- **Tools**: Life Events log (auto-linked with running Vimshottari Dasha), Interactive 15×15 Ram Shalaka Prashna grid, Longitude Converter, **Offline A4 PDF Report** generator (`jsPDF`), **High-Res PNG Chart Export**
+### Panchang, Insights, Gochar, Compatibility & Tools
+- **Panchang Hub**: Daily Amanta/Purnimanta Panchang (with exact end times, Durmuhurtam, Varjyam, Amrit Kalam, Tarabala/Chandrabala), **Monthly Calendar & Pan-Indian/Telugu Festivals**, **Choghadiya** (8 Day + 8 Night), **24 Unequal Horas**, and **Live Hindu Ghati / Pal Clock**
+- **Insights**: Functional Roles (Yogakaraka/Maraka/Badhaka), Parashari Drishti, Nakshatra Deep Profile & Baby Syllables, calm EN/HI/TE Remedies
+- **Gochar (Transits)**: Live/custom transit overlay, Vedha checks, **Double Transit (Saturn+Jupiter)**, **Sade Sati & Dhaiya** (with 90-year timeline), BAV/SAV scores
+- **Compatibility**: **1-on-1 Match** (Ashtakoota 36-point Guna Milan, Dashakoota 10 Poruthams with serpentine Rajju & 12-pair Vedha, Mangal Dosha cancellations) + **Match Finder** ranked leaderboard across all saved charts
+- **Tools**: Life Events log, **Life Timeline Graph (ages 0–80)**, **Share Summary & Offline AI-Ready JSON Context**, **Chaldean Name Numerology**, **Chart Library Research Mode** (Yoga & Planet-in-House queries + CSV export), 15×15 Ram Shalaka Prashna, Longitude Converter, **Offline A4 PDF Report** (`jsPDF`), **High-Res PNG Chart Export**
 
 ---
 
@@ -87,7 +82,7 @@ JDK 21 and the Android SDK (`platforms;android-36`, `build-tools;35.0.0`, `build
 npm run build:apk
 ```
 This runs `npm run cap:sync` on Windows, then runs [build_apk_wsl.sh](scripts/build_apk_wsl.sh) inside Oracle Linux WSL (staging into Linux FS for lock-free builds) and outputs the verified APK to:
-`releases/JyotishSutra-v2.0-debug.apk`.
+`releases/JyotishSutra-v3.0-debug.apk`.
 
 ### Option C — Native Windows Command Line (Gradle)
 If JDK 21+ and Android SDK (`ANDROID_HOME`) are installed on Windows, run:

@@ -14,6 +14,26 @@ import { parseJhdFile } from '../jhdParser';
 import { searchCities, CITIES } from '../atlas';
 import { VARGA_LIST } from '../vargas';
 import { lookupRamShalaka } from '../ramShalaka';
+import {
+  buildSbcGrid,
+  computeKotaChakra,
+  computeKurmaChakra,
+  computeSanghattaChakra,
+  getSbcVedhaTargets,
+} from '../chakras';
+import { computeTajakaAnnual } from '../tajaka';
+import { findArdraPraveshaUTC, findEclipsesInYear, findSolarIngressesInYear } from '../mundane';
+import {
+  computeChoghadiya,
+  computeGhatiTime,
+  computeHoraTable,
+  computeMonthlyPanchang,
+} from '../monthlyPanchang';
+import { computeLifeTimeline } from '../lifeTimeline';
+import { computeNameNumerology } from '../numerology';
+import { buildAiPromptContext, buildShareSummaryText } from '../shareContext';
+import { runPlanetInHouseResearch, runYogaResearch } from '../research';
+import { DashaSystemId } from '../types';
 
 describe('JyotishSutra Core Engine Verification', () => {
   it('computes accurate ayanamshas at J2000.0', () => {
@@ -305,5 +325,130 @@ describe('JyotishSutra Core Engine Verification', () => {
     expect(computeChandrabala(0, 10, 'en').favorable).toBe(true); // H11
     expect(PLANET_REMEDIES.Saturn.mantra.length).toBeGreaterThan(5);
     expect(PLANET_REMEDIES.Saturn.dana.te.length).toBeGreaterThan(5);
+  });
+
+  // =========================================================================
+  // v3.0 Full Suite Tests
+  // =========================================================================
+  it('computes all 23 Vargas including D72, D81, and D108 with valid ranges', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    expect(VARGA_LIST.length).toBe(23);
+    for (const code of ['D72', 'D81', 'D108'] as const) {
+      const v = chart.vargas[code];
+      expect(v).toBeDefined();
+      expect(v.lagnaSign).toBeGreaterThanOrEqual(0);
+      expect(v.lagnaSign).toBeLessThanOrEqual(11);
+      const plist = Object.values(v.planets);
+      expect(plist.length).toBe(9);
+      for (const p of plist) {
+        expect(p.sign).toBeGreaterThanOrEqual(0);
+        expect(p.sign).toBeLessThanOrEqual(11);
+        expect(p.house).toBeGreaterThanOrEqual(1);
+        expect(p.house).toBeLessThanOrEqual(12);
+      }
+    }
+  });
+
+  it('computes all 15 Dasha systems with valid periods and active chains', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const systems: DashaSystemId[] = [
+      'vimshottari', 'yogini', 'ashtottari', 'chara', 'kalachakra',
+      'narayana', 'sthira', 'chakra', 'shastihayani', 'dwadashottari',
+      'shodashottari', 'chaturashiti', 'dwisaptati', 'nirayanashoola', 'mandook',
+    ];
+    expect(systems).toHaveLength(15);
+    const refDate = new Date('2026-12-21T00:00:00Z');
+    for (const sys of systems) {
+      const res = computeDasha(chart, sys, refDate);
+      expect(res.periods.length).toBeGreaterThanOrEqual(6);
+      expect(res.periods[0].endDate.getTime()).toBeGreaterThan(res.periods[0].startDate.getTime());
+      expect(res.currentChain.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('computes all four classical Chakras (SBC, Kota, Sanghatta, Kurma)', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const ref = new Date('2026-12-21T12:00:00Z');
+
+    const grid = buildSbcGrid();
+    expect(grid).toHaveLength(81);
+    const vedha = getSbcVedhaTargets(4);
+    expect(vedha.front.length).toBeGreaterThanOrEqual(1);
+    expect(vedha.left.length + vedha.right.length).toBeGreaterThanOrEqual(1);
+
+    const kota = computeKotaChakra(chart, ref);
+    expect(Object.keys(kota.zones)).toEqual(['Stambha', 'Madhya', 'Prakara', 'Bahya']);
+    expect(['Protected', 'Alert', 'Vulnerable']).toContain(kota.verdict);
+
+    const sanghatta = computeSanghattaChakra(chart, ref);
+    expect(Array.isArray(sanghatta)).toBe(true);
+
+    const kurma = computeKurmaChakra(chart, ref);
+    expect(kurma).toHaveLength(9);
+  });
+
+  it('computes Tajaka Varshaphal accurately (Solar Return Sun delta < 0.05°)', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+    const tajaka = computeTajakaAnnual(chart, 2026);
+    const diff = Math.abs(tajaka.chart.planets.Sun.siderealLon - chart.planets.Sun.siderealLon);
+    const wrapped = Math.min(diff, 360 - diff);
+    expect(wrapped).toBeLessThan(0.05);
+    expect(tajaka.munthaHouse).toBeGreaterThanOrEqual(1);
+    expect(tajaka.munthaHouse).toBeLessThanOrEqual(12);
+    expect(tajaka.panchadhikari).toHaveLength(5);
+    expect(tajaka.sahams).toHaveLength(8);
+    expect(tajaka.patyayiniDasha.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it('computes Mundane eclipses, 12 Sankrantis, and Ardra Pravesha for 2026', () => {
+    const eclipses = findEclipsesInYear(2026);
+    expect(eclipses.length).toBeGreaterThanOrEqual(2);
+    const ingresses = findSolarIngressesInYear(2026, 'lahiri');
+    expect(ingresses).toHaveLength(12);
+    const ardra = findArdraPraveshaUTC(2026, 'lahiri');
+    expect(ardra.getUTCMonth()).toBe(5); // June
+  });
+
+  it('computes Monthly Panchang, Choghadiya, 24 Horas, Ghati Clock, Timeline, Numerology, Share & Research', () => {
+    const chart = calculateHoroscope(SAMPLE_CHARTS[0], DEFAULT_PREFERENCES);
+
+    const chog = computeChoghadiya(chart);
+    expect(chog.day).toHaveLength(8);
+    expect(chog.night).toHaveLength(8);
+
+    const horas = computeHoraTable(chart);
+    expect(horas).toHaveLength(24);
+
+    const ghati = computeGhatiTime(
+      new Date(chart.panchang.sunriseUTC.getTime() + 3600000),
+      chart.panchang.sunriseUTC,
+    );
+    expect(ghati.ghati).toBe(2); // 60 min = 2.5 ghatis
+    expect(ghati.vighati).toBe(30);
+
+    const monthDays = computeMonthlyPanchang(2026, 3, 17.385, 78.4867, 'Asia/Kolkata', DEFAULT_PREFERENCES);
+    expect(monthDays).toHaveLength(31);
+    expect(monthDays.some((d) => d.festivals.length > 0)).toBe(true);
+
+    const timeline = computeLifeTimeline(chart, 80);
+    expect(timeline).toHaveLength(81);
+    expect(timeline[0].score).toBeGreaterThanOrEqual(15);
+    expect(timeline[0].score).toBeLessThanOrEqual(98);
+
+    const num = computeNameNumerology('JyotishSutra');
+    expect(num.compound).toBeGreaterThan(0);
+    expect(num.root).toBeGreaterThanOrEqual(1);
+    expect(num.root).toBeLessThanOrEqual(9);
+
+    const summary = buildShareSummaryText(chart);
+    expect(summary).toContain('JyotishSutra');
+    const ai = buildAiPromptContext(chart);
+    expect(ai).toContain('```json');
+    expect(ai).toContain('"runningVimshottari"');
+
+    const yRes = runYogaResearch(SAMPLE_CHARTS, DEFAULT_PREFERENCES, 'Raja');
+    expect(yRes.totalCharts).toBe(SAMPLE_CHARTS.length);
+    const pRes = runPlanetInHouseResearch(SAMPLE_CHARTS, DEFAULT_PREFERENCES, 'Sun', chart.planets.Sun.house);
+    expect(pRes.matches.length).toBeGreaterThanOrEqual(1);
   });
 });

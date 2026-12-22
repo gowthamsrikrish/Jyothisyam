@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  CalendarRange,
   Compass,
   Grid3X3,
   HeartHandshake,
   LayoutDashboard,
   Moon,
+  Orbit,
   Plus,
   Radar,
   Settings,
@@ -28,19 +30,36 @@ import { t } from './i18n/labels';
 import { ChartModal } from './components/ChartModal';
 import { RectifyBar } from './components/RectifyBar';
 import { WorkbenchPage } from './pages/WorkbenchPage';
-import { VargasPage } from './pages/VargasPage';
-import { DashasPage } from './pages/DashasPage';
-import { StrengthsPage } from './pages/StrengthsPage';
-import { YogasPage } from './pages/YogasPage';
-import { JaiminiPage } from './pages/JaiminiPage';
-import { GocharPage } from './pages/GocharPage';
-import { CompatibilityPage } from './pages/CompatibilityPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { GuidePage } from './pages/GuidePage';
-import { InsightsPage } from './pages/InsightsPage';
-import { PanchangPage } from './pages/PanchangPage';
 
-type TabId = 'workbench' | 'insights' | 'vargas' | 'dashas' | 'strengths' | 'yogas' | 'jaimini' | 'gochar' | 'dailyPanchang' | 'compatibility' | 'tools' | 'guide';
+const VargasPage = lazy(() => import('./pages/VargasPage').then((m) => ({ default: m.VargasPage })));
+const DashasPage = lazy(() => import('./pages/DashasPage').then((m) => ({ default: m.DashasPage })));
+const StrengthsPage = lazy(() => import('./pages/StrengthsPage').then((m) => ({ default: m.StrengthsPage })));
+const YogasPage = lazy(() => import('./pages/YogasPage').then((m) => ({ default: m.YogasPage })));
+const JaiminiPage = lazy(() => import('./pages/JaiminiPage').then((m) => ({ default: m.JaiminiPage })));
+const GocharPage = lazy(() => import('./pages/GocharPage').then((m) => ({ default: m.GocharPage })));
+const CompatibilityPage = lazy(() => import('./pages/CompatibilityPage').then((m) => ({ default: m.CompatibilityPage })));
+const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
+const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
+const InsightsPage = lazy(() => import('./pages/InsightsPage').then((m) => ({ default: m.InsightsPage })));
+const PanchangPage = lazy(() => import('./pages/PanchangPage').then((m) => ({ default: m.PanchangPage })));
+const ChakrasPage = lazy(() => import('./pages/ChakrasPage').then((m) => ({ default: m.ChakrasPage })));
+const VarshaphalPage = lazy(() => import('./pages/VarshaphalPage').then((m) => ({ default: m.VarshaphalPage })));
+
+type TabId =
+  | 'workbench'
+  | 'insights'
+  | 'vargas'
+  | 'dashas'
+  | 'strengths'
+  | 'yogas'
+  | 'jaimini'
+  | 'gochar'
+  | 'dailyPanchang'
+  | 'chakras'
+  | 'varshaphal'
+  | 'compatibility'
+  | 'tools'
+  | 'guide';
 
 const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
   { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
@@ -52,6 +71,8 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
   { id: 'jaimini', icon: Compass },
   { id: 'gochar', icon: Radar },
   { id: 'dailyPanchang', icon: Sun, mobilePrimary: true },
+  { id: 'chakras', icon: Orbit },
+  { id: 'varshaphal', icon: CalendarRange },
   { id: 'compatibility', icon: HeartHandshake },
   { id: 'tools', icon: Wrench },
   { id: 'guide', icon: BookOpen, mobilePrimary: true },
@@ -295,7 +316,7 @@ export default function App() {
           })}
 
           <div className="mt-auto pt-4 px-2 text-[10px] text-muted-theme space-y-1 opacity-80">
-            <div className="font-bold">JyotishSutra v1.0</div>
+            <div className="font-bold">JyotishSutra v3.0</div>
             <div>Pure-TS VSOP87/ELP Engine</div>
             <div>100% Offline · Clean-Room</div>
           </div>
@@ -335,52 +356,62 @@ export default function App() {
           )}
 
           {/* Active Page View */}
-          {activeTab === 'workbench' && (
-            <WorkbenchPage
-              chart={chart}
-              onNavigate={(tb) => setActiveTab(tb as TabId)}
-              onToggleTransit={() => updatePref({ showTransitsInWorkbench: !prefs.showTransitsInWorkbench })}
-            />
-          )}
-          {activeTab === 'insights' && <InsightsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'dailyPanchang' && (
-            <PanchangPage activeChart={chart} preferences={prefs} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />
-          )}
-          {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'dashas' && <DashasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'strengths' && <StrengthsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'yogas' && (
-            <YogasPage
-              chart={chart}
-              calculatedForId={yogaState.key}
-              yogas={yogaState.matches}
-              onCalculate={(matches) =>
-                setYogaState({
-                  key: `${chart.birth.id}_${chart.birth.date}_${chart.birth.time}_${chart.preferences.ayanamsha}`,
-                  matches,
-                })
-              }
-              onOpenGuide={() => setActiveTab('guide')}
-            />
-          )}
-          {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'gochar' && <GocharPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
-          {activeTab === 'compatibility' && (
-            <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} onOpenGuide={() => setActiveTab('guide')} />
-          )}
-          {activeTab === 'tools' && (
-            <ToolsPage
-              chart={chart}
-              charts={charts}
-              yogas={yogaState.matches}
-              onUpdateEvents={handleUpdateEvents}
-              onImportCharts={handleImportCharts}
-              onOpenGuide={() => setActiveTab('guide')}
-            />
-          )}
-          {activeTab === 'guide' && (
-            <GuidePage language={lang} onNavigate={(tb) => setActiveTab(tb as TabId)} />
-          )}
+          <Suspense
+            fallback={
+              <div className="surface-card rounded-2xl p-8 text-center text-xs text-muted-theme">
+                Loading module…
+              </div>
+            }
+          >
+            {activeTab === 'workbench' && (
+              <WorkbenchPage
+                chart={chart}
+                onNavigate={(tb) => setActiveTab(tb as TabId)}
+                onToggleTransit={() => updatePref({ showTransitsInWorkbench: !prefs.showTransitsInWorkbench })}
+              />
+            )}
+            {activeTab === 'insights' && <InsightsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'dailyPanchang' && (
+              <PanchangPage activeChart={chart} preferences={prefs} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />
+            )}
+            {activeTab === 'chakras' && <ChakrasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'varshaphal' && <VarshaphalPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'dashas' && <DashasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'strengths' && <StrengthsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'yogas' && (
+              <YogasPage
+                chart={chart}
+                calculatedForId={yogaState.key}
+                yogas={yogaState.matches}
+                onCalculate={(matches) =>
+                  setYogaState({
+                    key: `${chart.birth.id}_${chart.birth.date}_${chart.birth.time}_${chart.preferences.ayanamsha}`,
+                    matches,
+                  })
+                }
+                onOpenGuide={() => setActiveTab('guide')}
+              />
+            )}
+            {activeTab === 'jaimini' && <JaiminiPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'gochar' && <GocharPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'compatibility' && (
+              <CompatibilityPage charts={charts} preferences={prefs} activeId={savedActiveBirth.id} onOpenGuide={() => setActiveTab('guide')} />
+            )}
+            {activeTab === 'tools' && (
+              <ToolsPage
+                chart={chart}
+                charts={charts}
+                yogas={yogaState.matches}
+                onUpdateEvents={handleUpdateEvents}
+                onImportCharts={handleImportCharts}
+                onOpenGuide={() => setActiveTab('guide')}
+              />
+            )}
+            {activeTab === 'guide' && (
+              <GuidePage language={lang} onNavigate={(tb) => setActiveTab(tb as TabId)} />
+            )}
+          </Suspense>
         </main>
       </div>
 

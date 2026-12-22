@@ -439,6 +439,241 @@ export function computeKalachakra(chart: HoroscopeChart, targetDate = new Date()
   };
 }
 
+// =========================================================================
+// 6–15. REMAINING 10 CLASSICAL DASHA SYSTEMS (Parashari Conditional + Jaimini Rashi)
+// =========================================================================
+
+function buildFixedSignDasha(
+  system: DashaSystemId,
+  name: string,
+  description: string,
+  applicability: string,
+  chart: HoroscopeChart,
+  startSign: SignIndex,
+  step: number,
+  yearsPerSign: (s: SignIndex) => number,
+  targetDate: Date,
+  maxDepth: number,
+): DashaResult {
+  const birthMs = chart.utcDate.getTime();
+  const periods: DashaNode[] = [];
+  let curMs = birthMs;
+  const seq: SignIndex[] = [];
+  for (let i = 0; i < 12; i++) seq.push((((startSign + i * step) % 12) + 12) % 12 as SignIndex);
+
+  for (let cycle = 0; cycle < 2; cycle++) {
+    for (const sign of seq) {
+      const yrs = yearsPerSign(sign);
+      const endMs = curMs + yrs * YEAR_MS;
+      const node: DashaNode = {
+        system,
+        level: 1,
+        lord: SIGN_SANSKRIT[sign],
+        signIndex: sign,
+        startDate: new Date(curMs),
+        endDate: new Date(endMs),
+        durationDays: (endMs - curMs) / 86400000,
+      };
+      if (maxDepth >= 2) {
+        const sub: DashaNode[] = [];
+        const adMs = (endMs - curMs) / 12;
+        for (let k = 0; k < 12; k++) {
+          const adSign = (((sign + k * step) % 12) + 12) % 12 as SignIndex;
+          const aStart = curMs + k * adMs;
+          const aEnd = k === 11 ? endMs : aStart + adMs;
+          sub.push({
+            system,
+            level: 2,
+            lord: SIGN_SANSKRIT[adSign],
+            signIndex: adSign,
+            startDate: new Date(aStart),
+            endDate: new Date(aEnd),
+            durationDays: (aEnd - aStart) / 86400000,
+          });
+        }
+        node.subPeriods = sub;
+      }
+      periods.push(node);
+      curMs = endMs;
+    }
+  }
+  const totalYears = seq.reduce<number>((s, x) => s + yearsPerSign(x), 0);
+  return {
+    system,
+    name,
+    description,
+    totalYears,
+    applicability,
+    balanceText: `Starts ${SIGN_SANSKRIT[startSign]} (${yrsSummary(yearsPerSign(startSign))})`,
+    periods,
+    currentChain: findCurrentChain(periods, targetDate),
+  };
+}
+
+function yrsSummary(y: number): string {
+  return `${y}y`;
+}
+
+// 6. Narayana Dasha (Padakrama progression from stronger of 1st/7th)
+export function computeNarayanaDasha(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {
+  const s1 = chart.lagnaSign;
+  const s7 = ((s1 + 6) % 12) as SignIndex;
+  const c1 = Object.values(chart.planets).filter((p) => p.sign === s1).length;
+  const c7 = Object.values(chart.planets).filter((p) => p.sign === s7).length;
+  const start = c7 > c1 ? s7 : s1;
+  const oddFoot = [0, 1, 2, 6, 7, 8].includes((start + 8) % 12);
+  return buildFixedSignDasha(
+    'narayana', 'Narayana Dasha (Padakrama)',
+    'Premier Jaimini Rashi dasha showing physical environment & material events (starts from stronger of Lagna/7th).',
+    'Universal Jaimini Rashi Dasha',
+    chart, start, oddFoot ? 1 : -1, (s) => charaYearsForSign(s, chart), targetDate, maxDepth,
+  );
+}
+
+// 7. Sthira Dasha (Fixed years: Movable 7, Fixed 8, Dual 9 — longevity & major life shifts)
+export function computeSthiraDasha(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {
+  return buildFixedSignDasha(
+    'sthira', 'Sthira Dasha',
+    'Jaimini fixed-year Ayur dasha (Movable 7y, Fixed 8y, Dual 9y) starting from Brahma/Lagna.',
+    'Longevity & health cross-check',
+    chart, chart.lagnaSign, 1, (s) => (s % 3 === 0 ? 7 : s % 3 === 1 ? 8 : 9), targetDate, maxDepth,
+  );
+}
+
+// 8. Chakra Dasha (10 years per sign from Lagna)
+export function computeChakraDasha(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {
+  return buildFixedSignDasha(
+    'chakra', 'Chakra Dasha',
+    'Equal 10-year sign dasha progressing sequentially from Lagna (BPHS).',
+    'Universal sign progression',
+    chart, chart.lagnaSign, 1, () => 10, targetDate, maxDepth,
+  );
+}
+
+// 9. Nirayana Shoola Dasha (9 years per sign from 1st/7th for health/vitality timing)
+export function computeNirayanaShoola(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {
+  const s1 = chart.lagnaSign;
+  const s7 = ((s1 + 6) % 12) as SignIndex;
+  const c1 = Object.values(chart.planets).filter((p) => p.sign === s1).length;
+  const c7 = Object.values(chart.planets).filter((p) => p.sign === s7).length;
+  const start = c7 > c1 ? s7 : s1;
+  return buildFixedSignDasha(
+    'nirayanashoola', 'Nirayana Shoola Dasha',
+    'Jaimini Shoola dasha (9 years per sign) traditionally consulted for physical endurance & crisis periods.',
+    'Longevity / vulnerability check',
+    chart, start, 1, () => 9, targetDate, maxDepth,
+  );
+}
+
+// 10. Mandook Dasha (Frog leap +3/+4 progression, Movable 7, Fixed 8, Dual 9)
+export function computeMandookDasha(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 2): DashaResult {
+  const start = chart.lagnaSign;
+  const step = start % 2 === 0 ? 3 : -3;
+  return buildFixedSignDasha(
+    'mandook', 'Mandook Dasha (Frog Leap)',
+    'Jaimini jumping-sign dasha moving in leapfrog trinal/third steps (BPHS).',
+    'Sudden shifts & breakthroughs',
+    chart, start, step, (s) => (s % 3 === 0 ? 7 : s % 3 === 1 ? 8 : 9), targetDate, maxDepth,
+  );
+}
+
+// Helper for classical Parashari conditional Nakshatra Dashas
+function buildConditionalNakDasha(
+  system: DashaSystemId,
+  name: string,
+  description: string,
+  applicability: string,
+  chart: HoroscopeChart,
+  order: readonly string[],
+  yearsMap: Record<string, number>,
+  totalYears: number,
+  startOffsetNak: number,
+  targetDate: Date,
+  maxDepth: number,
+): DashaResult {
+  const moonLon = norm360(chart.planets.Moon.siderealLon);
+  const nakSpan = 360 / 27;
+  const nakIdx = Math.floor(moonLon / nakSpan) % 27;
+  const elapsed = (moonLon % nakSpan) / nakSpan;
+  const startIdx = (((nakIdx - startOffsetNak) % order.length) + order.length) % order.length;
+  return buildNakshatraDasha(
+    system, name, description, applicability,
+    chart.utcDate.getTime(), moonLon, order, yearsMap, totalYears,
+    startIdx, elapsed, targetDate, maxDepth,
+  );
+}
+
+// 11. Shasti Hayani Dasha (60 years — Sun in Lagna)
+export function computeShastiHayani(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 3): DashaResult {
+  const order = ['Jupiter', 'Sun', 'Mars', 'Moon', 'Mercury', 'Venus', 'Saturn', 'Rahu'] as const;
+  const yrs: Record<string, number> = { Jupiter: 10, Sun: 10, Mars: 10, Moon: 6, Mercury: 6, Venus: 6, Saturn: 6, Rahu: 6 };
+  const ok = chart.planets.Sun.house === 1;
+  return buildConditionalNakDasha(
+    'shastihayani', 'Shasti Hayani Dasha (60y)',
+    '60-year Parashari dasha applicable when Sun occupies Lagna (1st house).',
+    ok ? 'Applicable (Sun in Lagna)' : 'Conditional (Sun not in H1)',
+    chart, order, yrs, 60, 0, targetDate, maxDepth,
+  );
+}
+
+// 12. Dwadashottari Dasha (112 years — Lagna in Taurus/Libra Navamsha)
+export function computeDwadashottari(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 3): DashaResult {
+  const order = ['Sun', 'Jupiter', 'Ketu', 'Mercury', 'Rahu', 'Mars', 'Saturn', 'Moon'] as const;
+  const yrs: Record<string, number> = { Sun: 7, Jupiter: 9, Ketu: 11, Mercury: 13, Rahu: 15, Mars: 17, Saturn: 19, Moon: 21 };
+  const d9Lagna = chart.vargas.D9.lagnaSign;
+  const ok = d9Lagna === 1 || d9Lagna === 6;
+  return buildConditionalNakDasha(
+    'dwadashottari', 'Dwadashottari Dasha (112y)',
+    '112-year Parashari conditional dasha applicable when Lagna falls in a Venusian (Ta/Li) Navamsha.',
+    ok ? 'Applicable (D9 Lagna in Taurus/Libra)' : 'Conditional (D9 Lagna not Ta/Li)',
+    chart, order, yrs, 112, 26, targetDate, maxDepth,
+  );
+}
+
+// 13. Shodashottari Dasha (116 years — Krishna day / Shukla night with Lagna Hora)
+export function computeShodashottari(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 3): DashaResult {
+  const order = ['Sun', 'Mars', 'Jupiter', 'Saturn', 'Ketu', 'Moon', 'Mercury', 'Venus'] as const;
+  const yrs: Record<string, number> = { Sun: 11, Mars: 12, Jupiter: 13, Saturn: 14, Ketu: 15, Moon: 16, Mercury: 17, Venus: 18 };
+  const ok =
+    (chart.panchang.paksha === 'Krishna' && chart.isDayBirth) ||
+    (chart.panchang.paksha === 'Shukla' && !chart.isDayBirth);
+  return buildConditionalNakDasha(
+    'shodashottari', 'Shodashottari Dasha (116y)',
+    '116-year Parashari conditional dasha counted from Pushya Nakshatra.',
+    ok ? 'Applicable (meets Paksha/birth-time rule)' : 'Conditional cross-check',
+    chart, order, yrs, 116, 7, targetDate, maxDepth,
+  );
+}
+
+// 14. Chaturashiti Sama Dasha (84 years — 10th lord in 10th house)
+export function computeChaturashiti(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 3): DashaResult {
+  const order = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const;
+  const yrs: Record<string, number> = { Sun: 12, Moon: 12, Mars: 12, Mercury: 12, Jupiter: 12, Venus: 12, Saturn: 12 };
+  const l10 = SIGN_LORDS[(chart.lagnaSign + 9) % 12];
+  const ok = chart.planets[l10].house === 10;
+  return buildConditionalNakDasha(
+    'chaturashiti', 'Chaturashiti Sama (84y)',
+    '84-year equal-period (12y each) dasha counted from Swati; applicable when 10th lord sits in 10th house.',
+    ok ? 'Applicable (10th lord in H10)' : 'Conditional (10th lord not in H10)',
+    chart, order, yrs, 84, 14, targetDate, maxDepth,
+  );
+}
+
+// 15. Dwisaptati Sama Dasha (72 years — Lagna lord in 7th OR 7th lord in 1st)
+export function computeDwisaptati(chart: HoroscopeChart, targetDate = new Date(), maxDepth = 3): DashaResult {
+  const order = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu'] as const;
+  const yrs: Record<string, number> = { Sun: 9, Moon: 9, Mars: 9, Mercury: 9, Jupiter: 9, Venus: 9, Saturn: 9, Rahu: 9 };
+  const l1 = SIGN_LORDS[chart.lagnaSign];
+  const l7 = SIGN_LORDS[(chart.lagnaSign + 6) % 12];
+  const ok = chart.planets[l1].house === 7 || chart.planets[l7].house === 1;
+  return buildConditionalNakDasha(
+    'dwisaptati', 'Dwisaptati Sama (72y)',
+    '72-year equal-period (9y each) dasha counted from Mula; applicable when Lagna lord is in 7th or 7th lord in 1st.',
+    ok ? 'Applicable (1st/7th lord link)' : 'Conditional cross-check',
+    chart, order, yrs, 72, 18, targetDate, maxDepth,
+  );
+}
+
 export function computeDasha(
   chart: HoroscopeChart,
   system: DashaSystemId,
@@ -446,16 +681,21 @@ export function computeDasha(
   maxDepth = 3,
 ): DashaResult {
   switch (system) {
-    case 'vimshottari':
-      return computeVimshottari(chart, targetDate, maxDepth);
-    case 'yogini':
-      return computeYogini(chart, targetDate, maxDepth);
-    case 'ashtottari':
-      return computeAshtottari(chart, targetDate, maxDepth);
-    case 'chara':
-      return computeCharaDasha(chart, targetDate, Math.min(2, maxDepth));
-    case 'kalachakra':
-      return computeKalachakra(chart, targetDate, Math.min(2, maxDepth));
+    case 'vimshottari': return computeVimshottari(chart, targetDate, maxDepth);
+    case 'yogini': return computeYogini(chart, targetDate, maxDepth);
+    case 'ashtottari': return computeAshtottari(chart, targetDate, maxDepth);
+    case 'chara': return computeCharaDasha(chart, targetDate, Math.min(2, maxDepth));
+    case 'kalachakra': return computeKalachakra(chart, targetDate, Math.min(2, maxDepth));
+    case 'narayana': return computeNarayanaDasha(chart, targetDate, Math.min(2, maxDepth));
+    case 'sthira': return computeSthiraDasha(chart, targetDate, Math.min(2, maxDepth));
+    case 'chakra': return computeChakraDasha(chart, targetDate, Math.min(2, maxDepth));
+    case 'shastihayani': return computeShastiHayani(chart, targetDate, maxDepth);
+    case 'dwadashottari': return computeDwadashottari(chart, targetDate, maxDepth);
+    case 'shodashottari': return computeShodashottari(chart, targetDate, maxDepth);
+    case 'chaturashiti': return computeChaturashiti(chart, targetDate, maxDepth);
+    case 'dwisaptati': return computeDwisaptati(chart, targetDate, maxDepth);
+    case 'nirayanashoola': return computeNirayanaShoola(chart, targetDate, Math.min(2, maxDepth));
+    case 'mandook': return computeMandookDasha(chart, targetDate, Math.min(2, maxDepth));
   }
 }
 

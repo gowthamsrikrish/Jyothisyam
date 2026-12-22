@@ -15,8 +15,18 @@ const SYSTEMS: Array<{ id: DashaSystemId; label: string; years: string }> = [
   { id: 'vimshottari', label: 'Vimshottari', years: '120y' },
   { id: 'yogini', label: 'Yogini', years: '36y' },
   { id: 'ashtottari', label: 'Ashtottari', years: '108y' },
-  { id: 'chara', label: 'Chara (Jaimini)', years: 'Rashi' },
+  { id: 'chara', label: 'Chara', years: 'Jaimini' },
   { id: 'kalachakra', label: 'Kalachakra', years: 'Chakra' },
+  { id: 'narayana', label: 'Narayana', years: 'Rashi' },
+  { id: 'sthira', label: 'Sthira', years: 'Ayur' },
+  { id: 'chakra', label: 'Chakra', years: '120y' },
+  { id: 'shastihayani', label: 'Shasti Hayani', years: '60y' },
+  { id: 'dwadashottari', label: 'Dwadashottari', years: '112y' },
+  { id: 'shodashottari', label: 'Shodashottari', years: '116y' },
+  { id: 'chaturashiti', label: 'Chaturashiti', years: '84y' },
+  { id: 'dwisaptati', label: 'Dwisaptati', years: '72y' },
+  { id: 'nirayanashoola', label: 'Nirayana Shoola', years: '108y' },
+  { id: 'mandook', label: 'Mandook', years: 'Leap' },
 ];
 
 export const DashasPage: React.FC<DashasPageProps> = ({ chart, onOpenGuide }) => {

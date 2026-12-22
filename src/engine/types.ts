@@ -36,14 +36,25 @@ export type SignIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 export type VargaCode =
   | 'D1' | 'D2' | 'D3' | 'D4' | 'D5' | 'D6' | 'D7' | 'D8' | 'D9' | 'D10'
-  | 'D11' | 'D12' | 'D16' | 'D20' | 'D24' | 'D27' | 'D30' | 'D40' | 'D45' | 'D60';
+  | 'D11' | 'D12' | 'D16' | 'D20' | 'D24' | 'D27' | 'D30' | 'D40' | 'D45' | 'D60'
+  | 'D72' | 'D81' | 'D108';
 
 export type DashaSystemId =
   | 'vimshottari'
   | 'yogini'
   | 'ashtottari'
   | 'chara'
-  | 'kalachakra';
+  | 'kalachakra'
+  | 'narayana'
+  | 'sthira'
+  | 'chakra'
+  | 'shastihayani'
+  | 'dwadashottari'
+  | 'shodashottari'
+  | 'chaturashiti'
+  | 'dwisaptati'
+  | 'nirayanashoola'
+  | 'mandook';
 
 export type DignityType =
   | 'Exalted'

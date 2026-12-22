@@ -30,6 +30,9 @@ export const VARGA_LIST: readonly VargaMeta[] = [
   { code: 'D40', division: 40, name: 'Khavedamsha',  meaning: 'Auspicious/inauspicious results, maternal lineage', isShodasha: true },
   { code: 'D45', division: 45, name: 'Akshavedamsha',meaning: 'General character, paternal lineage', isShodasha: true },
   { code: 'D60', division: 60, name: 'Shashtiamsha', meaning: 'Past karma, subtle destiny, highest varga', isShodasha: true },
+  { code: 'D72', division: 72, name: 'Ashtanavamsha',meaning: 'Fine harmonic timing & subtle traits (9×8)', isShodasha: false },
+  { code: 'D81', division: 81, name: 'Navanavamsha', meaning: 'Nadi-level deep destiny & spiritual imprint (9×9)', isShodasha: false },
+  { code: 'D108',division: 108,name: 'Ashtottaramsha',meaning: 'Supreme micro-division (12×9) matching 108 padas', isShodasha: false },
 ];
 
 const SHASHTIAMSHA_DEITIES: readonly string[] = [
@@ -218,6 +221,33 @@ export function getVargaSignAndDeg(
       const sign = ((s + part) % 12) as SignIndex;
       const deityIdx = isOdd ? part : 59 - part;
       return { sign, deg: (d % 0.5) * 60, deity: SHASHTIAMSHA_DEITIES[deityIdx] };
+    }
+
+    case 'D72': {
+      const span = 30 / 72;
+      const part = Math.min(71, Math.floor(d / span));
+      const start = (s * 9) % 12;
+      return { sign: ((start + part) % 12) as SignIndex, deg: (d % span) * 72, deity: `Pada ${(part % 9) + 1}` };
+    }
+
+    case 'D81': {
+      // Navanavamsha: D9 of D9
+      const d9Total = Math.floor(lon / (30 / 9));
+      const d9Sign = d9Total % 12;
+      const d9Deg = (lon % (30 / 9)) * 9;
+      const subSpan = 30 / 9;
+      const subPart = Math.min(8, Math.floor(d9Deg / subSpan));
+      const start = (d9Sign * 9) % 12;
+      return { sign: ((start + subPart) % 12) as SignIndex, deg: (d9Deg % subSpan) * 9, deity: `Nava ${subPart + 1}/9` };
+    }
+
+    case 'D108': {
+      // Ashtottaramsha: D12 of D9 (or 108 equal parts per 30° sign)
+      const span = 30 / 108;
+      const part = Math.min(107, Math.floor(d / span));
+      const navSign = Math.floor(lon / (30 / 9)) % 12;
+      const subInNav = part % 12;
+      return { sign: ((navSign + subInNav) % 12) as SignIndex, deg: (d % span) * 108, deity: `Amsha ${part + 1}/108` };
     }
   }
 }
