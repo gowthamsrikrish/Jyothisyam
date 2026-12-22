@@ -83,7 +83,7 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
 ];
 
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.2-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.3-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -351,15 +351,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 3.2"
+                aria-label="Download Android APK version 3.3"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v3.2)
+                Android APK (v3.3)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.2</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.3</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -730,7 +730,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.2)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.2)' : 'Download Android APK (v3.2)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.3)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.3)' : 'Download Android APK (v3.3)'}
                   </a>
                 </div>
               )}

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AppPreferences, BirthData, CityEntry, HoroscopeChart } from '../engine/types';
 import { calculateHoroscope } from '../engine/horoscope';
-import { formatCityDisplay, searchCities } from '../engine/atlas';
+import { formatCityDisplay } from '../engine/atlas';
+import { CitySearchInput } from '../components/CitySearchInput';
 import { computeChandrabala, computeTarabala } from '../engine/nakshatraProfile';
 import {
   computeChoghadiya,
@@ -183,7 +184,6 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
     tz: activeChart.birth.timezone,
   });
   const [query, setQuery] = useState('');
-  const [showCities, setShowCities] = useState(false);
 
   // Monthly state
   const [monthYear, setMonthYear] = useState(() => {
@@ -207,8 +207,6 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
     const id = setInterval(() => setNowTick(new Date()), 1000);
     return () => clearInterval(id);
   }, [subTab]);
-
-  const suggestions = useMemo(() => searchCities(query, 8), [query]);
 
   const daily = useMemo(() => {
     return calculateHoroscope(
@@ -267,7 +265,6 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   const pickCity = (c: CityEntry) => {
     setPlace({ name: formatCityDisplay(c), lat: c.lat, lon: c.lon, tz: c.tz });
     setQuery('');
-    setShowCities(false);
   };
 
   const shiftMonth = (delta: number) => {
@@ -362,35 +359,19 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             className="w-full h-10 px-3 rounded-lg border border-theme surface-card tabular-nums"
           />
         </div>
-        <div className="relative flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5">
           <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 h-5 truncate">
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.city} ({place.name.split(',')[0]})
           </label>
-          <input
-            type="text"
+          <CitySearchInput
             value={query}
-            onFocus={() => setShowCities(true)}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setShowCities(true);
-            }}
+            onChangeValue={setQuery}
+            onSelectCity={pickCity}
+            language={lang}
             placeholder={ui.changeCity}
-            className="w-full h-10 px-3 rounded-lg border border-theme surface-card"
+            inputClassName="w-full h-10 px-3 rounded-lg border border-theme surface-card text-xs"
+            limit={10}
           />
-          {showCities && suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1 surface-card border border-theme rounded-xl shadow-xl max-h-48 overflow-y-auto z-20">
-              {suggestions.map((c, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => pickCity(c)}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-amber-500/10 border-b border-theme last:border-b-0 cursor-pointer"
-                >
-                  {formatCityDisplay(c)}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="h-5 font-semibold text-muted-theme hidden md:inline-flex items-center">

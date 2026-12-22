@@ -11,7 +11,7 @@ import { computeFunctionalRoles, computeHouseAspects, computeDoubleTransit } fro
 import { NAKSHATRA_PROFILES, computeTarabala, computeChandrabala } from '../nakshatraProfile';
 import { PLANET_REMEDIES } from '../remedies';
 import { parseJhdFile } from '../jhdParser';
-import { searchCities, CITIES } from '../atlas';
+import { searchCities, findNearestCity, CITIES } from '../atlas';
 import { VARGA_LIST } from '../vargas';
 import { lookupRamShalaka } from '../ramShalaka';
 import {
@@ -600,5 +600,38 @@ describe('JyotishSutra Core Engine Verification', () => {
       { ...DEFAULT_PREFERENCES, masaSystem: 'purnimanta' },
     );
     expect(purniMar.panchang.samvatsaraName).toBe(amantaMar.panchang.samvatsaraName);
+  });
+
+  // =========================================================================
+  // v3.3 Expanded Telangana/AP Atlas & Fuzzy City Search Tests
+  // =========================================================================
+  it('resolves Mahbubnagar, aliases, typos, Telangana/AP districts & nearest city offline', () => {
+    expect(CITIES.length).toBeGreaterThanOrEqual(2900);
+
+    // Exact & spelling aliases for Mahbubnagar
+    for (const q of ['Mahbubnagar', 'Mahabubnagar', 'Mahboobnagar', 'Palamuru', 'mbnr', 'mahbubnagr']) {
+      const hit = searchCities(q)[0];
+      expect(hit, `query="${q}"`).toBeDefined();
+      expect(hit.n).toBe('Mahbubnagar');
+      expect(hit.s).toBe('Telangana');
+      expect(hit.tz).toBe('Asia/Kolkata');
+    }
+
+    // Updated Telangana state tags (not outdated Andhra Pradesh!)
+    for (const q of ['Warangal', 'Nizamabad', 'Karimnagar', 'Khammam', 'Nalgonda', 'Siddipet', 'Bhadrachalam', 'Yadadri']) {
+      const hit = searchCities(q)[0];
+      expect(hit.s, `state for ${q}`).toBe('Telangana');
+    }
+
+    // AP towns & Pan-India aliases
+    expect(searchCities('Vizag')[0].n).toBe('Visakhapatnam');
+    expect(searchCities('Vijaywada')[0].n).toBe('Vijayawada');
+    expect(searchCities('Kashi')[0].n).toBe('Varanasi');
+    expect(searchCities('Anantapur')[0].s).toBe('Andhra Pradesh');
+
+    // Nearest city Haversine check
+    const nearest = findNearestCity(16.74, 77.99);
+    expect(nearest.city.n).toBe('Mahbubnagar');
+    expect(nearest.distanceKm).toBeLessThan(5);
   });
 });

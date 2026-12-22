@@ -1,9 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { BirthData, CityEntry, LanguageCode } from '../engine/types';
-import { formatCityDisplay, searchCities } from '../engine/atlas';
+import { CITIES, formatCityDisplay } from '../engine/atlas';
+import { CitySearchInput } from './CitySearchInput';
 import { parseJhdFile } from '../engine/jhdParser';
 import { t } from '../i18n/labels';
-import { MapPin, Upload, X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 
 interface ChartModalProps {
   initial?: BirthData | null;
@@ -18,7 +19,6 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en'
   const [date, setDate] = useState(initial?.date ?? '1995-05-15');
   const [time, setTime] = useState(initial?.time ?? '08:30:00');
   const [placeQuery, setPlaceQuery] = useState(initial?.placeName ?? '');
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [latitude, setLatitude] = useState(String(initial?.latitude ?? 17.385));
   const [longitude, setLongitude] = useState(String(initial?.longitude ?? 78.4867));
   const [timezone, setTimezone] = useState(initial?.timezone ?? 'Asia/Kolkata');
@@ -26,14 +26,11 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en'
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const suggestions = useMemo(() => searchCities(placeQuery, 10), [placeQuery]);
-
   const selectCity = (city: CityEntry) => {
     setPlaceQuery(formatCityDisplay(city));
     setLatitude(String(city.lat));
     setLongitude(String(city.lon));
     setTimezone(city.tz);
-    setShowSuggestions(false);
   };
 
   const handleJhdImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -172,42 +169,20 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en'
             </div>
           </div>
 
-          {/* Offline Atlas Search */}
-          <div className="relative">
+          {/* Smart Offline + Fuzzy + Online + GPS City Search */}
+          <div>
             <label className="block text-xs font-semibold mb-1 text-muted-theme">
-              {t(language, 'birthPlace')} <span className="font-normal opacity-75">(2,796)</span>
+              {t(language, 'birthPlace')} <span className="font-normal">({CITIES.length.toLocaleString()} offline + online/GPS)</span>
             </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 absolute left-3 top-2.5 text-muted-theme" />
-              <input
-                type="text"
-                value={placeQuery}
-                onFocus={() => setShowSuggestions(true)}
-                onChange={(e) => {
-                  setPlaceQuery(e.target.value);
-                  setShowSuggestions(true);
-                }}
-                placeholder="Type city (e.g., Hyderabad, Tirupati, Varanasi, London)..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-theme bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40"
-              />
-            </div>
-            {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 mt-1 surface-card rounded-xl shadow-xl border border-theme max-h-48 overflow-y-auto z-20">
-                {suggestions.map((c, idx) => (
-                  <button
-                    key={`${c.n}-${c.c}-${idx}`}
-                    type="button"
-                    onClick={() => selectCity(c)}
-                    className="w-full text-left px-3 py-2 text-xs hover:bg-amber-500/10 flex items-center justify-between gap-2 border-b border-theme last:border-b-0 cursor-pointer"
-                  >
-                    <span className="font-medium truncate">{formatCityDisplay(c)}</span>
-                    <span className="text-[10px] text-muted-theme shrink-0">
-                      {c.lat.toFixed(2)}°, {c.lon.toFixed(2)}° · {c.tz}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <CitySearchInput
+              value={placeQuery}
+              onChangeValue={setPlaceQuery}
+              onSelectCity={selectCity}
+              language={language}
+              showLeadingIcon
+              placeholder="e.g., Mahbubnagar, Tirupati, Jadcherla, Varanasi, London..."
+              inputClassName="w-full pl-9 pr-3 py-2 rounded-xl border border-theme surface-card text-sm"
+            />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
