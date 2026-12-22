@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import { ChartStyle, LanguageCode, PlanetId, SignIndex } from '../engine/types';
 import { LAGNA_ABBR, planetLabel, signLabel } from '../i18n/labels';
 import { Download } from 'lucide-react';
@@ -33,16 +33,17 @@ interface ChartSvgProps {
   onSelectHouse?: (house: number, sign: SignIndex) => void;
 }
 
+// Traditional mineral-ink planet palette (high legibility on parchment & obsidian)
 const PLANET_COLORS: Record<PlanetId, string> = {
-  Sun: '#c2410c',
-  Moon: '#2563eb',
-  Mars: '#dc2626',
-  Mercury: '#15803d',
-  Jupiter: '#b45309',
-  Venus: '#9333ea',
-  Saturn: '#475569',
-  Rahu: '#0f766e',
-  Ketu: '#6b7280',
+  Sun: '#b9380c',
+  Moon: '#264b8a',
+  Mars: '#a61c22',
+  Mercury: '#1b5e38',
+  Jupiter: '#9c6508',
+  Venus: '#7c2d6e',
+  Saturn: '#3b4a62',
+  Rahu: '#115e59',
+  Ketu: '#6e523a',
 };
 
 // South Indian grid fixed sign positions: [col 0..3, row 0..3]
@@ -69,7 +70,6 @@ const NORTH_HOUSE_CENTER: Record<number, [number, number]> = {
   12: [295, 50],
 };
 
-// Sign number placement in each North Indian house (centered safely away from diagonal edges)
 const NORTH_SIGN_LABEL_POS: Record<number, [number, number]> = {
   1:  [200, 174],
   2:  [105, 82],
@@ -85,26 +85,35 @@ const NORTH_SIGN_LABEL_POS: Record<number, [number, number]> = {
   12: [295, 82],
 };
 
-// North Indian clickable polygons for each house (400x400)
 const NORTH_HOUSE_POLYS: Record<number, string> = {
-  1:  '200,8 300,104 200,200 100,104',
-  2:  '8,8 200,8 100,104',
-  3:  '8,8 100,104 8,200',
-  4:  '8,200 100,104 200,200 100,296',
-  5:  '8,200 100,296 8,392',
-  6:  '8,392 100,296 200,392',
-  7:  '100,296 200,200 300,296 200,392',
-  8:  '200,392 300,296 392,392',
-  9:  '392,392 300,296 392,200',
-  10: '200,200 300,104 392,200 300,296',
-  11: '392,200 300,104 392,8',
-  12: '200,8 392,8 300,104',
+  1:  '200,12 296,106 200,200 104,106',
+  2:  '12,12 200,12 104,106',
+  3:  '12,12 104,106 12,200',
+  4:  '12,200 104,106 200,200 104,294',
+  5:  '12,200 104,294 12,388',
+  6:  '12,388 104,294 200,388',
+  7:  '104,294 200,200 296,294 200,388',
+  8:  '200,388 296,294 388,388',
+  9:  '388,388 296,294 388,200',
+  10: '200,200 296,106 388,200 296,294',
+  11: '388,200 296,106 388,12',
+  12: '200,12 388,12 296,106',
 };
 
 function formatShortDeg(deg?: number): string {
   if (typeof deg !== 'number') return '';
   return `${Math.floor(deg)}°`;
 }
+
+// Corner diamond flourish for heirloom Patrika frame
+const CornerFlourish = () => (
+  <g fill="var(--gold)" opacity="0.72">
+    <polygon points="8,4 11,8 8,12 5,8" />
+    <polygon points="392,4 395,8 392,12 389,8" />
+    <polygon points="8,388 11,392 8,396 5,392" />
+    <polygon points="392,388 395,392 392,396 389,392" />
+  </g>
+);
 
 export const ChartSvg: React.FC<ChartSvgProps> = ({
   title,
@@ -124,6 +133,7 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
   onSelectHouse,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const gradId = `patrikaGrad_${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const planetsBySign: Record<number, ChartPlanetItem[]> = {};
   for (const p of planets) {
@@ -150,8 +160,8 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
   };
 
   const renderSouth = () => {
-    const cell = 96;
-    const pad = 8;
+    const cell = 94;
+    const pad = 12;
     const cells: React.ReactNode[] = [];
 
     for (let s = 0; s < 12; s++) {
@@ -177,15 +187,15 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
             y={y}
             width={cell}
             height={cell}
-            fill={isSelected ? 'var(--chart-highlight)' : isLagna ? 'rgba(217, 119, 6, 0.10)' : 'var(--chart-bg)'}
-            stroke="var(--chart-stroke)"
-            strokeWidth={isSelected ? 2.4 : 1.3}
+            fill={isSelected ? 'var(--chart-highlight)' : isLagna ? 'rgba(169, 121, 26, 0.10)' : 'transparent'}
+            stroke="var(--chart-stroke-soft)"
+            strokeWidth={isSelected ? 2 : 1.05}
           />
           {isLagna && (
             <>
-              <line x1={x} y1={y + 18} x2={x + 18} y2={y} stroke="var(--saffron)" strokeWidth="1.6" />
-              <line x1={x} y1={y + 24} x2={x + 24} y2={y} stroke="var(--saffron)" strokeWidth="1" opacity="0.7" />
-              <text x={x + 5} y={y + 13} fontSize="9.5" fontWeight="700" fill="var(--saffron)">
+              <line x1={x} y1={y + 18} x2={x + 18} y2={y} stroke="var(--saffron)" strokeWidth="1.5" />
+              <line x1={x} y1={y + 23} x2={x + 23} y2={y} stroke="var(--gold)" strokeWidth="0.9" opacity="0.7" />
+              <text x={x + 5} y={y + 12.5} fontSize="8.8" fontWeight="700" fill="var(--saffron)">
                 {LAGNA_ABBR[language]}
               </text>
             </>
@@ -194,10 +204,11 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
           <text
             x={x + cell - 5}
             y={y + 12}
-            fontSize="9"
+            fontSize="8.6"
+            fontWeight="600"
             textAnchor="end"
             fill="var(--text-muted)"
-            opacity="0.85"
+            opacity="0.82"
           >
             {signLabel(language, s, true)}{typeof sav === 'number' ? ` · ${sav}` : ''}
           </text>
@@ -207,9 +218,9 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
             <text
               x={x + 5}
               y={y + cell - 5}
-              fontSize="8.5"
-              fontWeight="600"
-              fill="#0f766e"
+              fontSize="8.2"
+              fontWeight="700"
+              fill="var(--badge-arudha)"
             >
               {badges.join(' ')}
             </text>
@@ -217,9 +228,9 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
 
           {/* Natal planets */}
           {(() => {
-            const perRow = list.length > 4 ? 2 : list.length > 2 ? 2 : 1;
-            const startY = list.length <= 2 ? y + 42 : y + 31;
-            const lineH = list.length > 4 ? 14 : 16;
+            const perRow = list.length > 2 ? 2 : 1;
+            const startY = list.length <= 2 ? y + 41 : y + 31;
+            const lineH = list.length > 4 ? 13.5 : 15.5;
             return list.map((p, idx) => {
               const rIdx = perRow === 1 ? idx : Math.floor(idx / 2);
               const cIdx = perRow === 1 ? 0 : idx % 2;
@@ -231,9 +242,10 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
                   x={px}
                   y={py}
                   textAnchor="middle"
-                  fontSize={compact ? 11 : list.length > 4 ? 10 : 11.5}
+                  fontSize={compact ? 10.5 : list.length > 4 ? 9.8 : 11.2}
                   fontWeight="700"
                   fill={PLANET_COLORS[p.id]}
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
                   {formatItem(p)}
                 </text>
@@ -247,9 +259,9 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
               x={x + cell / 2}
               y={y + cell - (badges.length > 0 ? 15 : 8)}
               textAnchor="middle"
-              fontSize="9"
+              fontSize="8.6"
               fontWeight="700"
-              fill="#0369a1"
+              fill="var(--badge-transit)"
             >
               T:{tList.map((tp) => planetLabel(language, tp.id, true)).join(' ')}
             </text>
@@ -258,46 +270,71 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
       );
     }
 
-    // Center box
+    // Center manuscript medallion
     return (
       <g>
+        <rect
+          x={pad}
+          y={pad}
+          width={cell * 4}
+          height={cell * 4}
+          fill={`url(#${gradId})`}
+          stroke="var(--chart-stroke)"
+          strokeWidth="1.8"
+        />
         <rect
           x={pad + cell}
           y={pad + cell}
           width={cell * 2}
           height={cell * 2}
           fill="var(--chart-bg)"
+          fillOpacity="0.65"
           stroke="var(--chart-stroke)"
-          strokeWidth="1.5"
+          strokeWidth="1.35"
         />
+        {/* Delicate ornamental lotus-compass ring in center */}
+        <circle cx="200" cy="200" r="80" fill="none" stroke="var(--gold)" strokeWidth="0.65" opacity="0.34" strokeDasharray="3 4" />
+        <circle cx="200" cy="200" r="74" fill="none" stroke="var(--chart-stroke-soft)" strokeWidth="0.6" opacity="0.45" />
+        {/* Tiny cardinal ticks */}
+        <line x1="200" y1="115" x2="200" y2="123" stroke="var(--gold)" strokeWidth="0.9" opacity="0.55" />
+        <line x1="200" y1="277" x2="200" y2="285" stroke="var(--gold)" strokeWidth="0.9" opacity="0.55" />
+        <line x1="115" y1="200" x2="123" y2="200" stroke="var(--gold)" strokeWidth="0.9" opacity="0.55" />
+        <line x1="277" y1="200" x2="285" y2="200" stroke="var(--gold)" strokeWidth="0.9" opacity="0.55" />
+
         <text
           x="200"
-          y={subtitle ? 190 : 196}
+          y={subtitle ? 184 : 196}
           textAnchor="middle"
-          fontSize="16"
+          fontSize="18"
           fontWeight="700"
           fill="var(--saffron)"
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {title}
         </text>
+        {/* Subtle brass rule under title */}
+        <line x1="164" y1={subtitle ? 194 : 204} x2="236" y2={subtitle ? 194 : 204} stroke="var(--gold)" strokeWidth="0.8" opacity="0.55" />
+        <polygon points="200,191.5 202.5,194 200,196.5 197.5,194" fill="var(--gold)" opacity="0.7" transform={subtitle ? undefined : 'translate(0, 10)'} />
+
         {subtitle && (
           <text
             x="200"
-            y="212"
+            y="214"
             textAnchor="middle"
-            fontSize="11.5"
+            fontSize={subtitle.length > 26 ? '8.0' : '9.2'}
             fill="var(--text-muted)"
           >
-            {subtitle}
+            {subtitle.length > 34 ? `${subtitle.slice(0, 32)}…` : subtitle}
           </text>
         )}
         <text
           x="200"
-          y="232"
+          y="233"
           textAnchor="middle"
-          fontSize="10.5"
+          fontSize="9.6"
+          fontWeight="600"
           fill="var(--text-muted)"
-          opacity="0.85"
+          opacity="0.92"
         >
           {signLabel(language, lagnaSign)} {LAGNA_ABBR[language]}
         </text>
@@ -326,23 +363,21 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
         >
           <polygon
             points={NORTH_HOUSE_POLYS[h]}
-            fill={isSelected ? 'var(--chart-highlight)' : h === 1 ? 'rgba(217, 119, 6, 0.08)' : 'transparent'}
+            fill={isSelected ? 'var(--chart-highlight)' : h === 1 ? 'rgba(169, 121, 26, 0.085)' : 'transparent'}
             stroke="transparent"
           />
-          {/* Sign number (1..12) */}
           <text
             x={sx}
             y={sy}
             textAnchor="middle"
             dominantBaseline="middle"
-            fontSize="9.2"
+            fontSize="9"
             fontWeight="600"
             fill="var(--text-muted)"
           >
             {sign + 1}{typeof sav === 'number' ? `(${sav})` : ''}
           </text>
 
-          {/* Planets inside house */}
           {(() => {
             const perRow = list.length >= 4 ? 2 : 1;
             const totalRows = Math.ceil(list.length / perRow);
@@ -360,9 +395,10 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
                   y={py}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fontSize={compact ? 10.5 : list.length >= 4 ? 10 : 11.5}
+                  fontSize={compact ? 10.2 : list.length >= 4 ? 9.8 : 11.2}
                   fontWeight="700"
                   fill={PLANET_COLORS[p.id]}
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
                   {formatItem(p)}
                 </text>
@@ -375,9 +411,9 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
               x={cx}
               y={cy + 26}
               textAnchor="middle"
-              fontSize="8.5"
+              fontSize="8.3"
               fontWeight="700"
-              fill="#0369a1"
+              fill="var(--badge-transit)"
             >
               T:{tList.map((tp) => planetLabel(language, tp.id, true)).join(' ')}
             </text>
@@ -387,9 +423,9 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
               x={cx}
               y={cy - 24}
               textAnchor="middle"
-              fontSize="8.2"
+              fontSize="8"
               fontWeight="700"
-              fill="#0f766e"
+              fill="var(--badge-arudha)"
             >
               {badges.join(' ')}
             </text>
@@ -400,34 +436,35 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
 
     return (
       <g>
-        <rect x="8" y="8" width="384" height="384" fill="var(--chart-bg)" stroke="var(--chart-stroke)" strokeWidth="2" />
-        <line x1="8" y1="8" x2="392" y2="392" stroke="var(--chart-stroke)" strokeWidth="1.25" />
-        <line x1="392" y1="8" x2="8" y2="392" stroke="var(--chart-stroke)" strokeWidth="1.25" />
-        <polygon points="200,8 392,200 200,392 8,200" fill="none" stroke="var(--chart-stroke)" strokeWidth="1.4" />
+        <rect x="12" y="12" width="376" height="376" fill={`url(#${gradId})`} stroke="var(--chart-stroke)" strokeWidth="1.8" />
+        <line x1="12" y1="12" x2="388" y2="388" stroke="var(--chart-stroke-soft)" strokeWidth="1.15" />
+        <line x1="388" y1="12" x2="12" y2="388" stroke="var(--chart-stroke-soft)" strokeWidth="1.15" />
+        <polygon points="200,12 388,200 200,388 12,200" fill="none" stroke="var(--chart-stroke)" strokeWidth="1.35" />
+        <circle cx="200" cy="200" r="3" fill="var(--gold)" opacity="0.65" />
         {houseNodes}
       </g>
     );
   };
 
   return (
-    <div className="surface-card rounded-2xl p-2.5 sm:p-3 shadow-sm">
-      <div className="flex items-center justify-between gap-2 mb-1.5 px-1">
+    <div className="surface-card jari-top rounded-2xl p-3 sm:p-3.5 transition hover:border-[var(--border-strong)]">
+      <div className="flex items-start justify-between gap-2 mb-2 px-0.5">
         <div className="min-w-0">
-          <div className="text-sm font-bold truncate" style={{ color: 'var(--saffron)' }}>
+          <div className="font-display text-lg font-bold leading-tight truncate" style={{ color: 'var(--saffron)' }}>
             {title}
           </div>
           {subtitle && (
-            <div className="text-[11px] text-muted-theme truncate">{subtitle}</div>
+            <div className="text-[11px] text-muted-theme truncate mt-0.5">{subtitle}</div>
           )}
         </div>
         {allowPngExport && (
           <button
             type="button"
             onClick={() => exportSvgElementAsPng(svgRef.current, `${title.replace(/\s+/g, '_')}_JyotishSutra`)}
-            className="no-print shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border border-theme hover:opacity-80 transition cursor-pointer"
+            className="no-print shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-semibold border border-theme surface-muted hover:border-[var(--border-strong)] transition cursor-pointer"
             title="Export chart as PNG"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3 h-3" />
             <span>PNG</span>
           </button>
         )}
@@ -436,10 +473,19 @@ export const ChartSvg: React.FC<ChartSvgProps> = ({
       <svg
         ref={svgRef}
         viewBox="0 0 400 400"
-        className={`w-full h-auto block select-none ${language === 'te' ? 'lang-te' : language === 'hi' ? 'lang-hi' : ''}`}
+        className={`w-full h-auto block select-none rounded-lg ${language === 'te' ? 'lang-te' : language === 'hi' ? 'lang-hi' : ''}`}
         role="img"
         aria-label={title}
       >
+        <defs>
+          <radialGradient id={gradId} cx="50%" cy="48%" r="65%">
+            <stop offset="0%" stopColor="var(--chart-bg)" />
+            <stop offset="100%" stopColor="var(--chart-bg-edge)" />
+          </radialGradient>
+        </defs>
+        {/* Outer double-ruled brass manuscript frame */}
+        <rect x="8" y="8" width="384" height="384" fill="none" stroke="var(--gold)" strokeWidth="1.2" opacity="0.6" />
+        <CornerFlourish />
         {style === 'south' ? renderSouth() : renderNorth()}
       </svg>
     </div>

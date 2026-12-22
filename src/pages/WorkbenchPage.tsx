@@ -18,6 +18,7 @@ import {
   t,
 } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
+import { MugguCorner, MugguDivider } from '../components/AgraharamMotifs';
 import { Sparkles, Sun, Sunrise, Sunset, Clock, Compass } from 'lucide-react';
 
 interface WorkbenchPageProps {
@@ -119,72 +120,105 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
         text={t(lang, 'quickStartHint')}
         onOpenGuide={() => onNavigate('guide')}
       />
-      {/* Quick summary strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="surface-card rounded-xl px-3 py-2.5">
-          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'lagna')}</div>
-          <div className="text-sm font-bold mt-0.5" style={{ color: 'var(--saffron)' }}>
-            {signLabel(lang, chart.lagnaSign)} · {formatDMS(chart.lagnaDegreeInSign, false)}
-          </div>
-          <div className="text-[10px] text-muted-theme">
-            {nakshatraLabel(lang, chart.lagnaNakshatraIndex)} (P{chart.lagnaNakshatraPada})
-          </div>
-        </div>
-        <div className="surface-card rounded-xl px-3 py-2.5">
-          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'moonRashi')}</div>
-          <div className="text-sm font-bold mt-0.5">
-            {signLabel(lang, chart.moonSign)}
-          </div>
-          <div className="text-[10px] text-muted-theme">
-            {nakshatraLabel(lang, chart.panchang.nakshatraIndex)} (P{chart.panchang.nakshatraPada})
+      {/* Editorial Telugu Agraharam Patrika Hero Masthead */}
+      <section className="surface-patrika rounded-2xl px-5 sm:px-7 py-5 space-y-3.5 overflow-hidden">
+        {/* Rice-flour Muggu corner motifs */}
+        <MugguCorner className="absolute top-1 left-1" />
+        <MugguCorner className="absolute top-1 right-1 -scale-x-100" />
+
+        <div className="text-center relative z-10">
+          <div className="text-[11px] font-semibold tracking-wider lang-te" style={{ color: 'var(--kumkum)' }}>
+            {lang === 'hi' ? '॥ श्री गणेशाय नमः · शुभं भवतु ॥' : '॥ శ్రీ గణేశాయ నమః · శుభం భవతు ॥'}
           </div>
         </div>
-        <div className="surface-card rounded-xl px-3 py-2.5">
-          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'runningDasha')}</div>
-          <div className="text-sm font-bold mt-0.5 truncate">
-            {vimshottari.currentChain.map((n) => planetLabel(lang, n.lord as any, true)).join(' / ') || '—'}
+
+        <div className="flex flex-wrap items-end justify-between gap-2 relative z-10">
+          <div className="min-w-0">
+            <div className="text-[9.5px] uppercase tracking-[0.2em] font-bold text-muted-theme">
+              {t(lang, 'rashi')} · {lang === 'te' ? 'జన్మ పత్రిక' : 'Janma Patrika'}
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight truncate mt-0.5" style={{ color: 'var(--text-main)' }}>
+              {chart.birth.name}
+            </h1>
           </div>
-          <div className="text-[10px] text-muted-theme truncate">
-            Bal: {vimshottari.balanceText}
+          <div className="text-[11.5px] text-muted-theme tabular-nums text-left sm:text-right">
+            <div className="font-semibold text-[var(--text-main)]">
+              {chart.birth.date} · {chart.birth.time}
+            </div>
+            <div>{chart.birth.placeName}</div>
           </div>
         </div>
-        <div className="surface-card rounded-xl px-3 py-2.5">
-          <div className="text-[10px] uppercase tracking-wide text-muted-theme font-semibold">{t(lang, 'ayanamshaLmt')}</div>
-          <div className="text-sm font-bold mt-0.5">
-            {chart.ayanamshaValue.toFixed(4)}°
+
+        <div className="relative z-10">
+          <MugguDivider />
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-0 sm:divide-x divide-[var(--border-main)] relative z-10">
+          <div className="sm:pr-4">
+            <div className="text-[9.5px] uppercase tracking-[0.14em] text-muted-theme font-bold">{t(lang, 'lagna')}</div>
+            <div className="font-display text-lg font-bold leading-snug mt-0.5 tabular-nums" style={{ color: 'var(--saffron)' }}>
+              {signLabel(lang, chart.lagnaSign)} <span className="text-sm font-sans font-semibold">{formatDMS(chart.lagnaDegreeInSign, false)}</span>
+            </div>
+            <div className="text-[10.5px] text-muted-theme">
+              {nakshatraLabel(lang, chart.lagnaNakshatraIndex)} (P{chart.lagnaNakshatraPada})
+            </div>
           </div>
-          <div className="text-[10px] text-muted-theme truncate">
-            {chart.preferences.ayanamsha.toUpperCase()} · LMT {chart.localMeanTimeStr.slice(0, 5)}
+          <div className="sm:px-4">
+            <div className="text-[9.5px] uppercase tracking-[0.14em] text-muted-theme font-bold">{t(lang, 'moonRashi')}</div>
+            <div className="font-display text-lg font-bold leading-snug mt-0.5">
+              {signLabel(lang, chart.moonSign)}
+            </div>
+            <div className="text-[10.5px] text-muted-theme">
+              {nakshatraLabel(lang, chart.panchang.nakshatraIndex)} (P{chart.panchang.nakshatraPada})
+            </div>
+          </div>
+          <div className="sm:px-4">
+            <div className="text-[9.5px] uppercase tracking-[0.14em] text-muted-theme font-bold">{t(lang, 'runningDasha')}</div>
+            <div className="font-display text-lg font-bold leading-snug mt-0.5 truncate">
+              {vimshottari.currentChain.map((n) => planetLabel(lang, n.lord as any, true)).join(' / ') || '—'}
+            </div>
+            <div className="text-[10.5px] text-muted-theme truncate tabular-nums">
+              Bal: {vimshottari.balanceText}
+            </div>
+          </div>
+          <div className="sm:pl-4">
+            <div className="text-[9.5px] uppercase tracking-[0.14em] text-muted-theme font-bold">{t(lang, 'ayanamshaLmt')}</div>
+            <div className="font-display text-lg font-bold leading-snug mt-0.5 tabular-nums">
+              {chart.ayanamshaValue.toFixed(4)}°
+            </div>
+            <div className="text-[10.5px] text-muted-theme truncate tabular-nums">
+              {chart.preferences.ayanamsha.toUpperCase()} · LMT {chart.localMeanTimeStr.slice(0, 5)}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Current Planetary Status Strip (Sade Sati, Guru Bala, Rahu/Ketu) */}
       <button
         type="button"
         onClick={() => onNavigate('gochar')}
-        className="w-full text-left surface-card rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 hover:border-amber-600/60 transition cursor-pointer"
+        className="w-full text-left surface-card rounded-2xl p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 hover:border-[var(--border-strong)] transition cursor-pointer"
         title="Tap for full Gochar & lifetime Sade Sati timeline"
       >
-        <div className={`rounded-xl px-3 py-2 border text-xs ${
+        <div className={`rounded-xl px-3.5 py-2.5 border-l-3 text-xs ${
           lifeStatus.sadeSati.tone === 'intense'
-            ? 'bg-red-500/10 border-red-500/30'
+            ? 'bg-red-500/8 border-l-red-700'
             : lifeStatus.sadeSati.tone === 'caution'
-              ? 'bg-amber-500/12 border-amber-500/35'
-              : 'bg-emerald-500/10 border-emerald-500/30'
+              ? 'bg-amber-500/10 border-l-amber-600'
+              : 'bg-emerald-500/8 border-l-emerald-700'
         }`}>
           <div className="font-bold">{lifeStatus.sadeSati.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.sadeSati.note[lang]}</div>
         </div>
-        <div className={`rounded-xl px-3 py-2 border text-xs ${
+        <div className={`rounded-xl px-3.5 py-2.5 border-l-3 text-xs ${
           lifeStatus.guruBala.favorable
-            ? 'bg-emerald-500/10 border-emerald-500/30'
-            : 'surface-muted border-theme'
+            ? 'bg-emerald-500/8 border-l-emerald-700'
+            : 'surface-muted border-l-stone-400'
         }`}>
           <div className="font-bold">{lifeStatus.guruBala.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.guruBala.note[lang]}</div>
         </div>
-        <div className="rounded-xl px-3 py-2 border text-xs surface-muted border-theme">
+        <div className="rounded-xl px-3.5 py-2.5 border-l-3 border-l-teal-700 text-xs surface-muted">
           <div className="font-bold">{lifeStatus.rahuKetu.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.rahuKetu.note[lang]}</div>
         </div>
@@ -279,10 +313,10 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
 
       {/* Planet Details Table */}
       <div className="surface-card rounded-2xl overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-theme flex items-center justify-between">
-          <h3 className="text-sm font-bold flex items-center gap-1.5">
-            <Compass className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
-            <span>{t(lang, 'planets')} (Sidereal · {chart.ayanamshaName})</span>
+        <div className="px-4 py-3 border-b border-theme flex items-center justify-between">
+          <h3 className="font-display text-lg font-bold flex items-center gap-2">
+            <Compass className="w-4 h-4" style={{ color: 'var(--gold)' }} />
+            <span>{t(lang, 'planets')} <span className="text-xs font-sans font-medium text-muted-theme">· Sidereal ({chart.ayanamshaName})</span></span>
           </h3>
           <span className="text-[10px] text-muted-theme">R=Retro · ^=Combust · *=Vargottama · MB=Mrityu Bhaga</span>
         </div>

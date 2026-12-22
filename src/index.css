@@ -1,70 +1,191 @@
 @import "tailwindcss";
 
 @theme {
-  --color-parchment: #faf5eb;
-  --color-parchment-deep: #f2e8d5;
+  --color-parchment: #f8f2e4;
+  --color-parchment-deep: #ede1ca;
   --color-card: #fffdf8;
-  --color-ink: #271a12;
-  --color-ink-muted: #6b5344;
-  --color-saffron: #c25e00;
-  --color-saffron-bright: #d97706;
-  --color-maroon: #7c2d12;
-  --color-gold: #b45309;
-  --color-border-warm: #e4d5bc;
-  --color-benefic: #15803d;
-  --color-malefic: #b91c1c;
-  --color-chart-line: #8c5a2b;
-  --font-sans: "Inter", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Georgia", "Noto Serif", "Noto Sans Telugu", "Noto Sans Devanagari", serif;
+  --color-ink: #24160e;
+  --color-ink-muted: #664c38;
+  --color-saffron: #9e3112;
+  --color-saffron-bright: #c88a12;
+  --color-maroon: #8a1b22;
+  --color-gold: #b58214;
+  --color-border-warm: #dcc8a4;
+  --color-benefic: #1d5d3a;
+  --color-malefic: #a61c22;
+  --color-chart-line: #8a5828;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, "Noto Serif Telugu", "Noto Serif Devanagari", serif;
 }
 
 :root {
   color-scheme: light;
-  --bg-page: #faf5eb;
-  --bg-card: #fffdf8;
-  --bg-muted: #f2e8d5;
-  --bg-accent: #7c2d12;
-  --text-main: #271a12;
-  --text-muted: #6b5344;
-  --border-main: #e4d5bc;
-  --saffron: #c25e00;
-  --chart-stroke: #8c5a2b;
+  /* Traditional Telugu Agraharam daylight palette:
+     Chunnapu lime-ivory walls, Teakwood ink, Pasupu gold, Kumkuma crimson & Mamidi Toranam green */
+  --bg-page: #f8f2e4;
+  --bg-page-glow: rgba(200, 138, 18, 0.11);     /* Morning sun & Pasupu glow */
+  --bg-page-glow-2: rgba(138, 27, 34, 0.055);   /* Subtle Kumkuma warmth */
+  --bg-card: #fffdf7;                           /* Sun-warmed lime wall ivory */
+  --bg-card-elevated: #fffef9;
+  --bg-muted: #efe4ce;                          /* Sandalwood / Gandham wash */
+  --bg-header: rgba(253, 248, 236, 0.90);
+  --bg-accent: #8a1b22;
+  --text-main: #24160e;                         /* Aged Teakwood ink */
+  --text-muted: #664c38;
+  --border-main: rgba(145, 98, 42, 0.25);       /* Soft antique brass rule */
+  --border-strong: rgba(181, 130, 20, 0.50);    /* Kanchi-pattu jari hairline */
+  --saffron: #9c2b12;                           /* Temple Sindoor / Terracotta */
+  --gold: #b58214;                              /* Brass Deepam gold */
+  --pasupu: #d49b1a;                            /* Turmeric (పసుపు) */
+  --kumkum: #8a1b22;                            /* Kumkuma (కుంకుమ) */
+  --toranam: #1f613b;                           /* Mango-leaf green (మామిడి ఆకు) */
+  --chart-stroke: #8a5624;                      /* Carved teak & brass border */
+  --chart-stroke-soft: rgba(138, 86, 36, 0.42);
   --chart-bg: #fffaf0;
-  --chart-highlight: #fef3c7;
+  --chart-bg-edge: #f3e4c6;
+  --chart-highlight: #faecc2;
+  --badge-arudha: #115e59;
+  --badge-transit: #1d4ed8;
+  --shadow-card: 0 1px 2px rgba(48, 24, 10, 0.05), 0 8px 24px -15px rgba(56, 26, 10, 0.14);
+  --shadow-patrika: 0 3px 6px rgba(48, 24, 10, 0.05), 0 16px 38px -18px rgba(84, 34, 12, 0.22);
 }
 
 html.dark {
   color-scheme: dark;
-  --bg-page: #0d1321;
-  --bg-card: #151e32;
-  --bg-muted: #1e293b;
-  --bg-accent: #d97706;
-  --text-main: #f5efe6;
-  --text-muted: #b3a89a;
-  --border-main: #2b3852;
-  --saffron: #f59e0b;
-  --chart-stroke: #d97706;
-  --chart-bg: #11192c;
-  --chart-highlight: #2a2415;
+  /* Sandhya Deepam (Evening Temple Courtyard) twilight palette */
+  --bg-page: #100c10;
+  --bg-page-glow: rgba(223, 166, 64, 0.11);     /* Warm oil-lamp brass glow */
+  --bg-page-glow-2: rgba(138, 27, 34, 0.12);    /* Velvet Kumkuma dusk */
+  --bg-card: #1a1419;
+  --bg-card-elevated: #221a20;
+  --bg-muted: #261d22;
+  --bg-header: rgba(20, 14, 18, 0.90);
+  --bg-accent: #d9a441;
+  --text-main: #f6eedc;                         /* Jasmine ivory */
+  --text-muted: #bba996;
+  --border-main: rgba(223, 166, 64, 0.20);
+  --border-strong: rgba(223, 166, 64, 0.40);
+  --saffron: #eab354;
+  --gold: #dfa640;
+  --pasupu: #e6b84c;
+  --kumkum: #c9484d;
+  --toranam: #3f9664;
+  --chart-stroke: #cfa049;
+  --chart-stroke-soft: rgba(207, 160, 73, 0.38);
+  --chart-bg: #171216;
+  --chart-bg-edge: #110d10;
+  --chart-highlight: #332714;
+  --badge-arudha: #5eead4;
+  --badge-transit: #93c5fd;
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 26px -16px rgba(0, 0, 0, 0.62);
+  --shadow-patrika: 0 4px 12px rgba(0, 0, 0, 0.42), 0 18px 42px -20px rgba(0, 0, 0, 0.72);
 }
 
 html,
 body {
   background-color: var(--bg-page);
+  /* Subtle woven cotton & rice-flour Muggu dot matrix (100% offline CSS) */
+  background-image:
+    radial-gradient(ellipse 920px 520px at 8% -4%, var(--bg-page-glow), transparent 62%),
+    radial-gradient(ellipse 760px 460px at 94% 2%, var(--bg-page-glow-2), transparent 62%),
+    radial-gradient(circle at 14px 14px, rgba(161, 114, 42, 0.055) 1px, transparent 1.2px),
+    radial-gradient(circle at 28px 28px, rgba(138, 27, 34, 0.032) 0.9px, transparent 1.1px);
+  background-size: auto, auto, 28px 28px, 28px 28px;
   color: var(--text-main);
   font-family: var(--font-sans);
   min-height: 100%;
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+/* Editorial Display Serif */
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+/* Crisp aligned numerals for degrees, dates, times, scores */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frosted lime-ivory / twilight courtyard header bar */
+.header-bar {
+  background-color: var(--bg-header);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-main);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.42) inset, 0 6px 22px -18px rgba(48, 24, 10, 0.35);
+}
+html.dark .header-bar {
+  box-shadow: 0 1px 0 rgba(223, 166, 64, 0.08) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.65);
+}
+
+/* Agraharam whitewashed-ivory card with brass hairline */
 .surface-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-main);
+  box-shadow: var(--shadow-card);
 }
 
+/* Sandalwood / Gandham recessed surface */
 .surface-muted {
   background-color: var(--bg-muted);
   border: 1px solid var(--border-main);
+}
+
+/* Hero Telugu Subha Patrika masthead with Kanchi-pattu double gold border */
+.surface-patrika {
+  position: relative;
+  background: linear-gradient(155deg, var(--bg-card-elevated) 0%, var(--bg-card) 58%, var(--bg-muted) 100%);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-patrika);
+}
+.surface-patrika::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--kumkum) 32%, transparent);
+  border-radius: calc(1rem - 4px);
+  pointer-events: none;
+}
+
+/* Woven Kanchi-jari border strip along card top for special focal cards */
+.jari-top {
+  background-image: linear-gradient(to right, var(--pasupu), var(--kumkum) 32%, var(--toranam) 68%, var(--pasupu));
+  background-size: 100% 2.5px;
+  background-repeat: no-repeat;
+  background-position: top;
+}
+
+/* Rich Temple Kumkuma primary buttons */
+.bg-maroon {
+  background: linear-gradient(155deg, #9d232b 0%, #78151b 100%) !important;
+  box-shadow: 0 1px 2px rgba(48, 10, 14, 0.25), inset 0 1px 0 rgba(255, 224, 150, 0.22);
+  border-color: #6b1318 !important;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+.bg-maroon:hover {
+  filter: brightness(1.06);
+}
+.bg-maroon:active {
+  transform: translateY(0.5px);
+}
+html.dark .bg-maroon {
+  background: linear-gradient(155deg, #b5363d 0%, #841d23 100%) !important;
+  border-color: rgba(223, 166, 64, 0.42) !important;
+}
+
+/* Subtle Agraharam wooden-door active sidebar rail */
+.nav-item-active {
+  background: linear-gradient(90deg, rgba(138, 27, 34, 0.11) 0%, rgba(200, 138, 18, 0.05) 100%);
+  color: var(--kumkum);
+  box-shadow: inset 3px 0 0 var(--kumkum);
+}
+html.dark .nav-item-active {
+  background: linear-gradient(90deg, rgba(223, 166, 64, 0.15) 0%, rgba(138, 27, 34, 0.06) 100%);
+  color: var(--gold);
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 
 .text-muted-theme {
@@ -75,7 +196,27 @@ body {
   border-color: var(--border-main);
 }
 
-/* Custom sleek scrollbars */
+table th {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pasupu) 16%, transparent);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -84,11 +225,13 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--chart-stroke) 35%, transparent);
+  background: color-mix(in srgb, var(--chart-stroke) 32%, transparent);
   border-radius: 9999px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--chart-stroke) 52%, transparent);
+}
 
-/* Safe area bottom padding for Android gesture bar */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
@@ -96,7 +239,6 @@ body {
   padding-top: max(0.25rem, env(safe-area-inset-top));
 }
 
-/* Print / A4 PDF styling */
 @media print {
   @page {
     size: A4 portrait;
@@ -105,6 +247,7 @@ body {
   html,
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #111111 !important;
   }
   .no-print {
@@ -113,11 +256,15 @@ body {
   .print-only {
     display: block !important;
   }
-  .surface-card {
+  .surface-card,
+  .surface-patrika {
     background: #ffffff !important;
     border-color: #cccccc !important;
     box-shadow: none !important;
     break-inside: avoid;
+  }
+  .surface-patrika::before {
+    display: none;
   }
   .print-break-before {
     break-before: page;
@@ -128,10 +275,16 @@ body {
   display: none;
 }
 
-/* Subtle Indic script readability */
+/* Crisp Indic typography */
 .lang-te {
-  font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif;
+}
+.lang-te .font-display {
+  font-family: "Noto Serif Telugu", "Cormorant Garamond", "Nirmala UI", serif;
 }
 .lang-hi {
-  font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", "Nirmala UI", "Mangal", system-ui, sans-serif;
+}
+.lang-hi .font-display {
+  font-family: "Noto Serif Devanagari", "Cormorant Garamond", "Nirmala UI", serif;
 }

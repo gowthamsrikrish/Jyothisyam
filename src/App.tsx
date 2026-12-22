@@ -29,6 +29,7 @@ import { loadActiveChartId, loadCharts, loadPreferences, saveActiveChartId, save
 import { t } from './i18n/labels';
 import { ChartModal } from './components/ChartModal';
 import { RectifyBar } from './components/RectifyBar';
+import { ToranamStrip } from './components/AgraharamMotifs';
 import { WorkbenchPage } from './pages/WorkbenchPage';
 
 const VargasPage = lazy(() => import('./pages/VargasPage').then((m) => ({ default: m.VargasPage })));
@@ -197,27 +198,27 @@ export default function App() {
   return (
     <div className={`min-h-screen flex flex-col ${lang === 'te' ? 'lang-te' : lang === 'hi' ? 'lang-hi' : ''}`}>
       {/* Top App Bar */}
-      <header className="no-print sticky top-0 z-30 surface-card border-b border-theme pt-safe shadow-xs">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <header className="no-print sticky top-0 z-30 header-bar pt-safe">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
           {/* Brand + Active Chart Switcher */}
-          <div className="flex items-center gap-2 min-w-0">
-            <img src="./icon.svg" alt="JyotishSutra" className="w-8 h-8 rounded-lg shrink-0 shadow-xs" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="./icon.svg" alt="JyotishSutra" className="w-9 h-9 rounded-xl shrink-0 ring-1 ring-amber-700/25 shadow-xs" />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-sm tracking-tight" style={{ color: 'var(--saffron)' }}>
+              <div className="flex items-baseline gap-2">
+                <span className="font-display font-bold text-xl leading-none tracking-tight" style={{ color: 'var(--saffron)' }}>
                   {t(lang, 'appName')}
                 </span>
-                <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full surface-muted border border-theme text-muted-theme font-semibold">
-                  {t(lang, 'offline')}
+                <span className="hidden sm:inline text-[9px] uppercase tracking-[0.16em] text-muted-theme font-semibold">
+                  {t(lang, 'offline')} · {lang === 'te' ? 'అగ్రహార పత్రిక' : 'Telugu Patrika'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowChartList(true)}
-                className="text-xs font-semibold truncate max-w-[180px] sm:max-w-[280px] text-left hover:underline cursor-pointer block"
+                className="text-[11.5px] font-medium truncate max-w-[180px] sm:max-w-[280px] text-left text-muted-theme hover:text-[var(--text-main)] transition cursor-pointer block mt-0.5"
                 title="Switch saved chart"
               >
-                {savedActiveBirth.name} ▾
+                {savedActiveBirth.name} <span className="opacity-60">▾</span>
               </button>
             </div>
           </div>
@@ -295,12 +296,17 @@ export default function App() {
             </button>
           </div>
         </div>
+        <ToranamStrip />
       </header>
 
       {/* Main Layout */}
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {/* Desktop / Tablet Sidebar */}
-        <aside className="no-print hidden lg:flex flex-col w-52 shrink-0 p-3 gap-1 border-r border-theme">
+        <aside className="no-print hidden lg:flex flex-col w-56 shrink-0 px-3 py-4 gap-0.5 border-r border-theme/80">
+          <div className="px-3 pb-2 text-[9.5px] uppercase tracking-[0.16em] font-bold opacity-80 flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
+            <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} />
+            {lang === 'te' ? 'పంచాంగ సూచిక' : lang === 'hi' ? 'पंचांग सूची' : 'Patrika Index'}
+          </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -309,44 +315,53 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-r-lg text-[13px] transition cursor-pointer ${
                   active
-                    ? 'bg-maroon text-amber-50 shadow-xs'
-                    : 'hover:bg-amber-500/10 text-muted-theme'
+                    ? 'nav-item-active font-bold'
+                    : 'hover:bg-amber-700/6 text-muted-theme hover:text-[var(--text-main)] font-medium'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-4 h-4 shrink-0 opacity-85" />
                 <span className="truncate">{t(lang, item.id)}</span>
               </button>
             );
           })}
 
-          <div className="mt-auto pt-4 px-2 text-[10px] text-muted-theme space-y-1 opacity-80">
-            <div className="font-bold">JyotishSutra v3.1</div>
-            <div>Pure-TS VSOP87/ELP Engine</div>
-            <div>100% Offline · Clean-Room</div>
+          <div className="mt-auto pt-5 px-3 border-t border-theme/70 space-y-0.5">
+            <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
+              JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.1</span>
+            </div>
+            <div className="text-[10px] text-muted-theme opacity-80">VSOP87 / ELP Sidereal</div>
+            <div className="text-[10px] text-muted-theme opacity-70">100% Offline · Clean-Room</div>
           </div>
         </aside>
 
         {/* Scrollable Content */}
         <main className="flex-1 min-w-0 px-3 pt-3 sm:px-4 sm:pt-4 pb-28 lg:pb-6 space-y-3">
-          {/* Horizontal Sub-Nav on Tablet/Mobile for secondary tabs */}
-          <div className="no-print flex lg:hidden overflow-x-auto gap-1.5 pb-1">
-            {NAV_ITEMS.map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                    active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
-                  }`}
-                >
-                  {t(lang, item.id)}
-                </button>
-              );
-            })}
+          {/* Horizontal Sub-Nav on Tablet/Mobile for secondary tabs with right-edge scroll fade */}
+          <div className="no-print relative lg:hidden">
+            <div className="flex overflow-x-auto gap-1.5 pb-1 pr-8">
+              {NAV_ITEMS.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                      active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
+                    }`}
+                  >
+                    {t(lang, item.id)}
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              className="pointer-events-none absolute top-0 right-0 bottom-1 w-8"
+              style={{ background: 'linear-gradient(to left, var(--bg-page), transparent)' }}
+              aria-hidden="true"
+            />
           </div>
 
           {/* Birth-Time Rectification Bar */}
@@ -441,7 +456,7 @@ export default function App() {
       </div>
 
       {/* Android-style Bottom Nav (Mobile) */}
-      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 surface-card border-t border-theme pb-safe shadow-lg">
+      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 header-bar border-t border-theme border-b-0 pb-safe">
         <div className="grid grid-cols-5">
           {NAV_ITEMS.filter((n) => n.mobilePrimary).map((item) => {
             const Icon = item.icon;
@@ -451,13 +466,19 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`py-2 flex flex-col items-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
-                  active ? '' : 'text-muted-theme'
+                className={`relative py-2 flex flex-col items-center gap-0.5 text-[10px] font-semibold cursor-pointer transition ${
+                  active ? '' : 'text-muted-theme opacity-80'
                 }`}
                 style={active ? { color: 'var(--saffron)' } : undefined}
               >
+                {active && (
+                  <span
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full"
+                    style={{ backgroundColor: 'var(--gold)' }}
+                  />
+                )}
                 <Icon className="w-5 h-5" />
-                <span className="truncate max-w-[64px]">{t(lang, item.id)}</span>
+                <span className="truncate max-w-[68px]">{t(lang, item.id)}</span>
               </button>
             );
           })}
