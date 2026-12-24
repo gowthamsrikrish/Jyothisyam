@@ -3,9 +3,11 @@ import { Capacitor } from '@capacitor/core';
 import {
   Activity,
   BookOpen,
+  CalendarHeart,
   CalendarRange,
   Compass,
   Download,
+  Flame,
   Grid3X3,
   HeartHandshake,
   LayoutDashboard,
@@ -25,15 +27,18 @@ import {
   Pencil,
   X,
 } from 'lucide-react';
-import { AppPreferences, AyanamshaType, BirthData, HouseSystem, LanguageCode, LifeEvent, NodeType, YogaMatch } from './engine/types';
+import { AppMode, AppPreferences, AyanamshaType, BirthData, HouseSystem, LanguageCode, LifeEvent, NodeType, SkyMood, YogaMatch } from './engine/types';
 import { calculateHoroscope, createNowBirthData } from './engine/horoscope';
 import { shiftBirthDateTime } from './engine/julian';
 import { loadActiveChartId, loadCharts, loadPreferences, saveActiveChartId, saveCharts, savePreferences } from './utils/storage';
 import { t } from './i18n/labels';
+import { SIMPLE_UI, SKY_MOOD_LABELS, pickText } from './i18n/simpleLifeCopy';
 import { ChartModal } from './components/ChartModal';
 import { RectifyBar } from './components/RectifyBar';
 import { ToranamStrip } from './components/AgraharamMotifs';
+import { AgraharamSkyBanner } from './components/AgraharamSkyBanner';
 import { WorkbenchPage } from './pages/WorkbenchPage';
+import { SimpleHomePage } from './pages/SimpleHomePage';
 
 const VargasPage = lazy(() => import('./pages/VargasPage').then((m) => ({ default: m.VargasPage })));
 const DashasPage = lazy(() => import('./pages/DashasPage').then((m) => ({ default: m.DashasPage })));
@@ -50,6 +55,8 @@ const ChakrasPage = lazy(() => import('./pages/ChakrasPage').then((m) => ({ defa
 const VarshaphalPage = lazy(() => import('./pages/VarshaphalPage').then((m) => ({ default: m.VarshaphalPage })));
 
 type TabId =
+  | 'myLife'
+  | 'muhurtham'
   | 'workbench'
   | 'insights'
   | 'vargas'
@@ -65,7 +72,15 @@ type TabId =
   | 'tools'
   | 'guide';
 
-const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
+const SIMPLE_NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'myLife', icon: Flame },
+  { id: 'dailyPanchang', icon: Sun },
+  { id: 'muhurtham', icon: CalendarHeart },
+  { id: 'compatibility', icon: HeartHandshake },
+  { id: 'guide', icon: BookOpen },
+];
+
+const PANDIT_NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
   { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
   { id: 'insights', icon: Shield, mobilePrimary: true },
   { id: 'vargas', icon: Grid3X3 },
@@ -82,8 +97,11 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
   { id: 'guide', icon: BookOpen, mobilePrimary: true },
 ];
 
+const SIMPLE_TAB_SET = new Set<TabId>(SIMPLE_NAV_ITEMS.map((n) => n.id));
+const PANDIT_TAB_SET = new Set<TabId>(PANDIT_NAV_ITEMS.map((n) => n.id));
+
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.4-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.0-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -94,7 +112,11 @@ export default function App() {
     const list = loadCharts();
     return loadActiveChartId(list[0]?.id ?? '');
   });
-  const [activeTab, setActiveTab] = useState<TabId>('workbench');
+  const appMode: AppMode = prefs.appMode === 'pandit' ? 'pandit' : 'simple';
+  const skyMood: SkyMood = prefs.skyMood ?? 'auto';
+  const [activeTab, setActiveTab] = useState<TabId>(() =>
+    prefs.appMode === 'pandit' ? 'workbench' : 'myLife',
+  );
   const [muhurthamJump, setMuhurthamJump] = useState<{
     subTab: 'muhurtham';
     event: 'wedding';
@@ -107,6 +129,15 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showChartList, setShowChartList] = useState(false);
   const [yogaState, setYogaState] = useState<{ key: string | null; matches: YogaMatch[] }>({ key: null, matches: [] });
+
+  const switchAppMode = (nextMode: AppMode) => {
+    setPrefs((p) => ({ ...p, appMode: nextMode }));
+    if (nextMode === 'simple' && !SIMPLE_TAB_SET.has(activeTab)) {
+      setActiveTab('myLife');
+    } else if (nextMode === 'pandit' && !PANDIT_TAB_SET.has(activeTab)) {
+      setActiveTab(activeTab === 'muhurtham' ? 'dailyPanchang' : 'workbench');
+    }
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', prefs.theme === 'dark');
@@ -135,6 +166,23 @@ export default function App() {
     () => calculateHoroscope(effectiveBirth, prefs),
     [effectiveBirth, prefs],
   );
+
+  // Live TODAY Panchang for the interactive AgraharamSkyBanner Moon phase, Nakshatra & Auto Sky Mood
+  const todaySkyPanchang = useMemo(() => {
+    const nowBirth = createNowBirthData(
+      savedActiveBirth.latitude,
+      savedActiveBirth.longitude,
+      'Today Sky',
+      savedActiveBirth.timezone,
+    );
+    const todayChart = calculateHoroscope(nowBirth, prefs);
+    return {
+      tithiIndex: todayChart.panchang.tithiIndex,
+      nakshatraIndex: todayChart.panchang.nakshatraIndex,
+      sunriseUTC: todayChart.panchang.sunriseUTC,
+      sunsetUTC: todayChart.panchang.sunsetUTC,
+    };
+  }, [savedActiveBirth.latitude, savedActiveBirth.longitude, savedActiveBirth.timezone, prefs.ayanamsha, prefs.masaSystem]);
 
   const updatePref = (patch: Partial<AppPreferences>) => setPrefs((p) => ({ ...p, ...patch }));
 
@@ -168,7 +216,7 @@ export default function App() {
     setCharts((prev) => [nowChart, ...prev.filter((c) => !c.id.startsWith('now_')).slice(0, 29)]);
     setActiveId(nowChart.id);
     setRectifyDraft(null);
-    setActiveTab('workbench');
+    setActiveTab(appMode === 'pandit' ? 'workbench' : 'myLife');
   };
 
   const handleRectifyStep = (deltaSeconds: number) => {
@@ -202,6 +250,8 @@ export default function App() {
   };
 
   const lang = prefs.language;
+  const visibleNavItems = appMode === 'simple' ? SIMPLE_NAV_ITEMS : PANDIT_NAV_ITEMS;
+  const simpleUi = SIMPLE_UI[lang];
 
   return (
     <div className={`min-h-screen flex flex-col ${lang === 'te' ? 'lang-te' : lang === 'hi' ? 'lang-hi' : ''}`}>
@@ -218,31 +268,62 @@ export default function App() {
                   {t(lang, 'appName')}
                 </span>
                 <span className="hidden sm:inline shrink-0 text-[9px] uppercase tracking-[0.16em] text-muted-theme font-semibold">
-                  {t(lang, 'offline')} · {lang === 'te' ? 'అగ్రహార పత్రిక' : 'Telugu Patrika'}
+                  {t(lang, 'offline')} · {lang === 'te' ? 'అగ్రహార పత్రిక' : lang === 'hi' ? 'तेलुगु पत्रिका' : 'Telugu Patrika'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowChartList(true)}
-                className="text-[11px] sm:text-[11.5px] font-medium truncate w-full max-w-full sm:max-w-[280px] text-left text-muted-theme hover:text-[var(--text-main)] transition cursor-pointer block mt-0.5"
+                className="flex items-center gap-1 text-[11px] sm:text-[11.5px] font-medium max-w-full sm:max-w-[280px] text-left text-muted-theme hover:text-[var(--text-main)] transition cursor-pointer mt-0.5"
                 title="Switch saved chart"
               >
-                {savedActiveBirth.name} <span className="opacity-70">▾</span>
+                <span className="truncate">{savedActiveBirth.name}</span>
+                <span className="opacity-70 shrink-0" aria-hidden="true">▾</span>
               </button>
             </div>
           </div>
 
           {/* Right Action Controls (compact on 360px phones, spacious on sm+/desktop) */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleNowPrashna}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
-              title="Cast Now / Prashna chart"
-              aria-label="Cast Now / Prashna chart"
+            {/* Simple ↔ Pandit Mode Toggle Pill (Desktop/Tablet header) */}
+            <div
+              className="hidden sm:inline-flex items-center rounded-full p-0.5 border border-theme surface-muted"
+              role="group"
+              aria-label="Application mode"
             >
-              <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {t(lang, 'nowPrashna')}
-            </button>
+              <button
+                type="button"
+                onClick={() => switchAppMode('simple')}
+                aria-pressed={appMode === 'simple'}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  appMode === 'simple' ? 'bg-maroon text-amber-50 shadow-xs' : 'text-muted-theme hover:text-[var(--text-main)]'
+                }`}
+              >
+                {t(lang, 'simpleMode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => switchAppMode('pandit')}
+                aria-pressed={appMode === 'pandit'}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  appMode === 'pandit' ? 'bg-maroon text-amber-50 shadow-xs' : 'text-muted-theme hover:text-[var(--text-main)]'
+                }`}
+              >
+                {t(lang, 'panditMode')}
+              </button>
+            </div>
+
+            {appMode === 'pandit' && (
+              <button
+                type="button"
+                onClick={handleNowPrashna}
+                className="hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
+                title="Cast Now / Prashna chart"
+                aria-label="Cast Now / Prashna chart"
+              >
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {t(lang, 'nowPrashna')}
+              </button>
+            )}
 
             <button
               type="button"
@@ -254,29 +335,33 @@ export default function App() {
               <span className="hidden sm:inline">{t(lang, 'newChart')}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowRectify((v) => !v)}
-              className={`hidden sm:inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
-                showRectify || rectifyDraft ? 'bg-amber-700 text-white border-amber-700' : 'surface-muted border-theme hover:border-[var(--border-strong)]'
-              }`}
-              title="Toggle Birth-Time Rectification bar"
-              aria-label="Toggle Birth-Time Rectification bar"
-              aria-pressed={showRectify || Boolean(rectifyDraft)}
-            >
-              ±t
-            </button>
+            {appMode === 'pandit' && (
+              <button
+                type="button"
+                onClick={() => setShowRectify((v) => !v)}
+                className={`hidden md:inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  showRectify || rectifyDraft ? 'bg-amber-700 text-white border-amber-700' : 'surface-muted border-theme hover:border-[var(--border-strong)]'
+                }`}
+                title="Toggle Birth-Time Rectification bar"
+                aria-label="Toggle Birth-Time Rectification bar"
+                aria-pressed={showRectify || Boolean(rectifyDraft)}
+              >
+                ±t
+              </button>
+            )}
 
-            {/* Quick Chart Style Toggle */}
-            <button
-              type="button"
-              onClick={() => updatePref({ chartStyle: prefs.chartStyle === 'south' ? 'north' : 'south' })}
-              className="hidden md:inline-flex items-center justify-center min-h-[38px] px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
-              title="Toggle North / South Indian Chart"
-              aria-label={`Switch chart style from ${prefs.chartStyle}`}
-            >
-              {prefs.chartStyle === 'south' ? t(lang, 'southIndian') : t(lang, 'northIndian')}
-            </button>
+            {/* Quick Chart Style Toggle (Pandit mode only) */}
+            {appMode === 'pandit' && (
+              <button
+                type="button"
+                onClick={() => updatePref({ chartStyle: prefs.chartStyle === 'south' ? 'north' : 'south' })}
+                className="hidden xl:inline-flex items-center justify-center min-h-[38px] px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-semibold whitespace-nowrap hover:border-[var(--border-strong)] cursor-pointer"
+                title="Toggle North / South Indian Chart"
+                aria-label={`Switch chart style from ${prefs.chartStyle}`}
+              >
+                {prefs.chartStyle === 'south' ? t(lang, 'southIndian') : t(lang, 'northIndian')}
+              </button>
+            )}
 
             {/* Language cycle button */}
             <button
@@ -322,9 +407,11 @@ export default function App() {
         <aside className="no-print hidden lg:flex flex-col w-56 shrink-0 px-3 py-4 gap-1 border-r border-theme/80" aria-label="Primary sections">
           <div className="px-3 pb-2 text-[10px] uppercase tracking-[0.16em] font-bold flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
             <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} aria-hidden="true" />
-            {lang === 'te' ? 'పంచాంగ సూచిక' : lang === 'hi' ? 'पंचांग सूची' : 'Patrika Index'}
+            {appMode === 'simple'
+              ? lang === 'te' ? 'సామాన్య సేవలు' : lang === 'hi' ? 'सरल सेवाएँ' : 'Simple Menu'
+              : lang === 'te' ? 'పండిత పంచాంగ సూచిక' : lang === 'hi' ? 'पंडित सूची' : 'Pandit Index'}
           </div>
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -352,15 +439,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 3.4"
+                aria-label="Download Android APK version 4.0"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v3.4)
+                Android APK (v4.0)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.4</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.0</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -370,34 +457,66 @@ export default function App() {
 
         {/* Scrollable Content */}
         <main className="flex-1 min-w-0 px-3 pt-3 sm:px-4 sm:pt-4 pb-28 lg:pb-6 space-y-3">
-          {/* Horizontal Sub-Nav on Tablet/Mobile for secondary tabs with right-edge scroll fade */}
-          <div className="no-print relative lg:hidden">
-            <div className="flex overflow-x-auto gap-1.5 pb-1 pr-8">
-              {NAV_ITEMS.map((item) => {
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                      active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
-                    }`}
-                  >
-                    {t(lang, item.id)}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Mobile Simple ↔ Pandit Mode Segmented Pill (zero header overlap at 360px) */}
+          <div className="no-print sm:hidden flex items-center justify-center">
             <div
-              className="pointer-events-none absolute top-0 right-0 bottom-1 w-8"
-              style={{ background: 'linear-gradient(to left, var(--bg-page), transparent)' }}
-              aria-hidden="true"
-            />
+              className="inline-flex w-full max-w-[320px] items-center rounded-full p-1 border border-theme surface-card shadow-xs"
+              role="group"
+              aria-label="Switch between Simple and Pandit mode"
+            >
+              <button
+                type="button"
+                onClick={() => switchAppMode('simple')}
+                aria-pressed={appMode === 'simple'}
+                className={`flex-1 min-h-[34px] rounded-full text-xs font-bold transition cursor-pointer ${
+                  appMode === 'simple' ? 'bg-maroon text-amber-50' : 'text-muted-theme'
+                }`}
+              >
+                {t(lang, 'simpleMode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => switchAppMode('pandit')}
+                aria-pressed={appMode === 'pandit'}
+                className={`flex-1 min-h-[34px] rounded-full text-xs font-bold transition cursor-pointer ${
+                  appMode === 'pandit' ? 'bg-maroon text-amber-50' : 'text-muted-theme'
+                }`}
+              >
+                {t(lang, 'panditMode')}
+              </button>
+            </div>
           </div>
 
+          {/* Horizontal Sub-Nav on Tablet/Mobile for Pandit secondary tabs */}
+          {appMode === 'pandit' && (
+            <div className="no-print relative lg:hidden">
+              <div className="flex overflow-x-auto gap-1.5 pb-1 pr-8">
+                {PANDIT_NAV_ITEMS.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                        active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
+                      }`}
+                    >
+                      {t(lang, item.id)}
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                className="pointer-events-none absolute top-0 right-0 bottom-1 w-8"
+                style={{ background: 'linear-gradient(to left, var(--bg-page), transparent)' }}
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
           {/* Birth-Time Rectification Bar */}
-          {(showRectify || rectifyDraft) && (
+          {appMode === 'pandit' && (showRectify || rectifyDraft) && (
             <RectifyBar
               currentDate={effectiveBirth.date}
               currentTime={effectiveBirth.time}
@@ -405,6 +524,33 @@ export default function App() {
               onStep={handleRectifyStep}
               onReset={() => setRectifyDraft(null)}
               onSave={handleRectifySave}
+            />
+          )}
+
+          {/* Interactive Telugu Agraharam + Live Astronomical Sky Banner */}
+          {activeTab === 'myLife' && (
+            <AgraharamSkyBanner
+              chart={chart}
+              todayPanchang={todaySkyPanchang}
+              skyMood={skyMood}
+              onChangeSkyMood={(m) => updatePref({ skyMood: m })}
+              onNavigate={(target) => setActiveTab(target)}
+            />
+          )}
+          {activeTab === 'workbench' && (
+            <AgraharamSkyBanner
+              chart={chart}
+              todayPanchang={todaySkyPanchang}
+              skyMood={skyMood}
+              onChangeSkyMood={(m) => updatePref({ skyMood: m })}
+              onNavigate={(target) => {
+                if (target === 'myLife') switchAppMode('simple');
+                else if (target === 'muhurtham') {
+                  setMuhurthamJump({ subTab: 'muhurtham', event: 'wedding', groomId: savedActiveBirth.id, brideId: charts.find((c) => c.id !== savedActiveBirth.id)?.id || savedActiveBirth.id });
+                  setActiveTab('dailyPanchang');
+                } else setActiveTab(target);
+              }}
+              compact
             />
           )}
 
@@ -417,6 +563,35 @@ export default function App() {
                 </div>
               }
             >
+            {activeTab === 'myLife' && (
+              <SimpleHomePage
+                chart={chart}
+                onNavigate={(tb) => setActiveTab(tb)}
+                onSwitchToPandit={() => switchAppMode('pandit')}
+              />
+            )}
+            {activeTab === 'muhurtham' && (
+              <div className="space-y-3">
+                <div className="surface-card jari-top rounded-2xl px-4 py-3">
+                  <h1 className="font-display text-xl font-bold" style={{ color: 'var(--kumkum)' }}>
+                    {simpleUi.muhurthamHeader}
+                  </h1>
+                  <p className="text-xs text-muted-theme">{simpleUi.muhurthamSub}</p>
+                </div>
+                <PanchangPage
+                  activeChart={chart}
+                  charts={charts}
+                  preferences={prefs}
+                  onUpdatePref={updatePref}
+                  onOpenGuide={() => setActiveTab('guide')}
+                  simpleMode
+                  forcedSubTab="muhurtham"
+                  initialMuhurthamEvent={muhurthamJump?.event}
+                  initialPrimaryId={muhurthamJump?.groomId}
+                  initialSecondaryId={muhurthamJump?.brideId}
+                />
+              </div>
+            )}
             {activeTab === 'workbench' && (
               <WorkbenchPage
                 chart={chart}
@@ -432,7 +607,8 @@ export default function App() {
                 preferences={prefs}
                 onUpdatePref={updatePref}
                 onOpenGuide={() => setActiveTab('guide')}
-                initialSubTab={muhurthamJump?.subTab}
+                simpleMode={appMode === 'simple'}
+                initialSubTab={appMode === 'simple' ? 'daily' : muhurthamJump?.subTab}
                 initialMuhurthamEvent={muhurthamJump?.event}
                 initialPrimaryId={muhurthamJump?.groomId}
                 initialSecondaryId={muhurthamJump?.brideId}
@@ -465,9 +641,10 @@ export default function App() {
                 preferences={prefs}
                 activeId={savedActiveBirth.id}
                 onOpenGuide={() => setActiveTab('guide')}
+                simpleMode={appMode === 'simple'}
                 onFixWeddingMuhurtham={(groomId, brideId) => {
                   setMuhurthamJump({ subTab: 'muhurtham', event: 'wedding', groomId, brideId });
-                  setActiveTab('dailyPanchang');
+                  setActiveTab(appMode === 'simple' ? 'muhurtham' : 'dailyPanchang');
                 }}
               />
             )}
@@ -489,10 +666,13 @@ export default function App() {
         </main>
       </div>
 
-      {/* Android-style Bottom Nav (Mobile) */}
-      <nav className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-30 header-bar border-t border-theme border-b-0 pb-safe" aria-label="Quick navigation">
+      {/* Floating Glassmorphic Mobile Bottom Dock (MayaBazaar-inspired) */}
+      <nav
+        className="no-print lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-30 glass-dock rounded-2xl px-1 pb-safe"
+        aria-label="Quick navigation"
+      >
         <div className="grid grid-cols-5">
-          {NAV_ITEMS.filter((n) => n.mobilePrimary).map((item) => {
+          {(appMode === 'simple' ? SIMPLE_NAV_ITEMS : PANDIT_NAV_ITEMS.filter((n) => n.mobilePrimary)).map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -501,20 +681,20 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold cursor-pointer transition ${
+                className={`relative min-h-[52px] py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer transition ${
                   active ? '' : 'text-muted-theme'
                 }`}
-                style={active ? { color: 'var(--saffron)' } : undefined}
+                style={active ? { color: 'var(--kumkum)' } : undefined}
               >
                 {active && (
                   <span
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full"
+                    className="absolute top-1 left-1/2 -translate-x-1/2 w-7 h-[2.5px] rounded-full"
                     style={{ backgroundColor: 'var(--gold)' }}
                     aria-hidden="true"
                   />
                 )}
-                <Icon className="w-5 h-5" aria-hidden="true" />
-                <span className="truncate max-w-[68px]">{t(lang, item.id)}</span>
+                <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                <span className="truncate max-w-[64px]">{t(lang, item.id)}</span>
               </button>
             );
           })}
@@ -612,6 +792,49 @@ export default function App() {
               <button type="button" onClick={() => setShowSettings(false)} className="p-1 cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-4 space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold text-muted-theme mb-1">
+                  {lang === 'te' ? 'యాప్ మోడ్ (సామాన్య / పండిత)' : lang === 'hi' ? 'ऐप मोड (सरल / पंडित)' : 'App Experience Mode'}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ['simple', t(lang, 'simpleMode')],
+                    ['pandit', t(lang, 'panditMode')],
+                  ] as const).map(([m, lbl]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => switchAppMode(m)}
+                      className={`py-2 rounded-xl border font-bold cursor-pointer ${
+                        appMode === m ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-muted-theme mb-1">
+                  {lang === 'te' ? 'ఆకాశ దృశ్యం (Sky Mood)' : lang === 'hi' ? 'आकाश मूड (Sky Mood)' : 'Sky Scene Mood'}
+                </label>
+                <div className="grid grid-cols-5 gap-1">
+                  {(['auto', 'dawn', 'noon', 'dusk', 'night'] as SkyMood[]).map((sm) => (
+                    <button
+                      key={sm}
+                      type="button"
+                      onClick={() => updatePref({ skyMood: sm })}
+                      className={`py-1.5 px-1 rounded-lg border text-[10.5px] font-bold cursor-pointer truncate ${
+                        skyMood === sm ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                      }`}
+                    >
+                      {pickText(lang, SKY_MOOD_LABELS[sm])}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <label className="block font-semibold text-muted-theme mb-1">{t(lang, 'labelLanguage')}</label>
                 <div className="grid grid-cols-3 gap-2">
@@ -731,7 +954,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.4)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.4)' : 'Download Android APK (v3.4)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.0)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.0)' : 'Download Android APK (v4.0)'}
                   </a>
                 </div>
               )}

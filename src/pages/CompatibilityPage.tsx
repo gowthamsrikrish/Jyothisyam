@@ -13,6 +13,7 @@ interface CompatibilityPageProps {
   activeId: string;
   onOpenGuide?: () => void;
   onFixWeddingMuhurtham?: (groomId: string, brideId: string) => void;
+  simpleMode?: boolean;
 }
 
 type MatchTab = 'pair' | 'finder';
@@ -23,9 +24,11 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
   activeId,
   onOpenGuide,
   onFixWeddingMuhurtham,
+  simpleMode = false,
 }) => {
   const lang = preferences.language;
   const [subTab, setSubTab] = useState<MatchTab>('pair');
+  const [showCharts, setShowCharts] = useState(!simpleMode);
   const [groomId, setGroomId] = useState(activeId);
   const [brideId, setBrideId] = useState(() => charts.find((c) => c.id !== activeId)?.id || activeId);
   const [finderRefId, setFinderRefId] = useState(activeId);
@@ -210,26 +213,41 @@ export const CompatibilityPage: React.FC<CompatibilityPageProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <ChartSvg
-              title={`${groomBirth.name} (D1)`}
-              subtitle={`${groomBirth.date} · ${groomBirth.time}`}
-              style={preferences.chartStyle}
-              language={preferences.language}
-              lagnaSign={result.groom.lagnaSign}
-              planets={result.groom.planetList.map((p) => ({ id: p.id, sign: p.sign, house: p.house, isRetrograde: p.isRetrograde }))}
-              showDegrees={false}
-            />
-            <ChartSvg
-              title={`${brideBirth.name} (D1)`}
-              subtitle={`${brideBirth.date} · ${brideBirth.time}`}
-              style={preferences.chartStyle}
-              language={preferences.language}
-              lagnaSign={result.bride.lagnaSign}
-              planets={result.bride.planetList.map((p) => ({ id: p.id, sign: p.sign, house: p.house, isRetrograde: p.isRetrograde }))}
-              showDegrees={false}
-            />
-          </div>
+          {simpleMode && (
+            <button
+              type="button"
+              onClick={() => setShowCharts((v) => !v)}
+              className="text-xs font-bold hover:underline cursor-pointer"
+              style={{ color: 'var(--kumkum)' }}
+            >
+              {showCharts
+                ? lang === 'te' ? 'జాతక చక్రాలు దాచండి' : lang === 'hi' ? 'कुंडली चित्र छिपाएँ' : 'Hide birth chart diagrams'
+                : lang === 'te' ? 'జాతక చక్రాలు చూడండి (ఐచ్ఛికం)' : lang === 'hi' ? 'कुंडली चित्र देखें (वैकल्पिक)' : 'Show birth chart diagrams (optional)'}
+            </button>
+          )}
+
+          {showCharts && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <ChartSvg
+                title={`${groomBirth.name} (D1)`}
+                subtitle={`${groomBirth.date} · ${groomBirth.time}`}
+                style={preferences.chartStyle}
+                language={preferences.language}
+                lagnaSign={result.groom.lagnaSign}
+                planets={result.groom.planetList.map((p) => ({ id: p.id, sign: p.sign, house: p.house, isRetrograde: p.isRetrograde }))}
+                showDegrees={false}
+              />
+              <ChartSvg
+                title={`${brideBirth.name} (D1)`}
+                subtitle={`${brideBirth.date} · ${brideBirth.time}`}
+                style={preferences.chartStyle}
+                language={preferences.language}
+                lagnaSign={result.bride.lagnaSign}
+                planets={result.bride.planetList.map((p) => ({ id: p.id, sign: p.sign, house: p.house, isRetrograde: p.isRetrograde }))}
+                showDegrees={false}
+              />
+            </div>
+          )}
         </>
       )}
 

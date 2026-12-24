@@ -31,7 +31,14 @@ export function loadPreferences(): AppPreferences {
   try {
     const raw = localStorage.getItem(KEYS.prefs);
     if (!raw) return DEFAULT_PREFERENCES;
-    return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) };
+    if (merged.appMode !== 'simple' && merged.appMode !== 'pandit') {
+      merged.appMode = 'simple';
+    }
+    if (!['auto', 'dawn', 'noon', 'dusk', 'night'].includes(merged.skyMood as string)) {
+      merged.skyMood = 'auto';
+    }
+    return merged;
   } catch {
     return DEFAULT_PREFERENCES;
   }

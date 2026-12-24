@@ -49,6 +49,8 @@ interface PanchangPageProps {
   initialMuhurthamEvent?: MuhurthamEventType;
   initialPrimaryId?: string;
   initialSecondaryId?: string;
+  simpleMode?: boolean;
+  forcedSubTab?: PanchangTab;
 }
 
 export type PanchangTab = 'daily' | 'monthly' | 'muhurtham' | 'choghadiya' | 'hora' | 'ghati';
@@ -173,10 +175,12 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   initialMuhurthamEvent,
   initialPrimaryId,
   initialSecondaryId,
+  simpleMode = false,
+  forcedSubTab,
 }) => {
   const lang = preferences.language;
   const ui = P_UI[lang];
-  const [subTab, setSubTab] = useState<PanchangTab>(initialSubTab ?? 'daily');
+  const [subTab, setSubTab] = useState<PanchangTab>(forcedSubTab ?? initialSubTab ?? 'daily');
   const [dateStr, setDateStr] = useState(() => getLocalTodayStr());
   const [timeStr, setTimeStr] = useState(() => getLocalNowTimeStr());
   const [place, setPlace] = useState<{ name: string; lat: number; lon: number; tz: string }>({
@@ -201,8 +205,9 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   });
 
   useEffect(() => {
-    if (initialSubTab) setSubTab(initialSubTab);
-  }, [initialSubTab]);
+    if (forcedSubTab) setSubTab(forcedSubTab);
+    else if (initialSubTab) setSubTab(initialSubTab);
+  }, [forcedSubTab, initialSubTab]);
 
   useEffect(() => {
     if (subTab !== 'ghati') return;
@@ -292,21 +297,28 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
         <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
       )}
 
-      {/* Sub-tab bar */}
-      <div className="flex flex-wrap gap-1.5">
-        {(['daily', 'monthly', 'muhurtham', 'choghadiya', 'hora', 'ghati'] as PanchangTab[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setSubTab(id)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-              subTab === id ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme hover:border-amber-500/60'
-            }`}
-          >
-            {TAB_LABELS[lang][id]}
-          </button>
-        ))}
-      </div>
+      {/* Sub-tab bar (hidden when standalone Muhurtham tab forces its view) */}
+      {!forcedSubTab && (
+        <div className="flex flex-wrap gap-1.5">
+          {(simpleMode
+            ? (['daily', 'monthly', 'choghadiya'] as PanchangTab[])
+            : (['daily', 'monthly', 'muhurtham', 'choghadiya', 'hora', 'ghati'] as PanchangTab[])
+          ).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSubTab(id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                subTab === id ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme hover:border-amber-500/60'
+              }`}
+            >
+              {simpleMode && id === 'choghadiya'
+                ? lang === 'te' ? 'మంచి గంటలు' : lang === 'hi' ? 'शुभ घंटे' : 'Good Hours'
+                : TAB_LABELS[lang][id]}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Shared Date, Time, City & Amanta/Purnimanta Controls — responsive & zero One-UI dial bugs */}
       <div className="surface-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end text-xs">

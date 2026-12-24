@@ -40,6 +40,10 @@
   --pasupu: #c98f14;                            /* Turmeric (పసుపు) */
   --kumkum: #82171e;                            /* Kumkuma (కుంకుమ) */
   --toranam: #195934;                           /* Mango-leaf green (మామిడి ఆకు) */
+  --terracotta: #a8442a;                        /* Mangalore tile roof (మంగళూరు పెంకు) */
+  --peacock: #155e63;                           /* Peacock teal veranda wall (నెమలి పచ్చ) */
+  --indigo-sky: #1d2b53;                        /* Gaganam night sky */
+  --lotus-pink: #d96b83;                        /* Lotus blossom (తామర) */
   --chart-stroke: #7a4b1f;
   --chart-stroke-soft: rgba(122, 75, 31, 0.48);
   --chart-bg: #fffdf7;
@@ -71,6 +75,10 @@ html.dark {
   --pasupu: #e6b84c;
   --kumkum: #c9484d;
   --toranam: #3f9664;
+  --terracotta: #d06547;
+  --peacock: #3ba3ab;
+  --indigo-sky: #2c3f73;
+  --lotus-pink: #ec8ea3;
   --chart-stroke: #cfa049;
   --chart-stroke-soft: rgba(207, 160, 73, 0.38);
   --chart-bg: #171216;
@@ -260,7 +268,14 @@ html:not(.dark) .text-sky-700 { color: #075985; }
 
 /* Respect user reduced-motion accessibility preference */
 @media (prefers-reduced-motion: reduce) {
-  .patrika-enter {
+  .patrika-enter,
+  .ag-float,
+  .ag-float-slow,
+  .ag-twinkle,
+  .ag-flicker,
+  .ag-ripple,
+  .ag-sway,
+  .ag-bob {
     animation: none !important;
   }
   *,
@@ -269,6 +284,68 @@ html:not(.dark) .text-sky-700 { color: #075985; }
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ===== Telugu Agraharam + Astronomical Sky Scene Animations ===== */
+@keyframes agFloat {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(14px); }
+}
+@keyframes agFloatSlow {
+  0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+  50% { transform: translate(8px, -6px) rotate(4deg); }
+}
+@keyframes agTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes agFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.92; }
+  35% { transform: scaleY(1.12) scaleX(0.92); opacity: 1; }
+  70% { transform: scaleY(0.92) scaleX(1.06); opacity: 0.85; }
+}
+@keyframes agRipple {
+  0% { transform: scaleX(0.86); opacity: 0.55; }
+  50% { transform: scaleX(1.14); opacity: 0.18; }
+  100% { transform: scaleX(0.86); opacity: 0.55; }
+}
+@keyframes agSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes agBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+
+.ag-float { animation: agFloat 18s ease-in-out infinite; }
+.ag-float-slow { animation: agFloatSlow 7.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ag-twinkle { animation: agTwinkle 3.4s ease-in-out infinite; }
+.ag-flicker { animation: agFlicker 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+.ag-ripple { animation: agRipple 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ag-sway { animation: agSway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.ag-bob { animation: agBob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* Sleek warm-tinted floating glassmorphic mobile bottom dock (MayaBazaar-inspired) */
+.glass-dock {
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, transparent);
+  box-shadow: 0 12px 32px -8px rgba(32, 16, 6, 0.28), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+}
+html.dark .glass-dock {
+  background: color-mix(in srgb, #1c151b 84%, transparent);
+  border-color: rgba(223, 166, 64, 0.28);
+  box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 224, 150, 0.08) inset;
+}
+
+/* Interactive folk signboard badge inside hero sky banner */
+.folk-signboard {
+  background: linear-gradient(180deg, rgba(130, 23, 30, 0.94) 0%, rgba(102, 16, 22, 0.94) 100%);
+  border: 1.5px solid #e6b84c;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(255, 232, 179, 0.22);
+  color: #fff6e0;
 }
 
 /* Stable tactile press feedback without layout shift */

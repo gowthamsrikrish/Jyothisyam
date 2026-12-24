@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { getAyanamshaDeg } from '../ayanamsha';
+import {
+  computeMoonPhaseFromTithi,
+  getNakshatraConstellation,
+  resolveSkyMood,
+} from '../../utils/skyHelpers';
+import {
+  PLANET_CHAPTER_THEMES,
+  RASHI_PLAIN_TRAITS,
+  SIMPLE_UI,
+  SKY_MOOD_LABELS,
+} from '../../i18n/simpleLifeCopy';
 import { dateToJulianDay, localToUtcDate } from '../julian';
 import { calculateHoroscope, DEFAULT_PREFERENCES, SAMPLE_CHARTS } from '../horoscope';
 import { computeDasha } from '../dashas';
@@ -656,5 +667,46 @@ describe('JyotishSutra Core Engine Verification', () => {
     expect(combine12hTo24h(12, 30, 0, 'PM')).toBe('12:30:00');
     expect(combine12hTo24h(6, 45, 59, 'PM')).toBe('18:45:59');
     expect(combine12hTo24h(6, 15, 30, 'AM')).toBe('06:15:30');
+  });
+
+  // =========================================================================
+  // v4.0 Dual-Mode (Simple / Pandit) & Interactive Agraharam Sky Banner
+  // =========================================================================
+  it('resolves sky moods, moon illumination phases, nakshatra stars & trilingual simple copy', () => {
+    const rise = new Date('2026-12-24T01:12:00Z'); // ~06:42 IST
+    const set = new Date('2026-12-24T12:18:00Z');  // ~17:48 IST
+
+    expect(resolveSkyMood('auto', new Date('2026-12-24T01:30:00Z'), rise, set)).toBe('dawn');
+    expect(resolveSkyMood('auto', new Date('2026-12-24T06:30:00Z'), rise, set)).toBe('noon');
+    expect(resolveSkyMood('auto', new Date('2026-12-24T12:00:00Z'), rise, set)).toBe('dusk');
+    expect(resolveSkyMood('auto', new Date('2026-12-24T16:30:00Z'), rise, set)).toBe('night');
+    expect(resolveSkyMood('dusk', new Date('2026-12-24T06:30:00Z'), rise, set)).toBe('dusk');
+
+    // Purnima (14) = full, Amavasya (29) = new
+    expect(computeMoonPhaseFromTithi(14).illumination).toBeCloseTo(1, 2);
+    expect(computeMoonPhaseFromTithi(14).phaseName).toBe('Purnima');
+    expect(computeMoonPhaseFromTithi(29).illumination).toBeCloseTo(0, 2);
+    expect(computeMoonPhaseFromTithi(29).phaseName).toBe('Amavasya');
+    expect(computeMoonPhaseFromTithi(6).isWaxing).toBe(true);
+    expect(computeMoonPhaseFromTithi(20).isWaxing).toBe(false);
+
+    // Every Nakshatra produces valid connected constellation
+    for (let i = 0; i < 27; i++) {
+      const c = getNakshatraConstellation(i);
+      expect(c.stars.length).toBeGreaterThanOrEqual(4);
+      expect(c.edges.length).toBeGreaterThanOrEqual(3);
+    }
+
+    // Dual-mode defaults & complete EN/HI/TE Simple Mode copy
+    expect(DEFAULT_PREFERENCES.appMode).toBe('simple');
+    expect(DEFAULT_PREFERENCES.skyMood).toBe('auto');
+    expect(RASHI_PLAIN_TRAITS).toHaveLength(12);
+    for (const p of ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'] as const) {
+      expect(PLANET_CHAPTER_THEMES[p].title.en.length).toBeGreaterThan(2);
+      expect(PLANET_CHAPTER_THEMES[p].title.hi.length).toBeGreaterThan(2);
+      expect(PLANET_CHAPTER_THEMES[p].title.te.length).toBeGreaterThan(2);
+    }
+    expect(SIMPLE_UI.te.myLife ?? SIMPLE_UI.te.lifeWeather).toBeTruthy();
+    expect(SKY_MOOD_LABELS.dawn.te).toBe('ప్రభాతం');
   });
 });

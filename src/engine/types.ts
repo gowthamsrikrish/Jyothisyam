@@ -12,6 +12,10 @@ export type KarakaScheme = 7 | 8;
 
 export type ThemeMode = 'light' | 'dark';
 
+export type AppMode = 'simple' | 'pandit';
+
+export type SkyMood = 'auto' | 'dawn' | 'noon' | 'dusk' | 'night';
+
 export type PlanetId =
   | 'Sun'
   | 'Moon'
@@ -118,6 +122,8 @@ export interface AppPreferences {
   showRetroInChart: boolean;
   showTransitsInWorkbench: boolean;
   masaSystem: 'amanta' | 'purnimanta';
+  appMode?: AppMode;
+  skyMood?: SkyMood;
 }
 
 export interface CityEntry {

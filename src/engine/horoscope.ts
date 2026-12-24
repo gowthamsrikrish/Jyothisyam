@@ -24,6 +24,8 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   showRetroInChart: true,
   showTransitsInWorkbench: false,
   masaSystem: 'amanta',
+  appMode: 'simple',
+  skyMood: 'auto',
 };
 
 export const SAMPLE_CHARTS: BirthData[] = [

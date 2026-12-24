@@ -10,7 +10,7 @@
 
 - **Live Website (GitHub Pages):** [Open JyotishSutra Web App](https://gowthamsrikrish.github.io/Jyothisyam/)
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v3.4):** [Download `JyotishSutra-v3.4-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.4-debug.apk)
+- **Direct APK (v4.0):** [Download `JyotishSutra-v4.0-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.0-debug.apk)
 
 ### Enable GitHub Pages (one-time setup)
 1. Push `main` to GitHub.
@@ -20,13 +20,18 @@
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v3.4-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v4.0-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
 ---
 
 ## Key Features Included
+
+### Dual Mode & Interactive Telugu Agraharam Sky (v4.0)
+- **Simple Mode (`సామాన్య` — Default for Everyone):** Zero-jargon experience with 5 clean tabs — **My Life** (Moon Rashi, Birth Star & lucky name sounds, plain-language Sade Sati + 90y timeline, Guru Bala, Rahu-Ketu focus, Current Life Chapter, and gentle remedies), **Panchang**, **Muhurtham (all 8 AP/TS events)**, **Match (Ponthana)**, and **Guide**.
+- **Pandit Mode (`పండిత` — Astrologer Workbench):** One-tap toggle in the header/settings unlocking all **14 classical Jyotish modules** (`Workbench D1/D9/D7`, `Insights`, `23 Vargas`, `15 Dashas`, `Shadbala/Ashtakavarga`, `Yogas`, `Jaimini`, `Gochar`, `Chakras`, `Varshaphal`, `Tools`, etc.).
+- **Interactive Animated Telugu Agraharam + Live Sky Banner:** Pure offline vector scene inspired by MayaBazaar folk warmth — tiled terracotta roofs, Dravidian temple gopuram, glowing brass deepam, lotus pond, white Muggu, swaying toranam, **real-time Moon phase** from sidereal Tithi, **Nakshatra constellations**, and **5 sky moods** (`Auto`, `Dawn`, `Noon`, `Dusk`, `Night`) with clickable landmarks & floating glassmorphic mobile dock.
 
 ### Core Charts & Birth Details
 - **North Indian (Diamond) & South Indian (Fixed-sign grid)** crisp SVG charts
