@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { BirthData, CityEntry, LanguageCode } from '../engine/types';
 import { CITIES, formatCityDisplay } from '../engine/atlas';
 import { CitySearchInput } from './CitySearchInput';
+import { DateSelectInput } from './DateSelectInput';
+import { TimeSelectInput } from './TimeSelectInput';
 import { parseJhdFile } from '../engine/jhdParser';
 import { t } from '../i18n/labels';
 import { Upload, X } from 'lucide-react';
@@ -119,8 +121,8 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en'
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="col-span-2">
+          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:grid-cols-3 gap-2.5">
+            <div className="sm:col-span-2 min-w-0">
               <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'fullName')}</label>
               <input
                 type="text"
@@ -145,26 +147,23 @@ export const ChartModal: React.FC<ChartModalProps> = ({ initial, language = 'en'
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'birthDate')}</label>
-              <input
-                type="date"
+              <DateSelectInput
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-theme bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40"
-                required
+                onChange={setDate}
+                language={language}
+                ariaLabelPrefix="Birth date"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1 text-muted-theme">{t(language, 'birthTime')}</label>
-              <input
-                type="time"
-                step="1"
+              <TimeSelectInput
                 value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-theme bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/40"
-                required
+                onChange={setTime}
+                showSeconds
+                ariaLabelPrefix="Birth time"
               />
             </div>
           </div>

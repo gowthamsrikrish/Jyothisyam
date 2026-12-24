@@ -10,7 +10,7 @@
 
 - **Live Website (GitHub Pages):** [Open JyotishSutra Web App](https://gowthamsrikrish.github.io/Jyothisyam/)
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v3.3):** [Download `JyotishSutra-v3.3-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.3-debug.apk)
+- **Direct APK (v3.4):** [Download `JyotishSutra-v3.4-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.4-debug.apk)
 
 ### Enable GitHub Pages (one-time setup)
 1. Push `main` to GitHub.
@@ -20,7 +20,7 @@
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v3.3-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v3.4-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
@@ -89,7 +89,7 @@ JDK 21 and the Android SDK (`platforms;android-36`, `build-tools;35.0.0`, `build
 npm run build:apk
 ```
 This runs `npm run cap:sync` on Windows, then runs [build_apk_wsl.sh](scripts/build_apk_wsl.sh) inside Oracle Linux WSL (staging into Linux FS for lock-free builds) and outputs the verified APK to:
-`releases/JyotishSutra-v3.3-debug.apk`.
+`releases/JyotishSutra-v3.4-debug.apk`.
 
 ### Option C — Native Windows Command Line (Gradle)
 If JDK 21+ and Android SDK (`ANDROID_HOME`) are installed on Windows, run:

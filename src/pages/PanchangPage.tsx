@@ -3,6 +3,8 @@ import { AppPreferences, BirthData, CityEntry, HoroscopeChart } from '../engine/
 import { calculateHoroscope } from '../engine/horoscope';
 import { formatCityDisplay } from '../engine/atlas';
 import { CitySearchInput } from '../components/CitySearchInput';
+import { DateSelectInput } from '../components/DateSelectInput';
+import { TimeSelectInput } from '../components/TimeSelectInput';
 import { computeChandrabala, computeTarabala } from '../engine/nakshatraProfile';
 import {
   computeChoghadiya,
@@ -306,17 +308,18 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
         ))}
       </div>
 
-      {/* Shared Date, Time, City & Amanta/Purnimanta Controls — crisp aligned baseline */}
-      <div className="surface-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+      {/* Shared Date, Time, City & Amanta/Purnimanta Controls — responsive & zero One-UI dial bugs */}
+      <div className="surface-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-end text-xs">
         <div className="flex flex-col gap-1.5">
           <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 h-5">
             <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.date}
           </label>
-          <input
-            type="date"
+          <DateSelectInput
             value={dateStr}
-            onChange={(e) => setDateStr(e.target.value)}
-            className="w-full h-10 px-3 rounded-lg border border-theme surface-card tabular-nums"
+            onChange={setDateStr}
+            language={lang}
+            compact
+            ariaLabelPrefix="Panchang date"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -324,7 +327,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.refTime}
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -334,7 +337,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
                   const nm = String(totalMin % 60).padStart(2, '0');
                   setTimeStr(`${nh}:${nm}:00`);
                 }}
-                className="text-[10.5px] font-bold underline cursor-pointer"
+                className="text-[11px] font-bold hover:underline cursor-pointer"
                 style={{ color: 'var(--saffron)' }}
               >
                 {ui.sunriseBtn}
@@ -345,18 +348,18 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
                   setDateStr(getLocalTodayStr());
                   setTimeStr(getLocalNowTimeStr());
                 }}
-                className="text-[10.5px] font-bold underline cursor-pointer text-muted-theme"
+                className="text-[11px] font-bold hover:underline cursor-pointer text-muted-theme"
               >
                 {ui.nowBtn}
               </button>
             </div>
           </div>
-          <input
-            type="time"
-            step="1"
+          <TimeSelectInput
             value={timeStr}
-            onChange={(e) => setTimeStr(e.target.value)}
-            className="w-full h-10 px-3 rounded-lg border border-theme surface-card tabular-nums"
+            onChange={setTimeStr}
+            showSeconds
+            compact
+            ariaLabelPrefix="Panchang time"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -805,15 +808,14 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
               Clock Time → Ghati / Pal Converter
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-muted-theme mb-1">
+              <label className="block text-[11px] font-semibold text-muted-theme mb-1.5">
                 Local Time on {dateStr}
               </label>
-              <input
-                type="time"
-                step="1"
+              <TimeSelectInput
                 value={customClock}
-                onChange={(e) => setCustomClock(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-theme surface-card font-mono text-sm"
+                onChange={setCustomClock}
+                showSeconds
+                ariaLabelPrefix="Ghati converter time"
               />
             </div>
             <div className="surface-muted rounded-xl p-4 text-center">

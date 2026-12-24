@@ -4,6 +4,7 @@ import { computeDasha } from '../engine/dashas';
 import { formatDateShort } from '../engine/julian';
 import { t } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
+import { DateSelectInput } from '../components/DateSelectInput';
 import { ChevronDown, ChevronRight, Columns } from 'lucide-react';
 
 interface DashasPageProps {
@@ -78,13 +79,15 @@ export const DashasPage: React.FC<DashasPageProps> = ({ chart, onOpenGuide }) =>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <label className="text-muted-theme hidden sm:inline">{t(lang, 'refDate')}:</label>
-          <input
-            type="date"
+          <DateSelectInput
             value={targetDateStr}
-            onChange={(e) => setTargetDateStr(e.target.value)}
-            className="px-2 py-1 rounded-lg border border-theme surface-card text-xs"
+            onChange={setTargetDateStr}
+            language={lang}
+            compact
+            ariaLabelPrefix="Dasha reference date"
+            className="min-w-[196px]"
           />
           <button
             type="button"

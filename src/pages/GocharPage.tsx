@@ -8,6 +8,7 @@ import { formatDateShort } from '../engine/julian';
 import { ChartSvg } from '../components/ChartSvg';
 import { nakshatraLabel, planetLabel, signLabel, t } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
+import { DateSelectInput } from '../components/DateSelectInput';
 import { Calendar, Radar } from 'lucide-react';
 
 interface GocharPageProps {
@@ -58,14 +59,16 @@ export const GocharPage: React.FC<GocharPageProps> = ({ chart, onOpenGuide }) =>
         <HelpTipBanner lang={lang} text={t(lang, 'learnTermHelp')} onOpenGuide={onOpenGuide} />
       )}
       <div className="surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4" style={{ color: 'var(--saffron)' }} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--saffron)' }} />
           <label className="font-semibold">{t(lang, 'transitDate')}:</label>
-          <input
-            type="date"
+          <DateSelectInput
             value={dateStr}
-            onChange={(e) => setDateStr(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-theme surface-card text-xs"
+            onChange={setDateStr}
+            language={lang}
+            compact
+            ariaLabelPrefix="Transit date"
+            className="min-w-[196px]"
           />
           <button
             type="button"

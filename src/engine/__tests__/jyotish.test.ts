@@ -42,6 +42,7 @@ import {
   scanMuhurthamDates,
 } from '../muhurtham';
 import { DashaSystemId } from '../types';
+import { clampDateToMonth, combine12hTo24h, daysInMonth, splitTimeTo12h } from '../../utils/dateTimeHelpers';
 
 describe('JyotishSutra Core Engine Verification', () => {
   it('computes accurate ayanamshas at J2000.0', () => {
@@ -633,5 +634,27 @@ describe('JyotishSutra Core Engine Verification', () => {
     const nearest = findNearestCity(16.74, 77.99);
     expect(nearest.city.n).toBe('Mahbubnagar');
     expect(nearest.distanceKm).toBeLessThan(5);
+  });
+
+  // =========================================================================
+  // v3.4 Mobile Date/Time Dropdown Helpers (Samsung One UI bug fix)
+  // =========================================================================
+  it('handles leap years, month clamping & 12h/24h time conversions accurately', () => {
+    expect(daysInMonth(2024, 2)).toBe(29); // leap year
+    expect(daysInMonth(2025, 2)).toBe(28);
+    expect(daysInMonth(2026, 4)).toBe(30);
+    expect(clampDateToMonth(2025, 2, 31)).toBe('2025-02-28');
+    expect(clampDateToMonth(2024, 2, 31)).toBe('2024-02-29');
+    expect(clampDateToMonth(1978, 4, 12)).toBe('1978-04-12');
+
+    // Midnight, noon & evening edge cases
+    expect(splitTimeTo12h('00:05:12')).toEqual({ hour12: 12, minute: 5, second: 12, period: 'AM' });
+    expect(splitTimeTo12h('12:30:00')).toEqual({ hour12: 12, minute: 30, second: 0, period: 'PM' });
+    expect(splitTimeTo12h('18:45:59')).toEqual({ hour12: 6, minute: 45, second: 59, period: 'PM' });
+
+    expect(combine12hTo24h(12, 5, 12, 'AM')).toBe('00:05:12');
+    expect(combine12hTo24h(12, 30, 0, 'PM')).toBe('12:30:00');
+    expect(combine12hTo24h(6, 45, 59, 'PM')).toBe('18:45:59');
+    expect(combine12hTo24h(6, 15, 30, 'AM')).toBe('06:15:30');
   });
 });

@@ -18,6 +18,7 @@ import { ALL_PLANETS, formatDMS } from '../engine/constants';
 import { downloadTextFile, generateHoroscopePdf } from '../utils/export';
 import { planetLabel, signLabel, t } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
+import { DateSelectInput } from '../components/DateSelectInput';
 import { evaluateYogas } from '../engine/yogas';
 import {
   CalendarPlus,
@@ -316,15 +317,17 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <div className="flex gap-2">
-              <input
-                type="date"
+            <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+              <DateSelectInput
                 value={evDate}
-                onChange={(e) => setEvDate(e.target.value)}
-                className="flex-1 px-2 py-2 rounded-xl border border-theme bg-transparent text-xs min-w-0"
+                onChange={setEvDate}
+                language={lang}
+                compact
+                ariaLabelPrefix="Life event date"
+                className="flex-1 min-w-0"
               />
-              <button type="submit" className="px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold cursor-pointer shrink-0">
-                <CalendarPlus className="w-4 h-4" />
+              <button type="submit" className="h-9 px-3 rounded-lg bg-maroon text-amber-50 text-xs font-semibold cursor-pointer shrink-0" aria-label="Add life event">
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </form>

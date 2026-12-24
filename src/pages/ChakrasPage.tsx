@@ -12,6 +12,7 @@ import { computeQuickSiderealLongitudes } from '../engine/ephemeris';
 import { ALL_PLANETS } from '../engine/constants';
 import { planetLabel, signLabel, t } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
+import { DateSelectInput } from '../components/DateSelectInput';
 import { Compass, Shield, Sparkles } from 'lucide-react';
 
 interface ChakrasPageProps {
@@ -74,11 +75,13 @@ export const ChakrasPage: React.FC<ChakrasPageProps> = ({ chart, onOpenGuide }) 
             </button>
           ))}
         </div>
-        <input
-          type="date"
+        <DateSelectInput
           value={dateStr}
-          onChange={(e) => setDateStr(e.target.value)}
-          className="px-2.5 py-1.5 rounded-lg border border-theme surface-card text-xs"
+          onChange={setDateStr}
+          language={lang}
+          compact
+          ariaLabelPrefix="Chakra transit date"
+          className="w-full sm:w-auto sm:min-w-[210px]"
         />
       </div>
 

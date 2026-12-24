@@ -83,7 +83,7 @@ const NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: stri
 ];
 
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.3-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v3.4-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -209,30 +209,31 @@ export default function App() {
       <header className="no-print sticky top-0 z-30 header-bar pt-safe">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
           {/* Brand + Active Chart Switcher */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img src="./icon.svg" alt="JyotishSutra" className="w-9 h-9 rounded-xl shrink-0 ring-1 ring-amber-700/25 shadow-xs" />
-            <div className="min-w-0">
-              <div className="flex items-baseline gap-2">
-                <span className="font-display font-bold text-xl leading-none tracking-tight" style={{ color: 'var(--saffron)' }}>
+          {/* Brand + Active Chart Switcher — flex-1 min-w-0 overflow-hidden prevents overlap on 360px phones */}
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+            <img src="./icon.svg" alt="JyotishSutra" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 ring-1 ring-amber-700/25 shadow-xs" />
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="font-display font-bold text-lg sm:text-xl leading-none tracking-tight truncate" style={{ color: 'var(--saffron)' }}>
                   {t(lang, 'appName')}
                 </span>
-                <span className="hidden sm:inline text-[9px] uppercase tracking-[0.16em] text-muted-theme font-semibold">
+                <span className="hidden sm:inline shrink-0 text-[9px] uppercase tracking-[0.16em] text-muted-theme font-semibold">
                   {t(lang, 'offline')} · {lang === 'te' ? 'అగ్రహార పత్రిక' : 'Telugu Patrika'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowChartList(true)}
-                className="text-[11.5px] font-medium truncate max-w-[180px] sm:max-w-[280px] text-left text-muted-theme hover:text-[var(--text-main)] transition cursor-pointer block mt-0.5"
+                className="text-[11px] sm:text-[11.5px] font-medium truncate w-full max-w-full sm:max-w-[280px] text-left text-muted-theme hover:text-[var(--text-main)] transition cursor-pointer block mt-0.5"
                 title="Switch saved chart"
               >
-                {savedActiveBirth.name} <span className="opacity-60">▾</span>
+                {savedActiveBirth.name} <span className="opacity-70">▾</span>
               </button>
             </div>
           </div>
 
-          {/* Right Action Controls (accessible >=38-44px touch targets & aria labels) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right Action Controls (compact on 360px phones, spacious on sm+/desktop) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleNowPrashna}
@@ -246,7 +247,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setModalMode({ open: true, editing: null })}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-maroon text-amber-50 text-xs font-semibold whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:min-h-[38px] px-0 sm:px-3.5 py-1.5 rounded-lg bg-maroon text-amber-50 text-xs font-semibold whitespace-nowrap cursor-pointer"
               aria-label={t(lang, 'newChart')}
             >
               <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
@@ -256,7 +257,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowRectify((v) => !v)}
-              className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+              className={`hidden sm:inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                 showRectify || rectifyDraft ? 'bg-amber-700 text-white border-amber-700' : 'surface-muted border-theme hover:border-[var(--border-strong)]'
               }`}
               title="Toggle Birth-Time Rectification bar"
@@ -284,7 +285,7 @@ export default function App() {
                 const order: LanguageCode[] = ['en', 'hi', 'te'];
                 updatePref({ language: order[(order.indexOf(lang) + 1) % order.length] });
               }}
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-bold hover:border-[var(--border-strong)] cursor-pointer"
+              className="inline-flex items-center justify-center h-9 min-w-[36px] sm:min-h-[38px] sm:min-w-[38px] px-2 sm:px-2.5 py-1.5 rounded-lg border border-theme surface-muted text-xs font-bold hover:border-[var(--border-strong)] cursor-pointer"
               title="Switch label script (English / हिन्दी / తెలుగు)"
               aria-label={`Switch language (current: ${lang.toUpperCase()})`}
             >
@@ -294,7 +295,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => updatePref({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })}
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] p-2 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
+              className="inline-flex items-center justify-center h-9 w-9 sm:min-h-[38px] sm:min-w-[38px] p-1.5 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
               title="Toggle light / dark theme"
               aria-label={prefs.theme === 'dark' ? 'Switch to light Agraharam theme' : 'Switch to dark Sandhya Deepam theme'}
             >
@@ -304,7 +305,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-[38px] p-2 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
+              className="inline-flex items-center justify-center h-9 w-9 sm:min-h-[38px] sm:min-w-[38px] p-1.5 rounded-lg border border-theme surface-muted hover:border-[var(--border-strong)] cursor-pointer"
               title="Preferences & Settings"
               aria-label="Open Preferences and Settings"
             >
@@ -351,15 +352,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 3.3"
+                aria-label="Download Android APK version 3.4"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v3.3)
+                Android APK (v3.4)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.3</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v3.4</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -730,7 +731,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.3)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.3)' : 'Download Android APK (v3.3)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v3.4)' : lang === 'hi' ? 'Android APK डाउनलोड (v3.4)' : 'Download Android APK (v3.4)'}
                   </a>
                 </div>
               )}

@@ -203,24 +203,24 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
       >
         <div className={`rounded-xl px-3.5 py-2.5 border-l-3 text-xs ${
           lifeStatus.sadeSati.tone === 'intense'
-            ? 'bg-red-500/8 border-l-red-700'
+            ? 'bg-red-500/10 border-l-red-700'
             : lifeStatus.sadeSati.tone === 'caution'
-              ? 'bg-amber-500/10 border-l-amber-600'
-              : 'bg-emerald-500/8 border-l-emerald-700'
+              ? 'bg-amber-500/12 border-l-amber-600'
+              : 'bg-emerald-500/10 border-l-emerald-700'
         }`}>
-          <div className="font-bold">{lifeStatus.sadeSati.label[lang]}</div>
+          <div className="font-bold text-[var(--text-main)]">{lifeStatus.sadeSati.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.sadeSati.note[lang]}</div>
         </div>
         <div className={`rounded-xl px-3.5 py-2.5 border-l-3 text-xs ${
           lifeStatus.guruBala.favorable
-            ? 'bg-emerald-500/8 border-l-emerald-700'
+            ? 'bg-emerald-500/10 border-l-emerald-700'
             : 'surface-muted border-l-stone-400'
         }`}>
-          <div className="font-bold">{lifeStatus.guruBala.label[lang]}</div>
+          <div className="font-bold text-[var(--text-main)]">{lifeStatus.guruBala.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.guruBala.note[lang]}</div>
         </div>
         <div className="rounded-xl px-3.5 py-2.5 border-l-3 border-l-teal-700 text-xs surface-muted">
-          <div className="font-bold">{lifeStatus.rahuKetu.label[lang]}</div>
+          <div className="font-bold text-[var(--text-main)]">{lifeStatus.rahuKetu.label[lang]}</div>
           <div className="text-[11px] text-muted-theme mt-0.5 line-clamp-2">{lifeStatus.rahuKetu.note[lang]}</div>
         </div>
       </button>
