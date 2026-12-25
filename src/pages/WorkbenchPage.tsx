@@ -19,7 +19,7 @@ import {
 } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
 import { MugguCorner, MugguDivider } from '../components/AgraharamMotifs';
-import { Sparkles, Sun, Sunrise, Sunset, Clock, Compass } from 'lucide-react';
+import { AlertTriangle, Sparkles, Sun, Sunrise, Sunset, Clock, Compass } from 'lucide-react';
 
 interface WorkbenchPageProps {
   chart: HoroscopeChart;
@@ -113,6 +113,14 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
     return map;
   }, [chart.jaimini.arudhaPadas, showArudhas]);
 
+  const ascendantStatus = (chart as { ascendantStatus?: string }).ascendantStatus;
+  const solarStatus =
+    (chart as { solarStatus?: string }).solarStatus ??
+    (chart.panchang as { solarStatus?: string }).solarStatus;
+  const hasHighLatAscendant = ascendantStatus === 'high_latitude_unstable';
+  const hasNonStandardSolar = Boolean(solarStatus) && solarStatus !== 'calculated';
+  const showMethodologyNotice = hasHighLatAscendant || hasNonStandardSolar;
+
   return (
     <div className="space-y-4">
       <HelpTipBanner
@@ -192,6 +200,54 @@ export const WorkbenchPage: React.FC<WorkbenchPageProps> = ({
           </div>
         </div>
       </section>
+
+      {showMethodologyNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+          <div className="space-y-1">
+            <div className="font-bold">
+              {lang === 'te'
+                ? 'గణన విధాన సూచన (అధిక అక్షాంశం / ధ్రువ ప్రాంతం)'
+                : lang === 'hi'
+                  ? 'गणना पद्धति सूचना (उच्च अक्षांश / ध्रुवीय क्षेत्र)'
+                  : 'Methodology Notice (High-Latitude / Polar Coordinates)'}
+            </div>
+            {hasHighLatAscendant && (
+              <p className="text-[11.5px] leading-snug opacity-90">
+                {lang === 'te'
+                  ? 'ఈ స్థలం ధ్రువ వృత్తం దగ్గర (|అక్షాంశం| ≥ 66°) ఉంది. కృత్రిమ పరిమితి లేకుండా లగ్న గణన జరిగింది; హోల్ సైన్ రాశులు స్థిరంగా ఉంటాయి కానీ అంశ/భావ మధ్యాలు వేగంగా మారవచ్చు.'
+                  : lang === 'hi'
+                    ? 'यह स्थान ध्रुवीय वृत्त के निकट (|अक्षांश| ≥ 66°) है। लग्न की गणना बिना कृत्रिम सीमा के हुई है; संपूर्ण राशि (Whole Sign) भाव स्थिर रहते हैं, पर असमान भाव मध्य तेज़ी से बदल सकते हैं।'
+                    : 'This location lies near or inside a polar circle (|latitude| ≥ 66°). The Ascendant is computed without artificial latitude clamping; Whole Sign houses remain defined, while unequal house cusps and ascendant degrees can shift rapidly.'}
+              </p>
+            )}
+            {hasNonStandardSolar && (
+              <p className="text-[11.5px] leading-snug opacity-90">
+                {solarStatus === 'polar_day'
+                  ? lang === 'te'
+                    ? 'ధ్రువ పగలు (Polar Day): ఈ తేదీన సూర్యుడు అస్తమించడు. కృత్రిమ 06:00/18:00 సమయాలకు బదులుగా సూర్యోదయ/సూర్యాస్తమయ వివరాలు "—" గా చూపబడ్డాయి.'
+                    : lang === 'hi'
+                      ? 'ध्रुवीय दिन (Polar Day): इस तिथि पर सूर्य अस्त नहीं होता। काल्पनिक 06:00/18:00 समय के बजाय सूर्योदय/सूर्यास्त "—" दिखाए गए हैं।'
+                      : 'Polar Day (Midnight Sun): the Sun remains above the horizon on this date, so sunrise/sunset-dependent timings display explicitly rather than using synthetic 06:00/18:00 fallbacks.'
+                  : solarStatus === 'polar_night'
+                    ? lang === 'te'
+                      ? 'ధ్రువ రాత్రి (Polar Night): ఈ తేదీన సూర్యుడు ఉదయించడు. కృత్రిమ 06:00/18:00 సమయాలకు బదులుగా సూర్యోదయ/సూర్యాస్తమయ వివరాలు "—" గా చూపబడ్డాయి.'
+                      : lang === 'hi'
+                        ? 'ध्रुवीय रात्रि (Polar Night): इस तिथि पर सूर्य उदय नहीं होता। काल्पनिक 06:00/18:00 समय के बजाय सूर्योदय/सूर्यास्त "—" दिखाए गए हैं।'
+                        : 'Polar Night: the Sun remains below the horizon on this date, so sunrise/sunset-dependent timings display explicitly rather than using synthetic 06:00/18:00 fallbacks.'
+                    : lang === 'te'
+                      ? 'ఈ ప్రాంతం/తేదీకి సూర్యోదయ/సూర్యాస్తమయ సమయాలు లభించలేదు; కృత్రిమ విలువలు ఉపయోగించబడలేదు.'
+                      : lang === 'hi'
+                        ? 'इस स्थान/तिथि के लिए सूर्योदय/सूर्यास्त उपलब्ध नहीं है; काल्पनिक मान उपयोग नहीं किए गए हैं।'
+                        : 'Sunrise and sunset could not be determined for this location and date; no synthetic placeholder times are substituted.'}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Current Planetary Status Strip (Sade Sati, Guru Bala, Rahu/Ketu) */}
       <button
