@@ -135,7 +135,7 @@ function findTransitionTimeBackward(
  * Computes true Amanta / Purnimanta lunar month & Adhika Masa by checking the
  * actual previous & next New Moon (Amavasya) Sun signs via astronomy-engine!
  */
-function computeExactLunarMasa(
+export function computeExactLunarMasa(
   utcDate: Date,
   paksha: 'Shukla' | 'Krishna',
   masaSystem: 'amanta' | 'purnimanta',

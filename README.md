@@ -10,7 +10,7 @@
 
 - **Live Website (GitHub Pages):** [Open JyotishSutra Web App](https://gowthamsrikrish.github.io/Jyothisyam/)
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v4.1):** [Download `JyotishSutra-v4.1-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.1-debug.apk)
+- **Direct APK (v4.2):** [Download `JyotishSutra-v4.2-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.2-debug.apk)
 
 ### Enable GitHub Pages (one-time setup)
 1. Push `main` to GitHub.
@@ -20,7 +20,7 @@
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v4.1-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v4.2-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
@@ -30,7 +30,8 @@
 
 ### Dual Mode & Interactive Telugu Agraharam Sky (v4.0)
 - **Simple Mode (`గృహస్థ` — Default for Everyone):** Zero-jargon experience with 5 clean tabs — **My Life** (Moon Rashi, Birth Star & lucky name sounds, plain-language Sade Sati + 90y timeline, Guru Bala, Rahu-Ketu focus, Current Life Chapter, and gentle remedies), **Panchang**, **Muhurtham (all 8 AP/TS events)**, **Match (Ponthana)**, and **Guide**.
-- **Pandit Mode (`జ్యోతిష` — Astrologer Workbench):** One-tap toggle in the header/settings unlocking all **14 classical Jyotish modules** (`Workbench D1/D9/D7`, `Insights`, `23 Vargas`, `15 Dashas`, `Shadbala/Ashtakavarga`, `Yogas`, `Jaimini`, `Gochar`, `Chakras`, `Varshaphal`, `Tools`, etc.).
+- **Pandit Mode (`జ్యోతిష` — Astrologer Workbench):** One-tap toggle in the header/settings unlocking all **15 classical Jyotish modules** (`Workbench D1/D9/D7`, `Insights`, `23 Vargas`, `15 Dashas`, `Shadbala/Ashtakavarga`, `Yogas`, `Jaimini`, `Gochar`, `Chakras`, `Varshaphal`, **`Shraddha & Tithi / Masikams / Pitru Paksha`**, `Tools`, etc.).
+- **Expanded Muhurthams & Telugu Vratams (v4.2):** **12 Good-Deed Muhurthams** (adding *Borewell Digging*, *Vehicle Pooja*, *Satyanarayana Vratam*, *General Puja*) + integrated yearly **Vratams Calendar** (*Varalakshmi*, *Anantha Padmanabhaswamy*, *Kedareshwara*, *Anaghastami*, *Satyanarayana*, *Karthika Somavaram*, *Mangala Gowri*, *Nagula Chavithi*, *Subrahmanya Shashti*, *Ratha Saptami*, *Vaikuntha Ekadashi*, *Ekadashi*, *Pradosham*, *Sankatahara Chaturthi*).
 - **Interactive Animated Telugu Agraharam + Live Sky Banner:** Pure offline vector scene inspired by MayaBazaar folk warmth — tiled terracotta roofs, Dravidian temple gopuram, glowing brass deepam, lotus pond, white Muggu, swaying toranam, **real-time Moon phase** from sidereal Tithi, **Nakshatra constellations**, and **5 sky moods** (`Auto`, `Dawn`, `Noon`, `Dusk`, `Night`) with clickable landmarks & floating glassmorphic mobile dock.
 
 ### Core Charts & Birth Details

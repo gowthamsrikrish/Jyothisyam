@@ -1,10 +1,12 @@
 import { AppPreferences, BirthData } from '../engine/types';
 import { DEFAULT_PREFERENCES, SAMPLE_CHARTS } from '../engine/horoscope';
+import type { DepartedProfile } from '../engine/shraddha';
 
 const KEYS = {
   charts: 'jyotishsutra_charts_v1',
   prefs: 'jyotishsutra_prefs_v1',
   activeId: 'jyotishsutra_active_id_v1',
+  pitru: 'jyotishsutra_pitru_v1',
 };
 
 export function loadCharts(): BirthData[] {
@@ -65,5 +67,24 @@ export function saveActiveChartId(id: string): void {
     localStorage.setItem(KEYS.activeId, id);
   } catch {
     // ignore
+  }
+}
+
+export function loadPitruProfiles(): DepartedProfile[] {
+  try {
+    const raw = localStorage.getItem(KEYS.pitru);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePitruProfiles(profiles: DepartedProfile[]): void {
+  try {
+    localStorage.setItem(KEYS.pitru, JSON.stringify(profiles));
+  } catch {
+    // ignore storage quota errors gracefully
   }
 }

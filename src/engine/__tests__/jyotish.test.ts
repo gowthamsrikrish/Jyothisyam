@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { getAyanamshaDeg } from '../ayanamsha';
 import {
+  DepartedProfile,
+  buildShraddhaShareText,
+  computeAnnualSamvatsarikams,
+  computeFirstYearSchedule,
+  computePassingTithi,
+  computePitruPaksha,
+  findNextMasaTithiDates,
+} from '../shraddha';
+import { scanVratamsForYear } from '../vratams';
+import {
   computeMoonPhaseFromTithi,
   getNakshatraConstellation,
   resolveSkyMood,
@@ -482,7 +492,7 @@ describe('JyotishSutra Core Engine Verification', () => {
       'wedding', 'grihaPravesham', 'land', 'vehicle',
       'delivery', 'namakaranam', 'annaprashana', 'business',
     ];
-    expect(Object.keys(MUHURTHAM_EVENTS)).toHaveLength(8);
+    expect(Object.keys(MUHURTHAM_EVENTS)).toHaveLength(12);
 
     for (const ev of allEvents) {
       const results = scanMuhurthamDates({
@@ -708,5 +718,77 @@ describe('JyotishSutra Core Engine Verification', () => {
     }
     expect(SIMPLE_UI.te.myLife ?? SIMPLE_UI.te.lifeWeather).toBeTruthy();
     expect(SKY_MOOD_LABELS.dawn.te).toBe('ప్రభాతం');
+  });
+
+  // =========================================================================
+  // v4.2 Shraddha / Taddinam / Masikam / Pitru Paksha & Vratams Calendar
+  // =========================================================================
+  it('computes passing Tithi, 1st-year Masikams, 10y Samvatsarikams, Pitru Paksha & Tithi lookup', () => {
+    const profile: DepartedProfile = {
+      id: 'p_test',
+      name: 'Test Elder',
+      relation: 'Father',
+      deathDate: '2025-08-15',
+      deathTime: '11:20:00',
+      timezone: 'Asia/Kolkata',
+      placeName: 'Hyderabad, Telangana, India',
+      latitude: 17.385,
+      longitude: 78.4867,
+    };
+
+    const passing = computePassingTithi(profile, DEFAULT_PREFERENCES);
+    expect(passing.amantaMasaIndex).toBeGreaterThanOrEqual(0);
+    expect(passing.amantaMasaIndex).toBeLessThanOrEqual(11);
+    expect(passing.tithiIndex).toBeGreaterThanOrEqual(0);
+    expect(passing.tithiIndex).toBeLessThanOrEqual(29);
+
+    // 1st-year schedule: 4 karma milestones (Day 10..13) + up to 12 monthly/annual
+    const fy = computeFirstYearSchedule(profile, 'aparahna', DEFAULT_PREFERENCES);
+    expect(fy.milestones.filter((m) => m.kind === 'karma')).toHaveLength(4);
+    const abdikam = fy.milestones.find((m) => m.kind === 'abdikam');
+    expect(abdikam).toBeDefined();
+    const diffDays = (Date.parse(abdikam!.dateStr) - Date.parse(profile.deathDate)) / 86400000;
+    expect(diffDays).toBeGreaterThanOrEqual(340);
+    expect(diffDays).toBeLessThanOrEqual(400);
+
+    // 10-year annual Samvatsarikams strictly increasing
+    const annual = computeAnnualSamvatsarikams(profile, 10, 'aparahna', DEFAULT_PREFERENCES, 2026);
+    expect(annual.dates.length).toBeGreaterThanOrEqual(8);
+    for (let i = 1; i < annual.dates.length; i++) {
+      expect(annual.dates[i].dateStr > annual.dates[i - 1].dateStr).toBe(true);
+    }
+
+    // Share text in Telugu
+    const shareTe = buildShraddhaShareText(profile, annual.passing, annual.dates, 'te');
+    expect(shareTe).toContain('వార్షిక తద్దిన తేదీలు');
+
+    // Pitru Paksha 2026 (Bhadrapada Krishna Pratipada -> Mahalaya Amavasya)
+    const pp = computePitruPaksha(2026, 17.385, 78.4867, 'Asia/Kolkata', 'aparahna', DEFAULT_PREFERENCES);
+    expect(pp.length).toBeGreaterThanOrEqual(14);
+    expect(pp.length).toBeLessThanOrEqual(17);
+    expect(pp[pp.length - 1].tithiIndex).toBe(29);
+
+    // Reverse lookup for Bhadrapada Shukla Chaturthi (Vinayaka Chavithi)
+    const rev = findNextMasaTithiDates(5, 3, 3, 17.385, 78.4867, 'Asia/Kolkata', 'aparahna', DEFAULT_PREFERENCES, 2026);
+    expect(rev).toHaveLength(3);
+  });
+
+  it('scans 2026 Telugu Vratams calendar including Varalakshmi, Anantha, Kedareshwara & Anaghastami', () => {
+    const vratams = scanVratamsForYear(2026, 17.385, 78.4867, 'Asia/Kolkata', DEFAULT_PREFERENCES);
+    const keys = new Set(vratams.map((v) => v.key));
+    expect(keys.has('varalakshmi')).toBe(true);
+    expect(keys.has('anantha')).toBe(true);
+    expect(keys.has('kedareshwara')).toBe(true);
+    expect(keys.has('anaghastami')).toBe(true);
+    expect(keys.has('satyanarayana_purnima')).toBe(true);
+    expect(keys.has('ekadashi')).toBe(true);
+    expect(keys.has('pradosham')).toBe(true);
+    expect(keys.has('sankatahara')).toBe(true);
+    expect(keys.has('karthika_somavaram')).toBe(true);
+    expect(keys.has('mangalagowri')).toBe(true);
+    expect(keys.has('nagula_chavithi')).toBe(true);
+    expect(keys.has('subrahmanya_shashti')).toBe(true);
+    expect(keys.has('ratha_saptami')).toBe(true);
+    expect(keys.has('vaikuntha_ekadashi')).toBe(true);
   });
 });

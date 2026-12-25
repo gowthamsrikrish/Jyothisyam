@@ -8,6 +8,7 @@ import {
   Compass,
   Download,
   Flame,
+  Flower2,
   Grid3X3,
   HeartHandshake,
   LayoutDashboard,
@@ -53,6 +54,7 @@ const InsightsPage = lazy(() => import('./pages/InsightsPage').then((m) => ({ de
 const PanchangPage = lazy(() => import('./pages/PanchangPage').then((m) => ({ default: m.PanchangPage })));
 const ChakrasPage = lazy(() => import('./pages/ChakrasPage').then((m) => ({ default: m.ChakrasPage })));
 const VarshaphalPage = lazy(() => import('./pages/VarshaphalPage').then((m) => ({ default: m.VarshaphalPage })));
+const ShraddhaPage = lazy(() => import('./pages/ShraddhaPage').then((m) => ({ default: m.ShraddhaPage })));
 
 type TabId =
   | 'myLife'
@@ -68,6 +70,7 @@ type TabId =
   | 'dailyPanchang'
   | 'chakras'
   | 'varshaphal'
+  | 'shraddha'
   | 'compatibility'
   | 'tools'
   | 'guide';
@@ -92,6 +95,7 @@ const PANDIT_NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className
   { id: 'dailyPanchang', icon: Sun, mobilePrimary: true },
   { id: 'chakras', icon: Orbit },
   { id: 'varshaphal', icon: CalendarRange },
+  { id: 'shraddha', icon: Flower2 },
   { id: 'compatibility', icon: HeartHandshake },
   { id: 'tools', icon: Wrench },
   { id: 'guide', icon: BookOpen, mobilePrimary: true },
@@ -101,7 +105,7 @@ const SIMPLE_TAB_SET = new Set<TabId>(SIMPLE_NAV_ITEMS.map((n) => n.id));
 const PANDIT_TAB_SET = new Set<TabId>(PANDIT_NAV_ITEMS.map((n) => n.id));
 
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.1-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.2-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -439,15 +443,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 4.1"
+                aria-label="Download Android APK version 4.2"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v4.1)
+                Android APK (v4.2)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.1</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.2</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -616,6 +620,7 @@ export default function App() {
             )}
             {activeTab === 'chakras' && <ChakrasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'varshaphal' && <VarshaphalPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
+            {activeTab === 'shraddha' && <ShraddhaPage activeChart={chart} preferences={prefs} />}
             {activeTab === 'vargas' && <VargasPage chart={chart} onUpdatePref={updatePref} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'dashas' && <DashasPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
             {activeTab === 'strengths' && <StrengthsPage chart={chart} onOpenGuide={() => setActiveTab('guide')} />}
@@ -954,7 +959,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.1)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.1)' : 'Download Android APK (v4.1)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.2)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.2)' : 'Download Android APK (v4.2)'}
                   </a>
                 </div>
               )}

@@ -22,7 +22,11 @@ export type MuhurthamEventType =
   | 'delivery'
   | 'namakaranam'
   | 'annaprashana'
-  | 'business';
+  | 'business'
+  | 'borewell'
+  | 'vehiclePooja'
+  | 'satyanarayana'
+  | 'generalPuja';
 
 export interface MuhurthamPerson {
   name: string;
@@ -381,6 +385,161 @@ export const MUHURTHAM_EVENTS: Record<MuhurthamEventType, MuhurthamEventMeta> = 
       ],
     },
   },
+  borewell: {
+    id: 'borewell',
+    label: { en: 'Borewell / Water Digging', hi: 'बोरवेल / कूप खनन', te: 'కూప తవ్వకం / బోరు ముహూర్తం' },
+    shortDesc: {
+      en: 'Jala-tattva stars & water signs for borewell / well / sump',
+      hi: 'जल तत्व नक्षत्र व राशियाँ — बोरवेल, कुआँ या टैंक',
+      te: 'జల తత్త్వ నక్షత్రాలు & రాశులు — బోరు, బావి, సంపు తవ్వకం',
+    },
+    goodNakshatras: [3, 4, 7, 12, 16, 21, 22, 23, 25, 26],
+    goodWeekdays: [1, 3, 4, 5],
+    preferredLagnas: [1, 3, 7, 9, 11],
+    preferShukla: true,
+    strictShunyaMasas: false,
+    strictAdhikaMasa: true,
+    strictGuruMoudhyami: false,
+    strictShukraMoudhyami: false,
+    avoidWeekdays: [2, 6],
+    checklist: {
+      en: [
+        '1. Prefer Jala-tattva (watery) Nakshatras: Rohini, Mrigashira, Pushya, Hasta, Anuradha, Shravana, Dhanishta, Shatabhisha, Uttara Bhadrapada, Revati.',
+        '2. Monday, Wednesday, Thursday, and Friday are favored (avoid Tuesday/Saturday for drilling start).',
+        '3. Choose water/earth Lagnas (Vrishabha, Karka, Vrishchika, Makara, Meena) and check owner Tarabala & Chandrabala.',
+        '4. Traditionally perform Bhu/Varuna Puja at the North-East (Eashanyam) zone before drilling — also verify groundwater scientifically via hydrogeologist.',
+        '5. Begin outside Rahu Kaal, Yamagandam, Durmuhurtam & Varjyam.',
+      ],
+      hi: [
+        '1. जल तत्व नक्षत्र चुनें: रोहिणी, मृगशिरा, पुष्य, हस्त, अनुराधा, श्रवण, धनिष्ठा, शतभिषा, उ.भाद्रपद, रेवती।',
+        '2. सोमवार, बुधवार, गुरुवार, शुक्रवार श्रेष्ठ हैं (मंगल/शनि टालें)।',
+        '3. जल/पृथ्वी लग्न (वृषभ, कर्क, वृश्चिक, मकर, मीन) तथा स्वामी का ताराबल/चन्द्रबल देखें।',
+        '4. ईशान कोण में भूमि/वरुण पूजन करें (साथ ही वैज्ञानिक भू-जल जांच भी अवश्य कराएँ)।',
+        '5. राहुकाल, यमगंड, दुर्मुहूर्त व वर्ज्यम के बाहर कार्य शुरू करें।',
+      ],
+      te: [
+        '1. జల తత్త్వ నక్షత్రాలు: రోహిణి, మృగశిర, పుష్యమి, హస్త, అనురాధ, శ్రవణం, ధనిష్ఠ, శతభిషం, ఉ.భాద్ర, రేవతి శ్రేష్ఠం.',
+        '2. సోమ, బుధ, గురు, శుక్రవారాలు అనుకూలం (మంగళ/శనివారాలు నివారించండి).',
+        '3. వృషభం, కర్కాటకం, వృశ్చికం, మకరం, మీనం లగ్నాలు & యజమాని తారాబలం/చంద్రబలం చూడండి.',
+        '4. సాంప్రదాయకంగా ఈశాన్య మూలలో భూమి/వరుణ పూజ చేసి, శాస్త్రీయంగా భూగర్భ జల పరీక్ష కూడా చేయించుకోండి.',
+        '5. రాహుకాలం, యమగండం, దుర్ముహూర్తం, వర్జ్యం లేకుండా ప్రారంభించండి.',
+      ],
+    },
+  },
+  vehiclePooja: {
+    id: 'vehiclePooja',
+    label: { en: 'Vehicle Pooja', hi: 'वाहन पूजन', te: 'వాహన పూజ' },
+    shortDesc: {
+      en: 'Flexible clean timings for blessing a newly bought or existing vehicle',
+      hi: 'नए या पुराने वाहन की पूजा हेतु सरल शुभ समय',
+      te: 'కొత్త లేదా ఉన్న వాహన పూజకు సులభమైన శుభ సమయాలు',
+    },
+    goodNakshatras: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 23, 25, 26],
+    goodWeekdays: [0, 1, 3, 4, 5],
+    preferredLagnas: [0, 1, 2, 3, 5, 6, 8, 11],
+    preferShukla: false,
+    strictShunyaMasas: false,
+    strictAdhikaMasa: false,
+    strictGuruMoudhyami: false,
+    strictShukraMoudhyami: false,
+    avoidWeekdays: [],
+    checklist: {
+      en: [
+        '1. Vehicle Pooja is more flexible than registration/purchase — any clean day avoiding Amavasya, Rikta Tithis & Chandrashtama works well.',
+        '2. Prefer calm mornings or temple hours outside Rahu Kaal, Yamagandam, Durmuhurtam & Varjyam.',
+        '3. Keep lemons, garland, kumkum-turmeric, coconut, camphor & sweets ready for the puja.',
+        '4. Pray to Sri Vigneshwara / Anjaneya for safe journeys — and always follow seat-belt/helmet safety.',
+      ],
+      hi: [
+        '1. वाहन पूजन, खरीद/रजिस्ट्री से अधिक लचीला है — अमावस्या, रिक्ता तिथि व चन्द्राष्टम छोड़कर कोई भी शुभ दिन ठीक है।',
+        '2. राहुकाल, यमगंड, दुर्मुहूर्त व वर्ज्यम के बाहर सुबह/मंदिर समय में पूजा करें।',
+        '3. नींबू, माला, हल्दी-कुमकुम, नारियल, कपूर व प्रसाद साथ रखें।',
+        '4. श्री गणेश/हनुमान जी से सुरक्षित यात्रा की प्रार्थना करें और सड़क सुरक्षा का पालन करें।',
+      ],
+      te: [
+        '1. వాహన పూజ కొనుగోలు/రిజిస్ట్రేషన్ కంటే సులభమైనది — అమావాస్య, రిక్త తిథులు, చంద్రాష్టమం లేకుండా ఏ శుభ దినమైనా మంచిదే.',
+        '2. రాహుకాలం, యమగండం, దుర్ముహూర్తం, వర్జ్యం లేకుండా ఉదయం లేదా ఆలయ సమయాల్లో పూజ చేయండి.',
+        '3. నిమ్మకాయలు, పూలమాల, పసుపు-కుంకుమ, కొబ్బరికాయ, కర్పూరం, ప్రసాదం సిద్ధంగా ఉంచుకోండి.',
+        '4. సురక్షిత ప్రయాణం కోసం విఘ్నేశ్వరుడు/ఆంజనేయ స్వామిని ప్రార్థించండి; రహదారి భద్రత పాటించండి.',
+      ],
+    },
+  },
+  satyanarayana: {
+    id: 'satyanarayana',
+    label: { en: 'Satyanarayana Vratam', hi: 'सत्यनारायण व्रत / कथा', te: 'సత్యనారాయణ వ్రతం' },
+    shortDesc: {
+      en: 'Purnima, Ekadashi & auspicious Shukla Paksha days for Katha & Pooja',
+      hi: 'पूर्णिमा, एकादशी व शुभ शुक्ल पक्ष — कथा व पूजन',
+      te: 'పౌర్ణమి, ఏకాదశి & శుక్ల పక్ష శుభ దినాలు — కథ & పూజ',
+    },
+    goodNakshatras: [0, 3, 4, 6, 7, 11, 12, 14, 16, 20, 21, 22, 25, 26],
+    goodWeekdays: [0, 1, 3, 4, 5],
+    preferredLagnas: [1, 2, 3, 5, 6, 8, 11],
+    preferShukla: true,
+    strictShunyaMasas: false,
+    strictAdhikaMasa: false,
+    strictGuruMoudhyami: false,
+    strictShukraMoudhyami: false,
+    avoidWeekdays: [],
+    checklist: {
+      en: [
+        '1. Most auspicious: Every Purnima (Full Moon), Kartika/Vaishakha/Shravana/Magha Shukla days, Ekadashi & Dwadashi.',
+        '2. Traditionally performed in the morning or evening Pradosha/Sandhya hours with family & neighbors.',
+        '3. Prepare Godhuma Rava (sooji) prasadam with jaggery/sugar, ghee, cardamom, banana & Tulasi leaves.',
+        '4. Read/listen to all 5 chapters (Adhyayas) of Sri Satyanarayana Katha and distribute prasadam with gratitude.',
+      ],
+      hi: [
+        '1. सर्वाधिक शुभ: प्रत्येक पूर्णिमा, कार्तिक/वैशाख/श्रावण/माघ शुक्ल पक्ष, एकादशी व द्वादशी।',
+        '2. सुबह या सायं प्रदोष/संध्या समय में परिवार के साथ कथा करें।',
+        '3. सूजी/गेहूँ रवा, गुड़/चीनी, घी, केला व तुलसी दल से प्रसाद तैयार करें।',
+        '4. पाँचों अध्यायों की कथा सुनें और श्रद्धा से प्रसाद वितरित करें।',
+      ],
+      te: [
+        '1. అత్యంత శుభప్రదం: ప్రతి పౌర్ణమి, కార్తీక/వైశాఖ/శ్రావణ/మాఘ శుక్ల పక్షం, ఏకాదశి, ద్వాదశి.',
+        '2. కుటుంబ సభ్యులతో ఉదయం లేదా సాయంత్రం సంధ్యా/ప్రదోష వేళల్లో వ్రతం చేయండి.',
+        '3. గోధుమ రవ్వ, బెల్లం/చక్కెర, నెయ్యి, అరటిపండు, తులసి దళాలతో సత్యదేవుని ప్రసాదం సిద్ధం చేయండి.',
+        '4. 5 అధ్యాయాల కథను భక్తితో విని, అందరికీ ప్రసాదం పంచండి.',
+      ],
+    },
+  },
+  generalPuja: {
+    id: 'generalPuja',
+    label: { en: 'General Puja / Good Deed', hi: 'सामान्य पूजा / शुभ कार्य', te: 'శుభ పూజ / మంచి పని' },
+    shortDesc: {
+      en: 'Homam, Sankalpa, charity, or any auspicious new household start',
+      hi: 'हवन, संकल्प, दान या किसी भी नए शुभ कार्य हेतु',
+      te: 'హోమం, సంకల్పం, దానం లేదా ఏదైనా శుభారంభానికి',
+    },
+    goodNakshatras: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 25, 26],
+    goodWeekdays: [0, 1, 3, 4, 5],
+    preferredLagnas: [1, 2, 3, 4, 5, 6, 8, 10, 11],
+    preferShukla: true,
+    strictShunyaMasas: false,
+    strictAdhikaMasa: false,
+    strictGuruMoudhyami: false,
+    strictShukraMoudhyami: false,
+    avoidWeekdays: [],
+    checklist: {
+      en: [
+        '1. Favor Shukla Paksha Dwitiya, Tritiya, Panchami, Saptami, Dashami, Ekadashi, Dwadashi, Trayodashi & Purnima.',
+        '2. Avoid Amavasya, Rikta Tithis (4, 9, 14), Rahu Kaal, Yamagandam, Durmuhurtam & Varjyam.',
+        '3. Confirm Tarabala & Chandrabala for the main karta (householder).',
+        '4. Begin with Ganapathi Prarthana and a calm positive Sankalpa.',
+      ],
+      hi: [
+        '1. शुक्ल पक्ष द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी, द्वादशी, त्रयोदशी व पूर्णिमा श्रेष्ठ हैं।',
+        '2. अमावस्या, रिक्ता तिथि (4, 9, 14), राहुकाल, यमगंड, दुर्मुहूर्त व वर्ज्यम टालें।',
+        '3. मुख्य कर्ता का ताराबल व चन्द्रबल जाँचें।',
+        '4. गणपति स्मरण और शांत सकारात्मक संकल्प के साथ शुरुआत करें।',
+      ],
+      te: [
+        '1. శుక్ల పక్షం విదియ, తదియ, పంచమి, సప్తమి, దశమి, ఏకాదశి, ద్వాదశి, త్రయోదశి, పౌర్ణమి శ్రేష్ఠం.',
+        '2. అమావాస్య, రిక్త తిథులు (4, 9, 14), రాహుకాలం, యమగండం, దుర్ముహూర్తం, వర్జ్యం నివారించండి.',
+        '3. ప్రధాన కర్తకు శుభ తారాబలం, చంద్రబలం చూడండి.',
+        '4. గణపతి ప్రార్థన మరియు సానుకూల సంకల్పంతో ప్రారంభించండి.',
+      ],
+    },
+  },
 };
 
 export interface PersonBalaCheck {
@@ -673,6 +832,18 @@ export function scanMuhurthamDates(params: {
         strictPass = false;
         score -= 10;
         flags.push(`Guru Bala H${secondaryBala.guruBalaHouse}`);
+      }
+    }
+
+    if (eventType === 'satyanarayana') {
+      if (p.tithiIndex === 14) {
+        score += 24;
+        positives.push('Purnima (Best for Satyanarayana)');
+      } else if (p.tithiIndex === 10 || p.tithiIndex === 11) {
+        score += 12;
+        positives.push('Auspicious Ekadashi/Dwadashi');
+      } else if (p.paksha === 'Krishna') {
+        score -= 10;
       }
     }
 

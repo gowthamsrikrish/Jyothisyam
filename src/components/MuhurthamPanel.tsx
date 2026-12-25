@@ -11,6 +11,7 @@ import {
   findLagnaWindowsForDate,
   scanMuhurthamDates,
 } from '../engine/muhurtham';
+import { VratamCategory, scanVratamsForYear } from '../engine/vratams';
 import {
   MASA_NAMES,
   NAKSHATRA_NAMES,
@@ -47,6 +48,10 @@ const EVENT_ORDER: MuhurthamEventType[] = [
   'grihaPravesham',
   'land',
   'vehicle',
+  'vehiclePooja',
+  'borewell',
+  'satyanarayana',
+  'generalPuja',
   'delivery',
   'namakaranam',
   'annaprashana',
@@ -64,6 +69,9 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
   initialSecondaryId,
 }) => {
   const lang = preferences.language;
+  const [panelView, setPanelView] = useState<'muhurtham' | 'vratams'>('muhurtham');
+  const [vratamYear, setVratamYear] = useState<number>(() => new Date().getFullYear());
+  const [vratamFilter, setVratamFilter] = useState<'all' | VratamCategory>('all');
   const [eventType, setEventType] = useState<MuhurthamEventType>(initialEvent ?? 'wedding');
   const [primaryId, setPrimaryId] = useState<string>(initialPrimaryId ?? activeChart.birth.id);
   const [secondaryId, setSecondaryId] = useState<string>(
@@ -193,6 +201,12 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
           ? lang === 'te' ? 'తల్లి / కుటుంబం' : lang === 'hi' ? 'माता / परिवार' : 'Mother / Family'
           : lang === 'te' ? 'ప్రధాన వ్యక్తి' : lang === 'hi' ? 'मुख्य व्यक्ति' : 'Primary Person';
 
+  const vratams = useMemo(() => {
+    if (panelView !== 'vratams') return [];
+    const list = scanVratamsForYear(vratamYear, place.lat, place.lon, place.tz, preferences);
+    return vratamFilter === 'all' ? list : list.filter((v) => v.category === vratamFilter);
+  }, [panelView, vratamYear, vratamFilter, place.lat, place.lon, place.tz, preferences.ayanamsha]);
+
   const secondaryRoleLabel =
     eventType === 'wedding'
       ? lang === 'te' ? 'వధువు (గురు బలం)' : lang === 'hi' ? 'वधू (गुरु बल)' : 'Bride (Guru Bala)'
@@ -200,13 +214,115 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* Top 2-Pill Toggle: Good Deeds Muhurtham (12) | Vratams Calendar */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setPanelView('muhurtham')}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+            panelView === 'muhurtham'
+              ? 'bg-maroon text-amber-50 border-maroon'
+              : 'surface-card border-theme hover:border-[var(--border-strong)]'
+          }`}
+        >
+          <CalendarHeart className="w-3.5 h-3.5" aria-hidden="true" />
+          {lang === 'te' ? 'శుభకార్య ముహూర్తాలు (12)' : lang === 'hi' ? 'शुभकार्य मुहूर्त (12)' : 'Good Deeds & Muhurtham (12)'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setPanelView('vratams')}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+            panelView === 'vratams'
+              ? 'bg-maroon text-amber-50 border-maroon'
+              : 'surface-card border-theme hover:border-[var(--border-strong)]'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+          {lang === 'te' ? 'వ్రతాలు & పండుగ దినాలు' : lang === 'hi' ? 'व्रत व विशेष दिवस' : 'Vratams Calendar'}
+        </button>
+      </div>
+
+      {/* VRATAMS CALENDAR VIEW */}
+      {panelView === 'vratams' && (
+        <div className="space-y-3">
+          <div className="surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div className="flex items-center gap-2">
+              <label className="font-bold text-muted-theme">
+                {lang === 'te' ? 'సంవత్సరం:' : lang === 'hi' ? 'वर्ष:' : 'Year:'}
+              </label>
+              <select
+                value={vratamYear}
+                onChange={(e) => setVratamYear(Number(e.target.value))}
+                className="px-3 py-1.5 rounded-lg border border-theme surface-card font-bold tabular-nums"
+              >
+                {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 1 + i).map((yr) => (
+                  <option key={yr} value={yr}>{yr}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {([
+                ['all', lang === 'te' ? 'అన్నీ' : lang === 'hi' ? 'सभी' : 'All'],
+                ['annual', lang === 'te' ? 'ప్రధాన వార్షికం' : lang === 'hi' ? 'प्रमुख वार्षिक' : 'Major Annual'],
+                ['monthly', lang === 'te' ? 'మాసిక వ్రతాలు' : lang === 'hi' ? 'मासिक व्रत' : 'Monthly'],
+              ] as const).map(([f, lbl]) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setVratamFilter(f)}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    vratamFilter === f ? 'bg-maroon text-amber-50 border-maroon' : 'surface-muted border-theme'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {vratams.map((v) => (
+              <div
+                key={v.id}
+                className={`surface-card rounded-2xl p-3.5 space-y-1.5 text-xs ${
+                  v.category === 'annual' ? 'border-l-4 border-l-amber-600' : 'border-l-4 border-l-teal-600'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="font-bold text-sm" style={{ color: 'var(--text-main)' }}>
+                    {v.title[lang]}
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-[10.5px] font-bold tabular-nums shrink-0">
+                    {v.dateStr}
+                  </span>
+                </div>
+                <div className="text-[11px] font-semibold" style={{ color: 'var(--kumkum)' }}>
+                  {VARA_NAMES[lang][v.varaIndex]} · {MASA_NAMES[lang][v.amantaMasaIndex]} · {TITHI_NAMES[lang][v.tithiIndex]}
+                </div>
+                <div className="text-[11px] text-muted-theme">
+                  {v.deity[lang]} · {NAKSHATRA_NAMES[lang][v.nakshatraIndex]}
+                </div>
+                <p className="text-[11px] text-muted-theme leading-relaxed">{v.significance[lang]}</p>
+                {v.altNote && (
+                  <p className="text-[10.5px] italic text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-lg px-2 py-1">
+                    {v.altNote[lang]}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {panelView === 'muhurtham' && (
+      <>
       {/* Event Selector Pills */}
       <div className="surface-card rounded-2xl p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="text-xs font-bold uppercase flex items-center gap-1.5" style={{ color: 'var(--saffron)' }}>
             <CalendarHeart className="w-4 h-4" />
             {lang === 'te'
-              ? 'తెలుగు (AP/TS) ముహూర్త అన్వేషిణి'
+              ? 'తెలుగు (AP/TS) ముహూర్త నిర్ణయం'
               : lang === 'hi'
                 ? 'तेलुगु (AP/TS) मुहूर्त खोजक'
                 : 'Telugu (Telangana / Andhra) Muhurtham Finder'}
@@ -571,6 +687,8 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
             );
           })}
         </div>
+      )}
+      </>
       )}
     </div>
   );
