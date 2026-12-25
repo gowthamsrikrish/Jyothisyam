@@ -449,9 +449,11 @@ describe('JyotishSutra Core Engine Verification', () => {
     const horas = computeHoraTable(chart);
     expect(horas).toHaveLength(24);
 
+    expect(chart.panchang.sunriseUTC).not.toBeNull();
+    const sunriseUTC = chart.panchang.sunriseUTC!;
     const ghati = computeGhatiTime(
-      new Date(chart.panchang.sunriseUTC.getTime() + 3600000),
-      chart.panchang.sunriseUTC,
+      new Date(sunriseUTC.getTime() + 3600000),
+      sunriseUTC,
     );
     expect(ghati.ghati).toBe(2); // 60 min = 2.5 ghatis
     expect(ghati.vighati).toBe(30);
