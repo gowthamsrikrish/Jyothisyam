@@ -102,10 +102,14 @@ function sunMoonAt(utcDate: Date, ayanType: AyanamshaType) {
 }
 
 function getRuleWindow(
-  sunriseUTC: Date,
-  sunsetUTC: Date,
+  sunriseUTC: Date | null,
+  sunsetUTC: Date | null,
   rule: ShraddhaRule,
-): { probeUTC: Date; startUTC: Date; endUTC: Date } {
+  refNoonUTC: Date,
+): { probeUTC: Date; startUTC: Date | null; endUTC: Date | null } {
+  if (!sunriseUTC || !sunsetUTC) {
+    return { probeUTC: refNoonUTC, startUTC: null, endUTC: null };
+  }
   const sr = sunriseUTC.getTime();
   const dayMs = Math.max(3600000, sunsetUTC.getTime() - sr);
   if (rule === 'madhyahna') {
@@ -140,10 +144,10 @@ function evaluateDayAtRule(
 ) {
   const noon = localToUtcDate(dateStr, '12:00:00', tz);
   const { sunriseUTC, sunsetUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
-  const { probeUTC, startUTC, endUTC } = getRuleWindow(sunriseUTC, sunsetUTC, rule);
-  const smStart = sunMoonAt(startUTC, ayanType);
+  const { probeUTC, startUTC, endUTC } = getRuleWindow(sunriseUTC, sunsetUTC, rule, noon.utcDate);
+  const smStart = sunMoonAt(startUTC ?? probeUTC, ayanType);
   const smProbe = sunMoonAt(probeUTC, ayanType);
-  const smEnd = sunMoonAt(endUTC, ayanType);
+  const smEnd = sunMoonAt(endUTC ?? probeUTC, ayanType);
   const masa = computeExactLunarMasa(probeUTC, smProbe.paksha, 'amanta', ayanType);
 
   const localProbe = new Date(probeUTC.getTime() + noon.tzOffsetMinutes * 60000);
@@ -162,8 +166,8 @@ function evaluateDayAtRule(
     endTithi: smEnd.tithiIndex,
     nakshatraIndex: smProbe.nakshatraIndex,
     samvatsaraName: SAMVATSARA_NAMES[samvatsaraIndex],
-    windowStart: formatUtcInOffset(startUTC, noon.tzOffsetMinutes),
-    windowEnd: formatUtcInOffset(endUTC, noon.tzOffsetMinutes),
+    windowStart: startUTC ? formatUtcInOffset(startUTC, noon.tzOffsetMinutes) : '—',
+    windowEnd: endUTC ? formatUtcInOffset(endUTC, noon.tzOffsetMinutes) : '—',
     tzOffsetMinutes: noon.tzOffsetMinutes,
   };
 }
@@ -174,17 +178,18 @@ export function computePassingTithi(
   prefs: Pick<AppPreferences, 'ayanamsha'>,
 ): PassingTithiInfo {
   const { utcDate, tzOffsetMinutes } = localToUtcDate(profile.deathDate, profile.deathTime, profile.timezone);
-  const { sunriseUTC, sunsetUTC } = computeSunriseSunset(utcDate, profile.latitude, profile.longitude, tzOffsetMinutes);
+  const { sunriseUTC, sunsetUTC, status } = computeSunriseSunset(utcDate, profile.latitude, profile.longitude, tzOffsetMinutes);
   const sm = sunMoonAt(utcDate, prefs.ayanamsha);
   const masa = computeExactLunarMasa(utcDate, sm.paksha, 'amanta', prefs.ayanamsha);
 
   const localMs = utcDate.getTime() + tzOffsetMinutes * 60000;
   const localDt = new Date(localMs);
   const civilVara = localDt.getUTCDay();
-  const isBeforeSunrise = utcDate.getTime() < sunriseUTC.getTime();
+  const isBeforeSunrise = sunriseUTC ? utcDate.getTime() < sunriseUTC.getTime() : false;
   const varaIndex = isBeforeSunrise ? (civilVara + 6) % 7 : civilVara;
   const gregYear = localDt.getUTCFullYear() + masa.samvatsaraYearOffset;
   const samvatsaraIndex = (((gregYear - 1987) % 60) + 60) % 60;
+  const unavailableLabel = status === 'polar_day' ? 'Polar Day' : status === 'polar_night' ? 'Polar Night' : 'N/A';
 
   return {
     amantaMasaIndex: masa.masaIndex,
@@ -198,8 +203,8 @@ export function computePassingTithi(
     samvatsaraIndex,
     samvatsaraName: SAMVATSARA_NAMES[samvatsaraIndex],
     isBeforeSunrise,
-    sunriseLocal: formatUtcInOffset(sunriseUTC, tzOffsetMinutes),
-    sunsetLocal: formatUtcInOffset(sunsetUTC, tzOffsetMinutes),
+    sunriseLocal: sunriseUTC ? formatUtcInOffset(sunriseUTC, tzOffsetMinutes) : unavailableLabel,
+    sunsetLocal: sunsetUTC ? formatUtcInOffset(sunsetUTC, tzOffsetMinutes) : unavailableLabel,
   };
 }
 

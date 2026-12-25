@@ -1,4 +1,5 @@
 // Timezone-aware local/historical date <-> UTC & Julian Day utilities
+import { DstResolution } from './types';
 
 export function parseOffsetMinutes(offsetStr: string): number | null {
   const m = /^([+-])(\d{1,2}):?(\d{2})$/.exec(offsetStr.trim());
@@ -52,15 +53,62 @@ export function getTzOffsetMinutesAt(utcDate: Date, timezone: string): number {
 }
 
 /**
+ * Formats a UTC Date as local wall-clock `{ dateStr: 'YYYY-MM-DD', timeStr: 'HH:MM:SS' }`
+ * in the specified IANA timezone or fixed offset (e.g. '+05:30', '-04:00').
+ */
+export function getDateTimeInTimeZone(
+  utcDate: Date,
+  timezone: string,
+): { dateStr: string; timeStr: string } {
+  const fixed = parseOffsetMinutes(timezone);
+  if (fixed !== null) {
+    const local = new Date(utcDate.getTime() + fixed * 60000);
+    const dateStr = `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}-${String(local.getUTCDate()).padStart(2, '0')}`;
+    const timeStr = `${String(local.getUTCHours()).padStart(2, '0')}:${String(local.getUTCMinutes()).padStart(2, '0')}:${String(local.getUTCSeconds()).padStart(2, '0')}`;
+    return { dateStr, timeStr };
+  }
+
+  try {
+    const dtf = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const parts = dtf.formatToParts(utcDate);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
+    const yr = get('year').padStart(4, '0');
+    const mo = get('month').padStart(2, '0');
+    const dy = get('day').padStart(2, '0');
+    let hr = get('hour').padStart(2, '0');
+    if (hr === '24') hr = '00';
+    const mi = get('minute').padStart(2, '0');
+    const se = get('second').padStart(2, '0');
+    return {
+      dateStr: `${yr}-${mo}-${dy}`,
+      timeStr: `${hr}:${mi}:${se}`,
+    };
+  } catch {
+    const dateStr = `${utcDate.getUTCFullYear()}-${String(utcDate.getUTCMonth() + 1).padStart(2, '0')}-${String(utcDate.getUTCDate()).padStart(2, '0')}`;
+    const timeStr = `${String(utcDate.getUTCHours()).padStart(2, '0')}:${String(utcDate.getUTCMinutes()).padStart(2, '0')}:${String(utcDate.getUTCSeconds()).padStart(2, '0')}`;
+    return { dateStr, timeStr };
+  }
+}
+
+/**
  * Converts a local wall-clock date/time string + IANA timezone (or explicit offset)
- * into an exact UTC Date (two-pass refinement handles DST transitions accurately).
+ * into an exact UTC Date, detecting DST spring-forward gaps & fall-back ambiguities.
  */
 export function localToUtcDate(
   dateStr: string,
   timeStr: string,
   timezone: string,
   explicitOffsetMinutes?: number,
-): { utcDate: Date; tzOffsetMinutes: number } {
+): { utcDate: Date; tzOffsetMinutes: number; dstResolution?: DstResolution } {
   const [y, m, d] = dateStr.split('-').map((n) => parseInt(n, 10));
   const tParts = timeStr.split(':').map((n) => parseInt(n, 10));
   const hh = tParts[0] || 0;
@@ -72,6 +120,7 @@ export function localToUtcDate(
     return {
       utcDate: new Date(wallUtcMs - explicitOffsetMinutes * 60000),
       tzOffsetMinutes: explicitOffsetMinutes,
+      dstResolution: 'standard',
     };
   }
 
@@ -80,16 +129,68 @@ export function localToUtcDate(
     return {
       utcDate: new Date(wallUtcMs - fixed * 60000),
       tzOffsetMinutes: fixed,
+      dstResolution: 'standard',
     };
   }
 
-  // Two-pass resolution for historical IANA timezones
-  const roughOffset = getTzOffsetMinutesAt(new Date(wallUtcMs), timezone);
-  const firstPass = new Date(wallUtcMs - roughOffset * 60000);
-  const refinedOffset = getTzOffsetMinutesAt(firstPass, timezone);
+  const normWall = new Date(wallUtcMs);
+  const targetDate = `${normWall.getUTCFullYear()}-${String(normWall.getUTCMonth() + 1).padStart(2, '0')}-${String(normWall.getUTCDate()).padStart(2, '0')}`;
+  const targetTime = `${String(normWall.getUTCHours()).padStart(2, '0')}:${String(normWall.getUTCMinutes()).padStart(2, '0')}:${String(normWall.getUTCSeconds()).padStart(2, '0')}`;
+
+  // Bracket the wall clock ±12h to detect DST spring-forward / fall-back transitions cleanly
+  const offsetBefore = getTzOffsetMinutesAt(new Date(wallUtcMs - 12 * 3600000), timezone);
+  const offsetAfter = getTzOffsetMinutesAt(new Date(wallUtcMs + 12 * 3600000), timezone);
+
+  if (offsetBefore === offsetAfter) {
+    return {
+      utcDate: new Date(wallUtcMs - offsetBefore * 60000),
+      tzOffsetMinutes: offsetBefore,
+      dstResolution: 'standard',
+    };
+  }
+
+  const candBefore = new Date(wallUtcMs - offsetBefore * 60000);
+  const candAfter = new Date(wallUtcMs - offsetAfter * 60000);
+
+  const rtBefore = getDateTimeInTimeZone(candBefore, timezone);
+  const rtAfter = getDateTimeInTimeZone(candAfter, timezone);
+  const beforeMatches = rtBefore.dateStr === targetDate && rtBefore.timeStr === targetTime;
+  const afterMatches = rtAfter.dateStr === targetDate && rtAfter.timeStr === targetTime;
+
+  if (beforeMatches && afterMatches) {
+    // Fall-back ambiguous wall clock: deterministically select the chronologically earlier instant
+    const earlier = candBefore.getTime() <= candAfter.getTime()
+      ? { utcDate: candBefore, tzOffsetMinutes: offsetBefore }
+      : { utcDate: candAfter, tzOffsetMinutes: offsetAfter };
+    return {
+      utcDate: earlier.utcDate,
+      tzOffsetMinutes: earlier.tzOffsetMinutes,
+      dstResolution: 'ambiguous_earlier',
+    };
+  }
+
+  if (beforeMatches) {
+    return {
+      utcDate: candBefore,
+      tzOffsetMinutes: offsetBefore,
+      dstResolution: 'standard',
+    };
+  }
+
+  if (afterMatches) {
+    return {
+      utcDate: candAfter,
+      tzOffsetMinutes: offsetAfter,
+      dstResolution: 'standard',
+    };
+  }
+
+  // Spring-forward nonexistent wall clock: shift forward using the pre-transition offset
+  const shiftedOffset = getTzOffsetMinutesAt(candBefore, timezone);
   return {
-    utcDate: new Date(wallUtcMs - refinedOffset * 60000),
-    tzOffsetMinutes: refinedOffset,
+    utcDate: candBefore,
+    tzOffsetMinutes: shiftedOffset,
+    dstResolution: 'nonexistent_shifted',
   };
 }
 

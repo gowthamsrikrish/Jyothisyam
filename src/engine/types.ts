@@ -16,6 +16,19 @@ export type AppMode = 'simple' | 'pandit';
 
 export type SkyMood = 'auto' | 'dawn' | 'noon' | 'dusk' | 'night';
 
+export type SolarEventStatus = 'calculated' | 'polar_day' | 'polar_night' | 'unavailable';
+
+export type AscendantStatus = 'calculated' | 'high_latitude_unstable';
+
+export type DstResolution = 'standard' | 'ambiguous_earlier' | 'nonexistent_shifted';
+
+export interface SunriseSunsetResult {
+  sunriseUTC: Date | null;
+  sunsetUTC: Date | null;
+  isDayBirth: boolean;
+  status: SolarEventStatus;
+}
+
 export type PlanetId =
   | 'Sun'
   | 'Moon'
@@ -205,8 +218,9 @@ export interface PanchangInfo {
   yogaEndLocal?: string;
   sunriseLocal: string;
   sunsetLocal: string;
-  sunriseUTC: Date;
-  sunsetUTC: Date;
+  sunriseUTC: Date | null;
+  sunsetUTC: Date | null;
+  solarStatus: SolarEventStatus;
   dayDurationHours: number;
   rahuKaal: [string, string];
   yamaganda: [string, string];
@@ -401,6 +415,9 @@ export interface HoroscopeChart {
   moonSign: SignIndex;
   sunSign: SignIndex;
   isDayBirth: boolean;
+  ascendantStatus: AscendantStatus;
+  solarStatus: SolarEventStatus;
+  dstResolution?: DstResolution;
   planets: Record<PlanetId, PlanetPosition>;
   planetList: PlanetPosition[];
   houses: HouseCusp[];

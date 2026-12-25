@@ -110,24 +110,40 @@ export function computeShadbala(
   planets: Record<PlanetId, PlanetPosition>,
   vargas: Record<VargaCode, VargaChart>,
   isDayBirth: boolean,
-  sunriseUTC: Date,
-  sunsetUTC: Date,
+  sunriseUTC: Date | null,
+  sunsetUTC: Date | null,
   varaLord: SevenPlanetId,
 ): ShadbalaRow[] {
   const moonSunDist = Math.abs(norm180(planets.Moon.siderealLon - planets.Sun.siderealLon));
   const isWaxing = norm360(planets.Moon.siderealLon - planets.Sun.siderealLon) < 180;
   const pakshaRaw = (moonSunDist / 180) * 60;
+  const hasSolarBounds = sunriseUTC !== null && sunsetUTC !== null;
 
   // True unequal planetary Hora (day ÷ 12 from sunrise, night ÷ 12 from sunset)
-  const dayLenMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
-  const nightLenMs = Math.max(3600000, 86400000 - dayLenMs);
-  const sinceSunriseMs = utcDate.getTime() - sunriseUTC.getTime();
   let horaIdx = 0;
-  if (isDayBirth) {
-    horaIdx = Math.min(11, Math.max(0, Math.floor((sinceSunriseMs / dayLenMs) * 12)));
+  let tribhagaLord: SevenPlanetId = isDayBirth ? 'Sun' : 'Moon';
+  if (hasSolarBounds) {
+    const dayLenMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
+    const nightLenMs = Math.max(3600000, 86400000 - dayLenMs);
+    const sinceSunriseMs = utcDate.getTime() - sunriseUTC.getTime();
+    if (isDayBirth) {
+      horaIdx = Math.min(11, Math.max(0, Math.floor((sinceSunriseMs / dayLenMs) * 12)));
+    } else {
+      const sinceSunsetMs = sinceSunriseMs >= dayLenMs ? sinceSunriseMs - dayLenMs : sinceSunriseMs + nightLenMs;
+      horaIdx = 12 + Math.min(11, Math.max(0, Math.floor((sinceSunsetMs / nightLenMs) * 12)));
+    }
+    const dayLen = dayLenMs / 3600000;
+    const nightLen = nightLenMs / 3600000;
+    if (isDayBirth) {
+      const p = (sinceSunriseMs / 3600000) / dayLen;
+      tribhagaLord = p < 1 / 3 ? 'Mercury' : p < 2 / 3 ? 'Sun' : 'Saturn';
+    } else {
+      const nHours = sinceSunriseMs >= dayLenMs ? (sinceSunriseMs - dayLenMs) / 3600000 : (sinceSunriseMs + nightLenMs) / 3600000;
+      const p = Math.max(0, Math.min(1, nHours / nightLen));
+      tribhagaLord = p < 1 / 3 ? 'Moon' : p < 2 / 3 ? 'Venus' : 'Mars';
+    }
   } else {
-    const sinceSunsetMs = sinceSunriseMs >= dayLenMs ? sinceSunriseMs - dayLenMs : sinceSunriseMs + nightLenMs;
-    horaIdx = 12 + Math.min(11, Math.max(0, Math.floor((sinceSunsetMs / nightLenMs) * 12)));
+    horaIdx = (isDayBirth ? 0 : 12) + Math.min(11, Math.floor((utcDate.getUTCHours() % 24) / 2));
   }
   const chaldean: SevenPlanetId[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
   const dayLordStart = chaldean.indexOf(varaLord);
@@ -138,19 +154,6 @@ export function computeShadbala(
   const monthStartUtc = Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), 1);
   const abdaLord = (['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])[new Date(yearStartUtc).getUTCDay()];
   const masaLord = (['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as SevenPlanetId[])[new Date(monthStartUtc).getUTCDay()];
-
-  // Tribhaga Bala lord
-  const dayLen = dayLenMs / 3600000;
-  const nightLen = nightLenMs / 3600000;
-  let tribhagaLord: SevenPlanetId = 'Jupiter';
-  if (isDayBirth) {
-    const p = (sinceSunriseMs / 3600000) / dayLen;
-    tribhagaLord = p < 1 / 3 ? 'Mercury' : p < 2 / 3 ? 'Sun' : 'Saturn';
-  } else {
-    const nHours = sinceSunriseMs >= dayLenMs ? (sinceSunriseMs - dayLenMs) / 3600000 : (sinceSunriseMs + nightLenMs) / 3600000;
-    const p = Math.max(0, Math.min(1, nHours / nightLen));
-    tribhagaLord = p < 1 / 3 ? 'Moon' : p < 2 / 3 ? 'Venus' : 'Mars';
-  }
 
   // Unified Mercury benefic/malefic association (BPHS: benefic unless conjunct ONLY malefics)
   const maleficsSet = new Set<PlanetId>(['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']);
@@ -203,10 +206,13 @@ export function computeShadbala(
     const zeroLon = houses[DIG_ZERO_HOUSE[p] - 1]?.midLon ?? norm360(lagnaLon + (DIG_ZERO_HOUSE[p] - 1) * 30);
     const dig = (Math.abs(norm180(pos.siderealLon - zeroLon)) / 180) * 60;
 
-    // 3. Kala Bala
-    const midDay = (sunriseUTC.getTime() + sunsetUTC.getTime()) / 2;
-    const hrsFromNoon = Math.abs(utcDate.getTime() - midDay) / 3600000;
-    const dayScore = Math.max(0, 60 - (hrsFromNoon / 12) * 60);
+    // 3. Kala Bala (neutral 30 for Natonnata when polar day/night omits sunrise/sunset bounds)
+    let dayScore = 30;
+    if (hasSolarBounds) {
+      const midDay = (sunriseUTC.getTime() + sunsetUTC.getTime()) / 2;
+      const hrsFromNoon = Math.abs(utcDate.getTime() - midDay) / 3600000;
+      dayScore = Math.max(0, 60 - (hrsFromNoon / 12) * 60);
+    }
     const natonnata =
       p === 'Mercury'
         ? 60

@@ -31,6 +31,9 @@ export function computeChoghadiya(chart: HoroscopeChart): {
   day: ChoghadiyaSlot[];
   night: ChoghadiyaSlot[];
 } {
+  if (!chart.panchang.sunriseUTC || !chart.panchang.sunsetUTC) {
+    return { day: [], night: [] };
+  }
   const sr = chart.panchang.sunriseUTC.getTime();
   const ss = chart.panchang.sunsetUTC.getTime();
   const dayPart = Math.max(3600000, ss - sr) / 8;
@@ -74,6 +77,9 @@ export interface HoraSlot {
 const CHALDEAN_ORDER: readonly SevenPlanetId[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
 
 export function computeHoraTable(chart: HoroscopeChart): HoraSlot[] {
+  if (!chart.panchang.sunriseUTC || !chart.panchang.sunsetUTC) {
+    return [];
+  }
   const sr = chart.panchang.sunriseUTC.getTime();
   const ss = chart.panchang.sunsetUTC.getTime();
   const dayH = Math.max(3600000, ss - sr) / 12;
@@ -107,12 +113,15 @@ export function computeHoraTable(chart: HoroscopeChart): HoraSlot[] {
  * Converts clock time relative to Sunrise into traditional Hindu Ghati / Vighati (Pal) / Vipal.
  * 1 day = 60 Ghatis, 1 Ghati = 24 min = 60 Vighatis (Pals), 1 Vighati = 24 sec = 60 Vipals.
  */
-export function computeGhatiTime(utcDate: Date, sunriseUTC: Date): {
+export function computeGhatiTime(utcDate: Date, sunriseUTC: Date | null): {
   ghati: number;
   vighati: number;
   vipal: number;
   formatted: string;
 } {
+  if (!sunriseUTC) {
+    return { ghati: 0, vighati: 0, vipal: 0, formatted: '—' };
+  }
   let diffSec = (utcDate.getTime() - sunriseUTC.getTime()) / 1000;
   if (diffSec < 0) diffSec += 86400;
   const totalGhatis = diffSec / 1440; // 24*60
@@ -199,7 +208,9 @@ export function computeMonthlyPanchang(
     // Evaluate at true local Udaya (sunrise + 2 min) so weekday, Tithi & festivals match Drik/Telugu calendars year-round!
     const noon = localToUtcDate(dateStr, '12:00:00', tz);
     const { sunriseUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
-    const udayaTime = formatUtcInOffset(new Date(sunriseUTC.getTime() + 2 * 60000), noon.tzOffsetMinutes, true);
+    const udayaTime = sunriseUTC
+      ? formatUtcInOffset(new Date(sunriseUTC.getTime() + 2 * 60000), noon.tzOffsetMinutes, true)
+      : '12:00:00';
     const c = calculateHoroscope(
       {
         id: `mp_${dateStr}`,

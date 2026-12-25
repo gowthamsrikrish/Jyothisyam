@@ -98,7 +98,7 @@ export function createNowBirthData(
  * 100% deterministic, pure TypeScript, zero network calls.
  */
 export function calculateHoroscope(birth: BirthData, preferences: AppPreferences): HoroscopeChart {
-  const { utcDate, tzOffsetMinutes } = localToUtcDate(
+  const { utcDate, tzOffsetMinutes, dstResolution } = localToUtcDate(
     birth.date,
     birth.time,
     birth.timezone,
@@ -114,7 +114,7 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
     preferences.houseSystem,
   );
 
-  const { sunriseUTC, sunsetUTC, isDayBirth } = computeSunriseSunset(
+  const { sunriseUTC, sunsetUTC, isDayBirth, status: solarStatus } = computeSunriseSunset(
     utcDate,
     birth.latitude,
     birth.longitude,
@@ -131,6 +131,7 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
     tzOffsetMinutes,
     preferences.masaSystem || 'amanta',
     preferences.ayanamsha,
+    solarStatus,
   );
 
   const vargas = computeAllVargas(pos.lagnaLon, pos.planets, {
@@ -155,9 +156,12 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
   const ashtakavarga = computeAshtakavarga(pos.lagnaSign, pos.planets);
 
   // Classical BPHS accuracy: Sun's sidereal longitude AT SUNRISE anchors HL, GL, BL & Pranapada
-  const srJd = dateToJulianDay(sunriseUTC);
-  const srSunTrop = getTropicalEclipticPosition(Astronomy.Body.Sun, sunriseUTC).lon;
-  const sunriseSunSidLon = norm360(srSunTrop - getAyanamshaDeg(srJd, preferences.ayanamsha));
+  let sunriseSunSidLon: number | undefined;
+  if (sunriseUTC) {
+    const srJd = dateToJulianDay(sunriseUTC);
+    const srSunTrop = getTropicalEclipticPosition(Astronomy.Body.Sun, sunriseUTC).lon;
+    sunriseSunSidLon = norm360(srSunTrop - getAyanamshaDeg(srJd, preferences.ayanamsha));
+  }
 
   const { points: specialPoints, prarabdhaGraha } = computeSpecialPoints(
     utcDate,
@@ -199,6 +203,9 @@ export function calculateHoroscope(birth: BirthData, preferences: AppPreferences
     moonSign: pos.planets.Moon.sign,
     sunSign: pos.planets.Sun.sign,
     isDayBirth,
+    ascendantStatus: pos.ascendantStatus,
+    solarStatus,
+    dstResolution,
     planets: pos.planets,
     planetList: ALL_PLANETS.map((id) => pos.planets[id]),
     houses: pos.houses,

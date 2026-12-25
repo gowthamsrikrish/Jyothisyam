@@ -1,4 +1,4 @@
-import { SkyMood } from '../engine/types';
+import { SkyMood, SolarEventStatus } from '../engine/types';
 
 export type ResolvedSkyMood = Exclude<SkyMood, 'auto'>;
 
@@ -98,14 +98,21 @@ export const SKY_PALETTES: Record<ResolvedSkyMood, SkyPalette> = {
 
 /**
  * Resolves 'auto' sky mood against local sunrise & sunset timestamps.
+ * Falls back cleanly on polar day/night or unavailable solar bounds.
  */
 export function resolveSkyMood(
   mood: SkyMood,
   now: Date,
-  sunriseUTC: Date,
-  sunsetUTC: Date,
+  sunriseUTC: Date | null,
+  sunsetUTC: Date | null,
+  solarStatus?: SolarEventStatus,
 ): ResolvedSkyMood {
   if (mood !== 'auto') return mood;
+  if (!sunriseUTC || !sunsetUTC) {
+    if (solarStatus === 'polar_day') return 'noon';
+    if (solarStatus === 'polar_night') return 'night';
+    return now.getHours() >= 6 && now.getHours() < 18 ? 'noon' : 'night';
+  }
   const t = now.getTime();
   const rise = sunriseUTC.getTime();
   const set = sunsetUTC.getTime();

@@ -1,5 +1,6 @@
 import * as Astronomy from 'astronomy-engine';
 import {
+  AscendantStatus,
   AyanamshaType,
   HouseCusp,
   HouseSystem,
@@ -8,6 +9,7 @@ import {
   PlanetPosition,
   SevenPlanetId,
   SignIndex,
+  SunriseSunsetResult,
 } from './types';
 import {
   ALL_PLANETS,
@@ -107,11 +109,13 @@ export function computeAscendantAndMC(
   jd: number,
   latDeg: number,
   lonDegEast: number,
-): { ascTropical: number; mcTropical: number } {
+): { ascTropical: number; mcTropical: number; ascendantStatus: AscendantStatus } {
   const dPsi = nutationInLongitudeDeg(jd);
   const eps = meanObliquityDeg(jd) * DEG2RAD;
   const ramc = norm360(lstDegrees(jd, lonDegEast) + dPsi * Math.cos(eps)) * DEG2RAD;
-  const phi = Math.max(-66.0, Math.min(66.0, latDeg)) * DEG2RAD; // clamp extreme polar latitudes safely
+  const ascendantStatus: AscendantStatus = Math.abs(latDeg) >= 66.0 ? 'high_latitude_unstable' : 'calculated';
+  // Protect Math.tan only from literal +-90° infinity without silently clamping polar circles
+  const phi = Math.max(-89.9, Math.min(89.9, latDeg)) * DEG2RAD;
 
   // Midheaven (MC)
   let mc = Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps)) * RAD2DEG;
@@ -123,7 +127,7 @@ export function computeAscendantAndMC(
   let asc = Math.atan2(y, x) * RAD2DEG;
   asc = norm360(asc);
 
-  return { ascTropical: asc, mcTropical: mc };
+  return { ascTropical: asc, mcTropical: mc, ascendantStatus };
 }
 
 /**
@@ -263,44 +267,55 @@ function getChalitHouse(lon: number, cusps: HouseCusp[]): number {
 
 /**
  * Computes sunrise and sunset UTC Dates near the given UTC date and geographic coordinates.
+ * Never fabricates 06:00/18:00 fallback times; reports polar_day / polar_night / unavailable explicitly.
  */
 export function computeSunriseSunset(
   utcDate: Date,
   latDeg: number,
   lonDegEast: number,
   tzOffsetMinutes: number,
-): { sunriseUTC: Date; sunsetUTC: Date; isDayBirth: boolean } {
-  const observer = new Astronomy.Observer(latDeg, lonDegEast, 0);
+): SunriseSunsetResult {
   // Start of local civil day in UTC
   const localMs = utcDate.getTime() + tzOffsetMinutes * 60000;
   const localDate = new Date(localMs);
   const startOfLocalDayUtc = new Date(
     Date.UTC(localDate.getUTCFullYear(), localDate.getUTCMonth(), localDate.getUTCDate(), 0, 0, 0) - tzOffsetMinutes * 60000,
   );
+  const dayEndMs = startOfLocalDayUtc.getTime() + 86400000;
 
-  let sr: Astronomy.AstroTime | null = null;
-  let ss: Astronomy.AstroTime | null = null;
   try {
-    sr = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, startOfLocalDayUtc, 1.2);
-    ss = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, startOfLocalDayUtc, 1.2);
+    const observer = new Astronomy.Observer(latDeg, lonDegEast, 0);
+    const sr = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, startOfLocalDayUtc, 1.05);
+    const ss = sr
+      ? Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, sr.date, 1.05)
+      : Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, startOfLocalDayUtc, 1.05);
+
+    if (sr && ss && sr.date.getTime() < dayEndMs && ss.date.getTime() > sr.date.getTime()) {
+      const isDayBirth =
+        utcDate.getTime() >= sr.date.getTime() && utcDate.getTime() < ss.date.getTime();
+      return {
+        sunriseUTC: sr.date,
+        sunsetUTC: ss.date,
+        isDayBirth,
+        status: 'calculated',
+      };
+    }
+
+    // No complete sunrise/sunset pair for this local day: inspect Sun altitude at local solar noon
+    const solarNoon = Astronomy.SearchHourAngle(Astronomy.Body.Sun, observer, 0, startOfLocalDayUtc, +1);
+    const eq = Astronomy.Equator(Astronomy.Body.Sun, solarNoon.time.date, observer, true, true);
+    const hor = Astronomy.Horizon(solarNoon.time.date, observer, eq.ra, eq.dec);
+    if (hor.altitude > -0.833) {
+      return { sunriseUTC: null, sunsetUTC: null, isDayBirth: true, status: 'polar_day' };
+    }
+    return { sunriseUTC: null, sunsetUTC: null, isDayBirth: false, status: 'polar_night' };
   } catch {
-    sr = null;
-    ss = null;
+    return { sunriseUTC: null, sunsetUTC: null, isDayBirth: false, status: 'unavailable' };
   }
-
-  const fallbackSr = new Date(startOfLocalDayUtc.getTime() + 6 * 3600000);
-  const fallbackSs = new Date(startOfLocalDayUtc.getTime() + 18 * 3600000);
-  const sunriseUTC = sr ? sr.date : fallbackSr;
-  const sunsetUTC = ss ? ss.date : fallbackSs;
-
-  const isDayBirth =
-    utcDate.getTime() >= sunriseUTC.getTime() && utcDate.getTime() < sunsetUTC.getTime();
-
-  return { sunriseUTC, sunsetUTC, isDayBirth };
 }
 
 /**
- * Main calculation: returns all 9 sidereal Grahas, Lagna, MC, and house cusps.
+ * Main calculation: returns all 9 sidereal Grahas, Lagna, MC, house cusps, and ascendant status.
  */
 export function computeAllPositions(
   utcDate: Date,
@@ -316,13 +331,14 @@ export function computeAllPositions(
   lagnaSign: SignIndex;
   lagnaDeg: number;
   mcLon: number;
+  ascendantStatus: AscendantStatus;
   houses: HouseCusp[];
   planets: Record<PlanetId, PlanetPosition>;
 } {
   const jd = dateToJulianDay(utcDate);
   const ayanamshaValue = getAyanamshaDeg(jd, ayanamshaType);
 
-  const { ascTropical, mcTropical } = computeAscendantAndMC(jd, latDeg, lonDegEast);
+  const { ascTropical, mcTropical, ascendantStatus } = computeAscendantAndMC(jd, latDeg, lonDegEast);
   const lagnaLon = norm360(ascTropical - ayanamshaValue);
   const mcLon = norm360(mcTropical - ayanamshaValue);
   const lagnaSign = signOf(lagnaLon);
@@ -437,6 +453,7 @@ export function computeAllPositions(
     lagnaSign,
     lagnaDeg,
     mcLon,
+    ascendantStatus,
     houses,
     planets,
   };

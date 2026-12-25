@@ -76,9 +76,10 @@ export function scanVratamsForYear(
     const dateStr = addDaysStr(`${year}-01-01`, i);
     const noon = localToUtcDate(dateStr, '12:00:00', tz);
     const { sunriseUTC, sunsetUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
-    const udayaUTC = new Date(sunriseUTC.getTime() + 2 * 60000);
+    const udayaUTC = sunriseUTC ? new Date(sunriseUTC.getTime() + 2 * 60000) : noon.utcDate;
+    const eveProbeUTC = sunsetUTC ?? new Date(noon.utcDate.getTime() + 6 * 3600000);
     const sm = sunMoonAt(udayaUTC, ayan);
-    const smEve = sunMoonAt(sunsetUTC, ayan);
+    const smEve = sunMoonAt(eveProbeUTC, ayan);
     const masa = computeExactLunarMasa(udayaUTC, sm.paksha, 'amanta', ayan);
     const localDt = new Date(udayaUTC.getTime() + noon.tzOffsetMinutes * 60000);
     days.push({

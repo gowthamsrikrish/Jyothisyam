@@ -1,5 +1,5 @@
 import * as Astronomy from 'astronomy-engine';
-import { AyanamshaType, PanchangInfo, PlanetId, SevenPlanetId } from './types';
+import { AyanamshaType, PanchangInfo, PlanetId, SevenPlanetId, SolarEventStatus } from './types';
 import { norm360, signOf } from './constants';
 import { dateToJulianDay, formatUtcInOffset } from './julian';
 import { getAyanamshaDeg } from './ayanamsha';
@@ -201,16 +201,24 @@ function formatTimeWithDayHint(target: Date | null, refDate: Date, offsetMin: nu
   return hhmm;
 }
 
+function formatSolarUnavailable(status: SolarEventStatus): string {
+  if (status === 'polar_day') return 'Polar Day';
+  if (status === 'polar_night') return 'Polar Night';
+  if (status === 'unavailable') return 'N/A';
+  return '—';
+}
+
 export function computePanchang(
   utcDate: Date,
   sunSidLon: number,
   moonSidLon: number,
   moonNakLord: PlanetId,
-  sunriseUTC: Date,
-  sunsetUTC: Date,
+  sunriseUTC: Date | null,
+  sunsetUTC: Date | null,
   tzOffsetMinutes: number,
   masaSystem: 'amanta' | 'purnimanta' = 'amanta',
   ayanamshaType: AyanamshaType = 'lahiri',
+  solarStatus: SolarEventStatus = sunriseUTC && sunsetUTC ? 'calculated' : 'unavailable',
 ): PanchangInfo {
   const diff = norm360(moonSidLon - sunSidLon);
   const tithiFloat = diff / 12;
@@ -222,7 +230,8 @@ export function computePanchang(
   const localMs = utcDate.getTime() + tzOffsetMinutes * 60000;
   const localDate = new Date(localMs);
   const civilVaraIndex = localDate.getUTCDay();
-  const isBeforeSunrise = utcDate.getTime() < sunriseUTC.getTime();
+  const hasSolar = solarStatus === 'calculated' && sunriseUTC !== null && sunsetUTC !== null;
+  const isBeforeSunrise = hasSolar ? utcDate.getTime() < sunriseUTC.getTime() : false;
   const varaIndex = isBeforeSunrise ? (civilVaraIndex + 6) % 7 : civilVaraIndex;
 
   const nakFloat = norm360(moonSidLon) / (360 / 27);
@@ -263,26 +272,47 @@ export function computePanchang(
   );
 
   // Daytime slots (Rahu Kaal, Yamaganda, Gulika, Abhijit, Brahma, Durmuhurtam)
-  const dayMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
-  const partMs = dayMs / 8;
-  const slotRange = (slot: number): [string, string] => {
-    const start = new Date(sunriseUTC.getTime() + slot * partMs);
-    const end = new Date(start.getTime() + partMs);
-    return [formatUtcInOffset(start, tzOffsetMinutes), formatUtcInOffset(end, tzOffsetMinutes)];
-  };
+  const naSlot: [string, string] = ['—', '—'];
+  let sunriseLocal = formatSolarUnavailable(solarStatus);
+  let sunsetLocal = sunriseLocal;
+  let dayDurationHours = solarStatus === 'polar_day' ? 24 : 0;
+  let rahuKaal: [string, string] = naSlot;
+  let yamaganda: [string, string] = naSlot;
+  let gulikaKaal: [string, string] = naSlot;
+  let abhijitMuhurta: [string, string] = naSlot;
+  let brahmaMuhurta: [string, string] = naSlot;
+  let durmuhurtam: Array<[string, string]> = [];
 
-  const muhurtaMs = dayMs / 15;
-  const abhijitStart = new Date(sunriseUTC.getTime() + 7 * muhurtaMs);
-  const abhijitEnd = new Date(abhijitStart.getTime() + muhurtaMs);
+  if (hasSolar) {
+    const dayMs = Math.max(3600000, sunsetUTC.getTime() - sunriseUTC.getTime());
+    const partMs = dayMs / 8;
+    const slotRange = (slot: number): [string, string] => {
+      const start = new Date(sunriseUTC.getTime() + slot * partMs);
+      const end = new Date(start.getTime() + partMs);
+      return [formatUtcInOffset(start, tzOffsetMinutes), formatUtcInOffset(end, tzOffsetMinutes)];
+    };
 
-  const brahmaStart = new Date(sunriseUTC.getTime() - 96 * 60000);
-  const brahmaEnd = new Date(sunriseUTC.getTime() - 48 * 60000);
+    const muhurtaMs = dayMs / 15;
+    const abhijitStart = new Date(sunriseUTC.getTime() + 7 * muhurtaMs);
+    const abhijitEnd = new Date(abhijitStart.getTime() + muhurtaMs);
 
-  const durmuhurtam: Array<[string, string]> = DURMUHURTAM_SLOTS[varaIndex].map((slot) => {
-    const s = new Date(sunriseUTC.getTime() + slot * muhurtaMs);
-    const e = new Date(s.getTime() + muhurtaMs);
-    return [formatUtcInOffset(s, tzOffsetMinutes), formatUtcInOffset(e, tzOffsetMinutes)];
-  });
+    const brahmaStart = new Date(sunriseUTC.getTime() - 96 * 60000);
+    const brahmaEnd = new Date(sunriseUTC.getTime() - 48 * 60000);
+
+    sunriseLocal = formatUtcInOffset(sunriseUTC, tzOffsetMinutes);
+    sunsetLocal = formatUtcInOffset(sunsetUTC, tzOffsetMinutes);
+    dayDurationHours = Math.round((dayMs / 3600000) * 100) / 100;
+    rahuKaal = slotRange(RAHU_KAAL_SLOT[varaIndex]);
+    yamaganda = slotRange(YAMAGANDA_SLOT[varaIndex]);
+    gulikaKaal = slotRange(GULIKA_SLOT[varaIndex]);
+    abhijitMuhurta = [formatUtcInOffset(abhijitStart, tzOffsetMinutes), formatUtcInOffset(abhijitEnd, tzOffsetMinutes)];
+    brahmaMuhurta = [formatUtcInOffset(brahmaStart, tzOffsetMinutes), formatUtcInOffset(brahmaEnd, tzOffsetMinutes)];
+    durmuhurtam = DURMUHURTAM_SLOTS[varaIndex].map((slot) => {
+      const s = new Date(sunriseUTC.getTime() + slot * muhurtaMs);
+      const e = new Date(s.getTime() + muhurtaMs);
+      return [formatUtcInOffset(s, tzOffsetMinutes), formatUtcInOffset(e, tzOffsetMinutes)];
+    });
+  }
 
   // Exact Varjyam & Amrit Kalam (4 ghatis duration from TRUE Nakshatra start -> end via astronomy-engine!)
   const nakStartDt = findTransitionTimeBackward(utcDate, 32, nakshatraIndex, (d) =>
@@ -342,16 +372,17 @@ export function computePanchang(
     tithiEndLocal: formatTimeWithDayHint(tithiEndDt, utcDate, tzOffsetMinutes),
     nakshatraEndLocal: formatTimeWithDayHint(nakEndDt, utcDate, tzOffsetMinutes),
     yogaEndLocal: formatTimeWithDayHint(yogaEndDt, utcDate, tzOffsetMinutes),
-    sunriseLocal: formatUtcInOffset(sunriseUTC, tzOffsetMinutes),
-    sunsetLocal: formatUtcInOffset(sunsetUTC, tzOffsetMinutes),
-    sunriseUTC,
-    sunsetUTC,
-    dayDurationHours: Math.round((dayMs / 3600000) * 100) / 100,
-    rahuKaal: slotRange(RAHU_KAAL_SLOT[varaIndex]),
-    yamaganda: slotRange(YAMAGANDA_SLOT[varaIndex]),
-    gulikaKaal: slotRange(GULIKA_SLOT[varaIndex]),
-    abhijitMuhurta: [formatUtcInOffset(abhijitStart, tzOffsetMinutes), formatUtcInOffset(abhijitEnd, tzOffsetMinutes)],
-    brahmaMuhurta: [formatUtcInOffset(brahmaStart, tzOffsetMinutes), formatUtcInOffset(brahmaEnd, tzOffsetMinutes)],
+    sunriseLocal,
+    sunsetLocal,
+    sunriseUTC: hasSolar ? sunriseUTC : null,
+    sunsetUTC: hasSolar ? sunsetUTC : null,
+    solarStatus,
+    dayDurationHours,
+    rahuKaal,
+    yamaganda,
+    gulikaKaal,
+    abhijitMuhurta,
+    brahmaMuhurta,
     durmuhurtam,
     varjyam,
     amritKalam,
