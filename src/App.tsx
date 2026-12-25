@@ -343,7 +343,7 @@ export default function App() {
                   {t(lang, 'appName')}
                 </span>
                 <span className="hidden sm:inline shrink-0 text-[9px] uppercase tracking-[0.16em] text-muted-theme font-semibold">
-                  {t(lang, 'offline')} · {lang === 'te' ? 'అగ్రహార పత్రిక' : lang === 'hi' ? 'तेलुगु पत्रिका' : 'Telugu Patrika'}
+                  {t(lang, 'offline')}
                 </span>
               </div>
               <button
