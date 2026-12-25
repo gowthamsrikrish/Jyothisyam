@@ -1,5 +1,5 @@
 // JyotishSutra Service Worker (Web PWA only — native Capacitor unregisters SW)
-const CACHE_NAME = 'jyotishsutra-v4.2';
+const CACHE_NAME = 'jyotishsutra-v4.3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

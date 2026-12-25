@@ -41,7 +41,7 @@ cd "$STAGE/android"
 ./gradlew assembleDebug --no-daemon
 
 echo "=== 3. Copying APK back to workspace & verifying ==="
-APK_NAME="JyotishSutra-v4.2-debug.apk"
+APK_NAME="JyotishSutra-v4.3-debug.apk"
 OUT_SRC="$STAGE/android/app/build/outputs/apk/debug/app-debug.apk"
 OUT_DST="$ROOT_DIR/releases/$APK_NAME"
 mkdir -p "$ROOT_DIR/releases"

@@ -644,7 +644,9 @@ export function scanMuhurthamDates(params: {
     // Evaluate at true local Udaya (sunrise + 5 min) so winter latitudes globally get the exact civil/Vedic day!
     const noon = localToUtcDate(dateStr, '12:00:00', tz);
     const { sunriseUTC } = computeSunriseSunset(noon.utcDate, lat, lon, noon.tzOffsetMinutes);
-    const udayaTime = formatUtcInOffset(new Date(sunriseUTC.getTime() + 5 * 60000), noon.tzOffsetMinutes, true);
+    const udayaTime = sunriseUTC
+      ? formatUtcInOffset(new Date(sunriseUTC.getTime() + 5 * 60000), noon.tzOffsetMinutes, true)
+      : '12:00:00';
 
     const chart = calculateHoroscope(
       {

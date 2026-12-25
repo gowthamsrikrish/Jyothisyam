@@ -35,7 +35,15 @@ import {
 } from './engine/types';
 import { DEFAULT_PREFERENCES, calculateHoroscope, createNowBirthData } from './engine/horoscope';
 import { shiftBirthDateTime } from './engine/julian';
-import { loadActiveChartId, loadCharts, loadPreferences, saveActiveChartId, saveCharts, savePreferences } from './utils/storage';
+import {
+  loadActiveChartId,
+  loadCharts,
+  loadPreferences,
+  onStorageError,
+  saveActiveChartId,
+  saveCharts,
+  savePreferences,
+} from './utils/storage';
 import { t } from './i18n/labels';
 import { SIMPLE_UI, SKY_MOOD_LABELS, pickText } from './i18n/simpleLifeCopy';
 import { ChartModal } from './components/ChartModal';
@@ -120,7 +128,7 @@ function formatHHMM(date: Date): string {
 }
 
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.2-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.3-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -148,10 +156,8 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showChartList, setShowChartList] = useState(false);
   const [yogaState, setYogaState] = useState<{ key: string | null; matches: YogaMatch[] }>({ key: null, matches: [] });
-  // JS-10 merge hookup:
-  //   import { onStorageError } from './utils/storage';
-  //   useEffect(() => onStorageError(setStorageError), []);
   const [storageError, setStorageError] = useState<string | null>(null);
+  useEffect(() => onStorageError(setStorageError), []);
   // JS-06: Controlled 60-second refresh tick for live sky banner (never recomputes natal chart)
   const [skyTick, setSkyTick] = useState(0);
 
@@ -521,15 +527,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 4.2"
+                aria-label="Download Android APK version 4.3"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v4.2)
+                Android APK (v4.3)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.2</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.3</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -1044,7 +1050,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.2)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.2)' : 'Download Android APK (v4.2)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.3)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.3)' : 'Download Android APK (v4.3)'}
                   </a>
                 </div>
               )}

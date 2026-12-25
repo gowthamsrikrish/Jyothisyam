@@ -10,7 +10,7 @@
 
 - **Live Website (GitHub Pages):** [Open JyotishSutra Web App](https://gowthamsrikrish.github.io/Jyothisyam/)
 - **Latest Release (recommended):** [Download from GitHub Releases](https://github.com/gowthamsrikrish/Jyothisyam/releases/latest)
-- **Direct APK (v4.2):** [Download `JyotishSutra-v4.2-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.2-debug.apk)
+- **Direct APK (v4.3):** [Download `JyotishSutra-v4.3-debug.apk`](https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.3-debug.apk)
 
 ### Enable GitHub Pages (one-time setup)
 1. Push `main` to GitHub.
@@ -20,7 +20,7 @@
 
 ### Install on Android
 1. Tap the download link above on your Android phone.
-2. Open the downloaded **`JyotishSutra-v4.2-debug.apk`**.
+2. Open the downloaded **`JyotishSutra-v4.3-debug.apk`**.
 3. If prompted, enable **Allow from this source** for your browser/Files app.
 4. Tap **Install** *(if Play Protect shows an unrecognized developer notice, tap **More details → Install anyway**)*.
 
