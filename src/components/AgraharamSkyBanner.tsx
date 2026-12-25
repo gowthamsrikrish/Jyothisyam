@@ -10,14 +10,19 @@ import { SKY_MOOD_LABELS, SIMPLE_UI, pickText } from '../i18n/simpleLifeCopy';
 import { TITHI_NAMES, nakshatraLabel, signLabel } from '../i18n/labels';
 import { CalendarHeart, Flame, HeartHandshake, Moon, Sparkles, Sun, Sunrise, Sunset } from 'lucide-react';
 
+export type SkySolarStatus = 'calculated' | 'polar_day' | 'polar_night' | 'unavailable';
+
 interface AgraharamSkyBannerProps {
   chart: HoroscopeChart;
   todayPanchang?: {
     tithiIndex: number;
     nakshatraIndex: number;
-    sunriseUTC: Date;
-    sunsetUTC: Date;
+    sunriseUTC: Date | null;
+    sunsetUTC: Date | null;
+    solarStatus?: SkySolarStatus;
+    lastUpdated?: string;
   };
+  lastUpdated?: string;
   skyMood: SkyMood;
   onChangeSkyMood: (mood: SkyMood) => void;
   onNavigate: (tab: 'myLife' | 'dailyPanchang' | 'muhurtham' | 'compatibility') => void;
@@ -52,6 +57,7 @@ const BG_STARS = [
 export const AgraharamSkyBanner: React.FC<AgraharamSkyBannerProps> = ({
   chart,
   todayPanchang,
+  lastUpdated,
   skyMood,
   onChangeSkyMood,
   onNavigate,
@@ -62,10 +68,25 @@ export const AgraharamSkyBanner: React.FC<AgraharamSkyBannerProps> = ({
   const [moodMenuOpen, setMoodMenuOpen] = useState(false);
 
   const livePanchang = todayPanchang ?? chart.panchang;
-  const resolvedMood = useMemo(
-    () => resolveSkyMood(skyMood, new Date(), livePanchang.sunriseUTC, livePanchang.sunsetUTC),
-    [skyMood, livePanchang.sunriseUTC, livePanchang.sunsetUTC],
-  );
+  const liveLastUpdated = lastUpdated ?? todayPanchang?.lastUpdated;
+  const liveSolarStatus: SkySolarStatus =
+    todayPanchang?.solarStatus ??
+    (chart.panchang as { solarStatus?: SkySolarStatus }).solarStatus ??
+    'calculated';
+
+  const resolvedMood = useMemo(() => {
+    if (skyMood !== 'auto') return skyMood;
+    if (liveSolarStatus === 'polar_day') return 'noon';
+    if (liveSolarStatus === 'polar_night') return 'night';
+    if (livePanchang.sunriseUTC && livePanchang.sunsetUTC) {
+      return resolveSkyMood(skyMood, new Date(), livePanchang.sunriseUTC, livePanchang.sunsetUTC);
+    }
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 8) return 'dawn';
+    if (hour >= 8 && hour < 17) return 'noon';
+    if (hour >= 17 && hour < 20) return 'dusk';
+    return 'night';
+  }, [skyMood, liveSolarStatus, livePanchang.sunriseUTC, livePanchang.sunsetUTC, liveLastUpdated]);
   const pal = SKY_PALETTES[resolvedMood];
 
   const moonPhase = useMemo(
@@ -144,9 +165,15 @@ export const AgraharamSkyBanner: React.FC<AgraharamSkyBannerProps> = ({
           }}
           aria-expanded={moodMenuOpen}
           aria-label="Change sky time of day mood"
+          title={liveLastUpdated ? `Sky refreshed at ${liveLastUpdated}` : 'Change sky time of day mood'}
         >
           {MOOD_ICONS[skyMood]}
           <span>{pickText(lang, SKY_MOOD_LABELS[skyMood])}</span>
+          {liveLastUpdated && (
+            <span className="hidden sm:inline opacity-65 text-[9.5px] font-mono tabular-nums">
+              {liveLastUpdated}
+            </span>
+          )}
           <span className="opacity-70 text-[9px]">▾</span>
         </button>
 
@@ -567,6 +594,11 @@ export const AgraharamSkyBanner: React.FC<AgraharamSkyBannerProps> = ({
           </div>
           <div className="text-[11px] text-muted-theme truncate">
             {rashiTxt} · {nakTxt} · <span className="font-semibold" style={{ color: 'var(--kumkum)' }}>{todayTithiTxt}</span>
+            {liveLastUpdated && (
+              <span className="ml-1.5 text-[10px] opacity-70 tabular-nums" title={`Live sky refreshed at ${liveLastUpdated}`}>
+                · {liveLastUpdated}
+              </span>
+            )}
           </div>
         </div>
 

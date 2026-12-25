@@ -73,9 +73,11 @@
 npm install
 npm run dev          # Start local dev server
 npm run typecheck    # TypeScript strict check
-npm test             # Run Vitest calculation test suite (12/12 passing)
+npm test             # Run Vitest calculation test suite (52/52 passing: 32 core + 20 golden reference)
 npm run build        # Build production web bundle into dist/
 ```
+
+> **v4.3 Accuracy & Golden Reference Dataset:** Added a curated 16-case version-controlled reference dataset ([goldenCharts.json](src/engine/__tests__/goldenCharts.json) & [golden.test.ts](src/engine/__tests__/golden.test.ts)) covering India (incl. 1947-08-15 Independence chart & Kanyakumari), Southern Hemisphere, Western Hemisphere & DST transitions, leap day, near-midnight/near-sunrise births, high-latitude Reykjavik (64.15°N), and polar Tromsø solstices (69.65°N) — establishing an `astronomy-engine` VSOP87/ELP2000 baseline ready for external Swiss Ephemeris / JHora cross-checks alongside v4.3 polar/high-latitude accuracy work.
 
 ---
 

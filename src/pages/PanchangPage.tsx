@@ -26,6 +26,7 @@ import {
 } from '../i18n/labels';
 import { HelpTipBanner } from '../components/HelpTipBanner';
 import {
+  AlertTriangle,
   Calendar,
   CalendarDays,
   ChevronLeft,
@@ -33,6 +34,7 @@ import {
   Clock,
   Hourglass,
   MapPin,
+  RotateCcw,
   Sparkles,
   Sun,
   Sunrise,
@@ -115,6 +117,15 @@ const P_UI = {
     yamagandam: 'Yamagandam', gulika: 'Gulika Kaal', durmuhurtam: 'Durmuhurtam', varjyam: 'Varjyam',
     auspicious: 'Auspicious Muhurtas', cautionary: 'Cautionary Windows (Avoid New Starts)',
     tara: 'Tara',
+    fromProfile: 'From birth profile',
+    customLocation: 'Custom location',
+    resetToProfile: 'Reset to profile',
+    calcTz: 'Timezone',
+    polarDayNotice: 'Polar day: the Sun does not set on this date at this latitude. Sunrise/sunset-dependent timings are unavailable.',
+    polarNightNotice: 'Polar night: the Sun does not rise on this date at this latitude. Sunrise/sunset-dependent timings are unavailable.',
+    solarUnavailableNotice: 'Sunrise/sunset could not be calculated for this date and location.',
+    highLatNotice: 'High-latitude location (≥66°): Ascendant (Lagna) calculations become mathematically unstable near polar circles.',
+    ghatiUnavailable: 'Unavailable without local sunrise',
   },
   hi: {
     date: 'तिथि (दिनांक)', refTime: 'संदर्भ समय', city: 'शहर', changeCity: 'शहर खोजें...',
@@ -127,6 +138,15 @@ const P_UI = {
     yamagandam: 'यमगंड', gulika: 'गुलिक काल', durmuhurtam: 'दुर्मुहूर्त', varjyam: 'वर्ज्यम',
     auspicious: 'शुभ मुहूर्त', cautionary: 'अशुभ / त्याज्य काल',
     tara: 'तारा',
+    fromProfile: 'जन्म प्रोफ़ाइल से',
+    customLocation: 'कस्टम स्थान',
+    resetToProfile: 'प्रोफ़ाइल पर रीसेट करें',
+    calcTz: 'समय क्षेत्र',
+    polarDayNotice: 'ध्रुवीय दिन: इस अक्षांश और तिथि पर सूर्यास्त नहीं होता। सूर्योदय/सूर्यास्त आधारित समय उपलब्ध नहीं हैं।',
+    polarNightNotice: 'ध्रुवीय रात: इस अक्षांश और तिथि पर सूर्योदय नहीं होता। सूर्योदय/सूर्यास्त आधारित समय उपलब्ध नहीं हैं।',
+    solarUnavailableNotice: 'इस तिथि और स्थान के लिए सूर्योदय/सूर्यास्त की गणना नहीं की जा सकी।',
+    highLatNotice: 'उच्च अक्षांश (≥66°): ध्रुवीय वृत्त के पास लग्न गणना अस्थिर हो सकती है।',
+    ghatiUnavailable: 'स्थानीय सूर्योदय के बिना उपलब्ध नहीं',
   },
   te: {
     date: 'తేదీ', refTime: 'సమయం', city: 'నగరం', changeCity: 'నగరం వెతకండి...',
@@ -139,17 +159,85 @@ const P_UI = {
     yamagandam: 'యమగండం', gulika: 'గుళిక కాలం', durmuhurtam: 'దుర్ముహూర్తం', varjyam: 'వర్జ్యం',
     auspicious: 'శుభ ముహూర్తాలు', cautionary: 'వర్జ్య / అశుభ కాలాలు',
     tara: 'తార',
+    fromProfile: 'జన్మ ప్రొఫైల్ నుండి',
+    customLocation: 'అనుకూల ప్రదేశం',
+    resetToProfile: 'ప్రొఫైల్‌కు రీసెట్ చేయండి',
+    calcTz: 'సమయ మండలం',
+    polarDayNotice: 'ధ్రువ దినం: ఈ అక్షాంశం మరియు తేదీన సూర్యాస్తమయం ఉండదు. సూర్యోదయ/సూర్యాస్తమయ ఆధారిత సమయాలు అందుబాటులో లేవు.',
+    polarNightNotice: 'ధ్రువ రాత్రి: ఈ అక్షాంశం మరియు తేదీన సూర్యోదయం ఉండదు. సూర్యోదయ/సూర్యాస్తమయ ఆధారిత సమయాలు అందుబాటులో లేవు.',
+    solarUnavailableNotice: 'ఈ తేదీ మరియు ప్రదేశానికి సూర్యోదయం/సూర్యాస్తమయం గణించలేకపోయాము.',
+    highLatNotice: 'అధిక అక్షాంశం (≥66°): ధ్రువ వలయాల వద్ద లగ్న గణన అస్థిరంగా ఉండవచ్చు.',
+    ghatiUnavailable: 'స్థానిక సూర్యోదయం లేకుండా అందుబాటులో లేదు',
   },
 } as const;
 
-function getLocalTodayStr(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+type SolarEventStatusLike = 'calculated' | 'polar_day' | 'polar_night' | 'unavailable';
+type AscendantStatusLike = 'calculated' | 'high_latitude_unstable';
+
+function parseFixedOffsetMinutes(timezone: string): number | null {
+  const m = /^([+-])(\d{1,2}):?(\d{2})$/.exec(timezone.trim());
+  if (!m) return null;
+  const sign = m[1] === '-' ? -1 : 1;
+  return sign * (parseInt(m[2], 10) * 60 + parseInt(m[3], 10));
 }
 
-function getLocalNowTimeStr(): string {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+function formatUtcOffsetLabel(mins: number): string {
+  const sign = mins >= 0 ? '+' : '-';
+  const abs = Math.abs(Math.round(mins));
+  return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+}
+
+// Uses local Intl helper; can reuse julian.ts getDateTimeInTimeZone after merge
+function getNowInTimeZone(timezone: string, utcDate: Date = new Date()): { dateStr: string; timeStr: string } {
+  const fixedOffset = parseFixedOffsetMinutes(timezone);
+  if (fixedOffset !== null) {
+    const shifted = new Date(utcDate.getTime() + fixedOffset * 60000);
+    const iso = shifted.toISOString();
+    return {
+      dateStr: iso.slice(0, 10),
+      timeStr: iso.slice(11, 19),
+    };
+  }
+  try {
+    const dtf = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const parts = dtf.formatToParts(utcDate);
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+    const hh = part('hour') === '24' ? '00' : part('hour').padStart(2, '0');
+    return {
+      dateStr: `${part('year')}-${part('month').padStart(2, '0')}-${part('day').padStart(2, '0')}`,
+      timeStr: `${hh}:${part('minute').padStart(2, '0')}:${part('second').padStart(2, '0')}`,
+    };
+  } catch {
+    const iso = utcDate.toISOString();
+    return {
+      dateStr: iso.slice(0, 10),
+      timeStr: iso.slice(11, 19),
+    };
+  }
+}
+
+function getDeviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
+function addMinutesToClockStr(clockStr: string, minutesToAdd: number): string | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(clockStr.trim());
+  if (!m) return null;
+  const totalMin = (Number(m[1]) * 60 + Number(m[2]) + minutesToAdd + 1440) % 1440;
+  return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}:00`;
 }
 
 function choghadiyaBadgeClass(nature: 'Best' | 'Good' | 'Neutral' | 'Avoid'): string {
@@ -181,28 +269,55 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   const lang = preferences.language;
   const ui = P_UI[lang];
   const [subTab, setSubTab] = useState<PanchangTab>(forcedSubTab ?? initialSubTab ?? 'daily');
-  const [dateStr, setDateStr] = useState(() => getLocalTodayStr());
-  const [timeStr, setTimeStr] = useState(() => getLocalNowTimeStr());
-  const [place, setPlace] = useState<{ name: string; lat: number; lon: number; tz: string }>({
+  const [placeSource, setPlaceSource] = useState<'profile' | 'custom'>('profile');
+  const [place, setPlace] = useState<{ name: string; lat: number; lon: number; tz: string }>(() => ({
     name: activeChart.birth.placeName,
     lat: activeChart.birth.latitude,
     lon: activeChart.birth.longitude,
     tz: activeChart.birth.timezone,
-  });
+  }));
+  const [initialPlaceNow] = useState(() => getNowInTimeZone(activeChart.birth.timezone));
+  const [dateStr, setDateStr] = useState(() => initialPlaceNow.dateStr);
+  const [timeStr, setTimeStr] = useState(() => initialPlaceNow.timeStr);
   const [query, setQuery] = useState('');
+  const deviceTz = useMemo(() => getDeviceTimeZone(), []);
 
   // Monthly state
-  const [monthYear, setMonthYear] = useState(() => {
-    const now = new Date();
-    return { year: now.getFullYear(), month: now.getMonth() + 1 };
-  });
+  const [monthYear, setMonthYear] = useState(() => ({
+    year: Number(initialPlaceNow.dateStr.slice(0, 4)),
+    month: Number(initialPlaceNow.dateStr.slice(5, 7)),
+  }));
 
   // Live clock for Ghati tab
   const [nowTick, setNowTick] = useState(() => new Date());
-  const [customClock, setCustomClock] = useState(() => {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-  });
+  const [customClock, setCustomClock] = useState(() => initialPlaceNow.timeStr);
+
+  useEffect(() => {
+    if (placeSource !== 'profile') return;
+    setPlace((prev) => {
+      if (
+        prev.name === activeChart.birth.placeName &&
+        prev.lat === activeChart.birth.latitude &&
+        prev.lon === activeChart.birth.longitude &&
+        prev.tz === activeChart.birth.timezone
+      ) {
+        return prev;
+      }
+      return {
+        name: activeChart.birth.placeName,
+        lat: activeChart.birth.latitude,
+        lon: activeChart.birth.longitude,
+        tz: activeChart.birth.timezone,
+      };
+    });
+  }, [
+    placeSource,
+    activeChart.birth.id,
+    activeChart.birth.placeName,
+    activeChart.birth.latitude,
+    activeChart.birth.longitude,
+    activeChart.birth.timezone,
+  ]);
 
   useEffect(() => {
     if (forcedSubTab) setSubTab(forcedSubTab);
@@ -234,6 +349,14 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   }, [dateStr, timeStr, place, preferences]);
 
   const p = daily.panchang;
+  const solarStatus: SolarEventStatusLike =
+    (p as { solarStatus?: SolarEventStatusLike }).solarStatus ?? 'calculated';
+  const ascendantStatus: AscendantStatusLike =
+    (daily as { ascendantStatus?: AscendantStatusLike }).ascendantStatus ?? 'calculated';
+  const hasSunriseTime = Boolean(p.sunriseUTC) && solarStatus === 'calculated';
+  const sunriseJumpTime = hasSunriseTime ? addMinutesToClockStr(p.sunriseLocal, 2) : null;
+  const tzDiffersFromDevice = Boolean(deviceTz) && deviceTz !== place.tz;
+
   const tarabala = computeTarabala(activeChart.planets.Moon.nakshatraIndex, p.nakshatraIndex);
   const chandrabala = computeChandrabala(activeChart.moonSign, p.moonSign, lang);
 
@@ -251,11 +374,12 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   );
 
   const liveGhati = useMemo(
-    () => computeGhatiTime(nowTick, p.sunriseUTC),
+    () => (p.sunriseUTC ? computeGhatiTime(nowTick, p.sunriseUTC) : null),
     [nowTick, p.sunriseUTC],
   );
 
   const customGhati = useMemo(() => {
+    if (!p.sunriseUTC) return null;
     const [hh = 0, mm = 0, ss = 0] = customClock.split(':').map(Number);
     const localMs = Date.UTC(
       Number(dateStr.slice(0, 4)),
@@ -270,7 +394,19 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
   }, [customClock, dateStr, daily.tzOffsetMinutes, p.sunriseUTC]);
 
   const pickCity = (c: CityEntry) => {
+    setPlaceSource('custom');
     setPlace({ name: formatCityDisplay(c), lat: c.lat, lon: c.lon, tz: c.tz });
+    setQuery('');
+  };
+
+  const resetPlaceToProfile = () => {
+    setPlaceSource('profile');
+    setPlace({
+      name: activeChart.birth.placeName,
+      lat: activeChart.birth.latitude,
+      lon: activeChart.birth.longitude,
+      tz: activeChart.birth.timezone,
+    });
     setQuery('');
   };
 
@@ -340,25 +476,22 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.refTime}
             </label>
             <div className="flex items-center gap-2">
+              {sunriseJumpTime && (
+                <button
+                  type="button"
+                  onClick={() => setTimeStr(sunriseJumpTime)}
+                  className="text-[11px] font-bold hover:underline cursor-pointer"
+                  style={{ color: 'var(--saffron)' }}
+                >
+                  {ui.sunriseBtn}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
-                  const [hh = '06', mm = '45'] = p.sunriseLocal.split(':');
-                  const totalMin = Number(hh) * 60 + Number(mm) + 2;
-                  const nh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0');
-                  const nm = String(totalMin % 60).padStart(2, '0');
-                  setTimeStr(`${nh}:${nm}:00`);
-                }}
-                className="text-[11px] font-bold hover:underline cursor-pointer"
-                style={{ color: 'var(--saffron)' }}
-              >
-                {ui.sunriseBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDateStr(getLocalTodayStr());
-                  setTimeStr(getLocalNowTimeStr());
+                  const nowInZone = getNowInTimeZone(place.tz);
+                  setDateStr(nowInZone.dateStr);
+                  setTimeStr(nowInZone.timeStr);
                 }}
                 className="text-[11px] font-bold hover:underline cursor-pointer text-muted-theme"
               >
@@ -375,9 +508,22 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 h-5 truncate">
-            <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.city} ({place.name.split(',')[0]})
-          </label>
+          <div className="flex items-center justify-between gap-2 h-5">
+            <label className="font-semibold text-muted-theme inline-flex items-center gap-1.5 truncate">
+              <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {ui.city} ({place.name.split(',')[0]})
+            </label>
+            {placeSource === 'custom' && (
+              <button
+                type="button"
+                onClick={resetPlaceToProfile}
+                className="inline-flex items-center gap-1 text-[10.5px] font-bold hover:underline cursor-pointer whitespace-nowrap"
+                style={{ color: 'var(--saffron)' }}
+              >
+                <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
+                {ui.resetToProfile}
+              </button>
+            )}
+          </div>
           <CitySearchInput
             value={query}
             onChangeValue={setQuery}
@@ -408,10 +554,50 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             ))}
           </div>
         </div>
+        {/* Location source & calculated timezone status strip */}
+        <div className="md:col-span-2 xl:col-span-4 pt-2 border-t border-theme flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`px-2 py-0.5 rounded-full font-semibold border ${
+                placeSource === 'custom'
+                  ? 'border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+                  : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+              }`}
+            >
+              {placeSource === 'custom' ? ui.customLocation : ui.fromProfile}
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full surface-muted border border-theme font-mono font-semibold">
+              <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+              {ui.calcTz}: {place.tz} ({formatUtcOffsetLabel(daily.tzOffsetMinutes)})
+            </span>
+          </div>
+          {tzDiffersFromDevice && (
+            <span className="text-muted-theme">
+              {lang === 'te'
+                ? `మీ పరికర సమయ మండలం ${deviceTz}; గణనలు ${place.tz} ప్రకారం చూపబడుతున్నాయి.`
+                : lang === 'hi'
+                  ? `आपके डिवाइस का समय क्षेत्र ${deviceTz} है; गणनाएँ ${place.tz} के अनुसार दिखाई जा रही हैं।`
+                  : `Device timezone is ${deviceTz}; times shown in ${place.tz}.`}
+            </span>
+          )}
+        </div>
       </div>
 
+      {/* Polar / High-latitude Calculation Notice */}
+      {(solarStatus !== 'calculated' || ascendantStatus === 'high_latitude_unstable') && (
+        <div className="rounded-xl px-3.5 py-2.5 border border-amber-600/50 bg-amber-500/15 text-xs flex items-start gap-2 text-amber-950 dark:text-amber-100">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+          <div className="space-y-0.5">
+            {solarStatus === 'polar_day' && <div>{ui.polarDayNotice}</div>}
+            {solarStatus === 'polar_night' && <div>{ui.polarNightNotice}</div>}
+            {solarStatus === 'unavailable' && <div>{ui.solarUnavailableNotice}</div>}
+            {ascendantStatus === 'high_latitude_unstable' && <div>{ui.highLatNotice}</div>}
+          </div>
+        </div>
+      )}
+
       {/* Clear Pre-Sunrise Explanation Pill (prevents confusion when Vedic Vara = previous night!) */}
-      {subTab === 'daily' && p.isBeforeSunrise && (
+      {subTab === 'daily' && hasSunriseTime && p.isBeforeSunrise && (
         <div className="rounded-xl px-3.5 py-2.5 border border-amber-600/40 bg-amber-500/10 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-950 dark:text-amber-100">
           <span>
             {lang === 'te'
@@ -420,17 +606,15 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
                 ? `सूर्योदय (${p.sunriseLocal}) से पूर्व का समय — अंग्रेज़ी दिन ${VARA_NAMES.hi[p.civilVaraIndex]}, वैदिक वार ${VARA_NAMES.hi[p.varaIndex]} रात्रि।`
                 : `Selected time is before local sunrise (${p.sunriseLocal}) — civil day is ${VARA_NAMES.en[p.civilVaraIndex]}, while Vedic weekday is still ${VARA_NAMES.en[p.varaIndex]} night.`}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              const [hh = '06', mm = '45'] = p.sunriseLocal.split(':');
-              const totalMin = Number(hh) * 60 + Number(mm) + 2;
-              setTimeStr(`${String(Math.floor(totalMin / 60) % 24).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}:00`);
-            }}
-            className="px-2.5 py-1 rounded-lg bg-maroon text-amber-50 font-semibold text-[11px] whitespace-nowrap cursor-pointer"
-          >
-            {ui.sunriseBtn} ({p.sunriseLocal}) →
-          </button>
+          {sunriseJumpTime && (
+            <button
+              type="button"
+              onClick={() => setTimeStr(sunriseJumpTime)}
+              className="px-2.5 py-1 rounded-lg bg-maroon text-amber-50 font-semibold text-[11px] whitespace-nowrap cursor-pointer"
+            >
+              {ui.sunriseBtn} ({p.sunriseLocal}) →
+            </button>
+          )}
         </div>
       )}
 
@@ -585,8 +769,11 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const now = new Date();
-                    setMonthYear({ year: now.getFullYear(), month: now.getMonth() + 1 });
+                    const nowInZone = getNowInTimeZone(place.tz);
+                    setMonthYear({
+                      year: Number(nowInZone.dateStr.slice(0, 4)),
+                      month: Number(nowInZone.dateStr.slice(5, 7)),
+                    });
                   }}
                   className="px-2.5 py-1 rounded-lg surface-muted border border-theme text-xs font-semibold cursor-pointer"
                 >
@@ -803,10 +990,12 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
               <Hourglass className="w-4 h-4" /> Live Hindu Ghati Clock
             </div>
             <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight">
-              {liveGhati.formatted}
+              {liveGhati ? liveGhati.formatted : '—'}
             </div>
             <div className="text-xs text-muted-theme">
-              Relative to local Sunrise (<strong>{p.sunriseLocal}</strong>) · {place.name.split(',')[0]}
+              {liveGhati
+                ? <>Relative to local Sunrise (<strong>{p.sunriseLocal}</strong>) · {place.name.split(',')[0]}</>
+                : <>{ui.ghatiUnavailable} · {place.name.split(',')[0]}</>}
             </div>
             <div className="surface-muted rounded-xl p-3 text-[11px] text-muted-theme space-y-1">
               <div>• <strong>1 Day</strong> = 60 Ghatis (from sunrise to next sunrise)</div>
@@ -833,10 +1022,12 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
             <div className="surface-muted rounded-xl p-4 text-center">
               <div className="text-[10px] uppercase text-muted-theme font-bold">Converted Value</div>
               <div className="text-xl font-black font-mono mt-1" style={{ color: 'var(--saffron)' }}>
-                {customGhati.formatted}
+                {customGhati ? customGhati.formatted : '—'}
               </div>
               <div className="text-[11px] text-muted-theme mt-1">
-                Ishtakala (Birth Ghati-Pal) format for classical records
+                {customGhati
+                  ? 'Ishtakala (Birth Ghati-Pal) format for classical records'
+                  : ui.ghatiUnavailable}
               </div>
             </div>
           </div>

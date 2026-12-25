@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetName": "JyotishSutra Golden Reference Dataset",
+  "description": "Curated 16-case astronomical and Jyotish reference dataset covering India, Southern Hemisphere, Western Hemisphere & DST, DST transition boundaries, near-midnight/near-sunrise births, leap day, historical 1947-08-15 Indian Independence chart, high-latitude Reykjavik, and polar Tromso solstices.",
+  "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+  "cases": [
+    {
+      "id": "in_hyderabad_sample",
+      "name": "Hyderabad (Near Sunrise Sample)",
+      "description": "Standard Indian baseline matching SAMPLE_CHARTS[0]; near-sunrise birth in Hyderabad, Telangana.",
+      "tags": ["india", "standard", "near-sunrise", "sample"],
+      "input": {
+        "date": "1992-08-15",
+        "time": "06:30:00",
+        "timezone": "Asia/Kolkata",
+        "lat": 17.385,
+        "lon": 78.4867,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 330,
+        "sunSign": 3,
+        "moonSign": 10,
+        "lagnaSign": 4,
+        "ayanamshaRange": [23.68, 23.82],
+        "sunSiderealLon": 118.697,
+        "moonSiderealLon": 316.2156,
+        "dayDurationHoursRange": [12.0, 13.5],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "in_varanasi_morning",
+      "name": "Varanasi (Northern India Morning)",
+      "description": "Morning chart in Varanasi, Uttar Pradesh; standard IST reference.",
+      "tags": ["india", "standard", "north-india"],
+      "input": {
+        "date": "1990-05-10",
+        "time": "09:15:00",
+        "timezone": "Asia/Kolkata",
+        "lat": 25.3176,
+        "lon": 82.9739,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 330,
+        "sunSign": 0,
+        "moonSign": 6,
+        "lagnaSign": 2,
+        "ayanamshaRange": [23.65, 23.8],
+        "sunSiderealLon": 25.5125,
+        "moonSiderealLon": 209.2568,
+        "dayDurationHoursRange": [12.5, 14.0],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "in_delhi_independence_1947",
+      "name": "New Delhi (Indian Independence 1947-08-15)",
+      "description": "Historical Indian Independence chart at midnight IST in New Delhi; classic Taurus Lagna and Cancer stellium near-midnight edge case.",
+      "tags": ["india", "historical", "near-midnight", "independence-1947"],
+      "input": {
+        "date": "1947-08-15",
+        "time": "00:00:00",
+        "timezone": "Asia/Kolkata",
+        "lat": 28.6139,
+        "lon": 77.209,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 330,
+        "sunSign": 3,
+        "moonSign": 3,
+        "lagnaSign": 1,
+        "ayanamshaRange": [23.05, 23.2],
+        "sunSiderealLon": 117.9887,
+        "moonSiderealLon": 93.9838,
+        "dayDurationHoursRange": [12.5, 14.0],
+        "isBeforeSunrise": true,
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "in_chennai_leap_day_2024",
+      "name": "Chennai (Leap Day 2024-02-29)",
+      "description": "Leap day birth in Chennai, Tamil Nadu validating Gregorian Feb 29 date/JD handling and evening IST calculation.",
+      "tags": ["india", "standard", "leap-day", "south-india"],
+      "input": {
+        "date": "2024-02-29",
+        "time": "18:45:00",
+        "timezone": "Asia/Kolkata",
+        "lat": 13.0827,
+        "lon": 80.2707,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 330,
+        "sunSign": 10,
+        "moonSign": 6,
+        "lagnaSign": 4,
+        "ayanamshaRange": [24.12, 24.28],
+        "sunSiderealLon": 316.2465,
+        "moonSiderealLon": 190.8669,
+        "dayDurationHoursRange": [11.5, 12.5],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "in_kanyakumari_equator_adj",
+      "name": "Kanyakumari (Equator-Adjacent Near Sunrise)",
+      "description": "Southernmost tip of mainland India (8.09 deg N), near-equator day length invariant and pre-sunrise/near-sunrise edge.",
+      "tags": ["india", "equator-adjacent", "near-sunrise"],
+      "input": {
+        "date": "2001-04-14",
+        "time": "05:55:00",
+        "timezone": "Asia/Kolkata",
+        "lat": 8.0883,
+        "lon": 77.5385,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 330,
+        "sunSign": 0,
+        "moonSign": 8,
+        "lagnaSign": 11,
+        "ayanamshaRange": [23.8, 23.95],
+        "sunSiderealLon": 0.2538,
+        "moonSiderealLon": 252.288,
+        "dayDurationHoursRange": [11.8, 12.6],
+        "isBeforeSunrise": true,
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "sh_sydney_aedt",
+      "name": "Sydney (Southern Hemisphere Summer AEDT)",
+      "description": "Southern Hemisphere summer chart in Sydney, Australia (UTC+11 AEDT); long southern summer daylight.",
+      "tags": ["southern-hemisphere", "dst", "summer"],
+      "input": {
+        "date": "2025-01-15",
+        "time": "14:30:00",
+        "timezone": "Australia/Sydney",
+        "lat": -33.8688,
+        "lon": 151.2093,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 660,
+        "sunSign": 9,
+        "moonSign": 3,
+        "lagnaSign": 0,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 271.0214,
+        "moonSiderealLon": 105.8667,
+        "dayDurationHoursRange": [13.5, 15.0],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "sh_cape_town_winter",
+      "name": "Cape Town (Southern Hemisphere Winter SAST)",
+      "description": "Southern Hemisphere winter chart in Cape Town, South Africa (UTC+2 SAST); short southern winter daylight.",
+      "tags": ["southern-hemisphere", "standard", "winter"],
+      "input": {
+        "date": "2025-07-04",
+        "time": "10:00:00",
+        "timezone": "Africa/Johannesburg",
+        "lat": -33.9249,
+        "lon": 18.4241,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 120,
+        "sunSign": 2,
+        "moonSign": 6,
+        "lagnaSign": 3,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 78.3992,
+        "moonSiderealLon": 185.0221,
+        "dayDurationHoursRange": [9.5, 10.6],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "sh_sao_paulo_brt",
+      "name": "Sao Paulo (Southern & Western Hemisphere BRT)",
+      "description": "Southern and Western Hemisphere midday chart in Sao Paulo, Brazil (UTC-3 BRT, no DST since 2019).",
+      "tags": ["southern-hemisphere", "western-hemisphere", "standard"],
+      "input": {
+        "date": "2025-10-12",
+        "time": "12:00:00",
+        "timezone": "America/Sao_Paulo",
+        "lat": -23.5505,
+        "lon": -46.6333,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": -180,
+        "sunSign": 5,
+        "moonSign": 2,
+        "lagnaSign": 9,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 175.3231,
+        "moonSiderealLon": 70.7253,
+        "dayDurationHoursRange": [12.0, 13.2],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "wh_new_york_edt",
+      "name": "New York (Summer EDT)",
+      "description": "Western Hemisphere summer chart in New York observing Daylight Saving Time (UTC-4 EDT).",
+      "tags": ["western-hemisphere", "dst", "summer"],
+      "input": {
+        "date": "2025-07-04",
+        "time": "12:00:00",
+        "timezone": "America/New_York",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": -240,
+        "sunSign": 2,
+        "moonSign": 6,
+        "lagnaSign": 5,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 78.717,
+        "moonSiderealLon": 188.9661,
+        "dayDurationHoursRange": [14.3, 15.5],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "wh_new_york_est",
+      "name": "New York (Winter EST)",
+      "description": "Western Hemisphere winter chart in New York observing Standard Time (UTC-5 EST).",
+      "tags": ["western-hemisphere", "standard", "winter"],
+      "input": {
+        "date": "2025-01-15",
+        "time": "12:00:00",
+        "timezone": "America/New_York",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": -300,
+        "sunSign": 9,
+        "moonSign": 3,
+        "lagnaSign": 0,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 271.5941,
+        "moonSiderealLon": 113.1771,
+        "dayDurationHoursRange": [9.0, 10.2],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "wh_london_bst_midnight",
+      "name": "London (Summer BST Near Midnight)",
+      "description": "Summer solstice near-midnight birth in London observing British Summer Time (UTC+1 BST), testing UTC date rollback across midnight.",
+      "tags": ["western-hemisphere", "europe", "dst", "near-midnight", "summer-solstice"],
+      "input": {
+        "date": "2025-06-21",
+        "time": "23:55:00",
+        "timezone": "Europe/London",
+        "lat": 51.5074,
+        "lon": -0.1278,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 60,
+        "sunSign": 2,
+        "moonSign": 0,
+        "lagnaSign": 9,
+        "ayanamshaRange": [24.13, 24.3],
+        "sunSiderealLon": 66.5903,
+        "moonSiderealLon": 18.5615,
+        "dayDurationHoursRange": [16.0, 17.2],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "dst_ny_spring_forward_2026",
+      "name": "New York (2026 Spring-Forward DST Boundary)",
+      "description": "Immediately after US spring-forward transition on 2026-03-08 (02:00 EST -> 03:00 EDT); verifies UTC-4 offset resolution.",
+      "tags": ["western-hemisphere", "dst", "dst-transition", "spring-forward"],
+      "input": {
+        "date": "2026-03-08",
+        "time": "03:30:00",
+        "timezone": "America/New_York",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": -240,
+        "sunSign": 10,
+        "moonSign": 6,
+        "lagnaSign": 8,
+        "ayanamshaRange": [24.15, 24.32],
+        "sunSiderealLon": 323.5073,
+        "moonSiderealLon": 199.7334,
+        "dayDurationHoursRange": [11.0, 12.2],
+        "isBeforeSunrise": true,
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "dst_ny_fall_back_2026",
+      "name": "New York (2026 Fall-Back DST Boundary)",
+      "description": "Immediately after US fall-back transition on 2026-11-01 (02:00 EDT -> 01:00 EST); verifies UTC-5 offset resolution.",
+      "tags": ["western-hemisphere", "dst", "dst-transition", "fall-back"],
+      "input": {
+        "date": "2026-11-01",
+        "time": "02:30:00",
+        "timezone": "America/New_York",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": -300,
+        "sunSign": 6,
+        "moonSign": 3,
+        "lagnaSign": 4,
+        "ayanamshaRange": [24.15, 24.32],
+        "sunSiderealLon": 194.655,
+        "moonSiderealLon": 97.6403,
+        "dayDurationHoursRange": [9.8, 11.2],
+        "isBeforeSunrise": true,
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "high_lat_reykjavik_2026",
+      "name": "Reykjavik (High Latitude 64.15N Summer Solstice)",
+      "description": "High-latitude sub-Arctic summer solstice in Reykjavik, Iceland (64.1466N, UTC+0); extreme daylight duration (>20h) below the 66 deg Arctic instability threshold.",
+      "tags": ["high-latitude", "north-atlantic", "summer-solstice"],
+      "input": {
+        "date": "2026-06-21",
+        "time": "12:00:00",
+        "timezone": "Atlantic/Reykjavik",
+        "lat": 64.1466,
+        "lon": -21.9426,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 0,
+        "sunSign": 2,
+        "moonSign": 5,
+        "lagnaSign": 4,
+        "ayanamshaRange": [24.15, 24.32],
+        "sunSiderealLon": 65.9134,
+        "moonSiderealLon": 150.9886,
+        "dayDurationHoursRange": [20.0, 22.5],
+        "expectedSolarStatus": "calculated",
+        "expectedAscendantStatus": "calculated"
+      }
+    },
+    {
+      "id": "polar_tromso_summer_2026",
+      "name": "Tromso (Polar Day Summer Solstice 69.65N)",
+      "description": "Arctic polar day case in Tromso, Norway (69.6492N) on 2026-06-21 summer solstice (CEST UTC+2). Midnight Sun: no sunrise/sunset events.",
+      "tags": ["polar", "high-latitude", "polar-day", "summer-solstice", "dst"],
+      "input": {
+        "date": "2026-06-21",
+        "time": "12:00:00",
+        "timezone": "Europe/Oslo",
+        "lat": 69.6492,
+        "lon": 18.9553,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 120,
+        "sunSign": 2,
+        "moonSign": 4,
+        "ayanamshaRange": [24.15, 24.32],
+        "sunSiderealLon": 65.8339,
+        "moonSiderealLon": 149.9086,
+        "expectedSolarStatus": "polar_day",
+        "expectedAscendantStatus": "high_latitude_unstable"
+      }
+    },
+    {
+      "id": "polar_tromso_winter_2026",
+      "name": "Tromso (Polar Night Winter Solstice 69.65N)",
+      "description": "Arctic polar night case in Tromso, Norway (69.6492N) on 2026-12-21 winter solstice (CET UTC+1). Sun stays below horizon all day.",
+      "tags": ["polar", "high-latitude", "polar-night", "winter-solstice"],
+      "input": {
+        "date": "2026-12-21",
+        "time": "12:00:00",
+        "timezone": "Europe/Oslo",
+        "lat": 69.6492,
+        "lon": 18.9553,
+        "ayanamsha": "lahiri"
+      },
+      "source": "astronomy-engine VSOP87/ELP2000 baseline + analytical astronomical invariants (ready for external Swiss Ephemeris/JHora cross-check)",
+      "method": {
+        "ayanamsha": "lahiri",
+        "nodeType": "mean",
+        "houseSystem": "whole"
+      },
+      "toleranceDeg": 0.1,
+      "expected": {
+        "tzOffsetMinutes": 60,
+        "sunSign": 8,
+        "moonSign": 0,
+        "ayanamshaRange": [24.15, 24.32],
+        "sunSiderealLon": 245.3461,
+        "moonSiderealLon": 28.7122,
+        "expectedSolarStatus": "polar_night",
+        "expectedAscendantStatus": "high_latitude_unstable"
+      }
+    }
+  ]
+}

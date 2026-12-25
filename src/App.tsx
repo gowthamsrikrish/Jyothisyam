@@ -1,35 +1,39 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
-  Activity,
+  AlertTriangle,
   BookOpen,
   CalendarHeart,
-  CalendarRange,
-  Compass,
   Download,
   Flame,
-  Flower2,
-  Grid3X3,
   HeartHandshake,
   LayoutDashboard,
   Moon,
-  Orbit,
   Plus,
-  Radar,
   Settings,
   Shield,
   Smartphone,
-  Sparkles,
   Sun,
   Timer,
   Trash2,
-  Wrench,
   Clock,
   Pencil,
   X,
 } from 'lucide-react';
-import { AppMode, AppPreferences, AyanamshaType, BirthData, HouseSystem, LanguageCode, LifeEvent, NodeType, SkyMood, YogaMatch } from './engine/types';
-import { calculateHoroscope, createNowBirthData } from './engine/horoscope';
+import {
+  AppMode,
+  AppPreferences,
+  AyanamshaType,
+  BirthData,
+  HoroscopeChart,
+  HouseSystem,
+  LanguageCode,
+  LifeEvent,
+  NodeType,
+  SkyMood,
+  YogaMatch,
+} from './engine/types';
+import { DEFAULT_PREFERENCES, calculateHoroscope, createNowBirthData } from './engine/horoscope';
 import { shiftBirthDateTime } from './engine/julian';
 import { loadActiveChartId, loadCharts, loadPreferences, saveActiveChartId, saveCharts, savePreferences } from './utils/storage';
 import { t } from './i18n/labels';
@@ -37,7 +41,8 @@ import { SIMPLE_UI, SKY_MOOD_LABELS, pickText } from './i18n/simpleLifeCopy';
 import { ChartModal } from './components/ChartModal';
 import { RectifyBar } from './components/RectifyBar';
 import { ToranamStrip } from './components/AgraharamMotifs';
-import { AgraharamSkyBanner } from './components/AgraharamSkyBanner';
+import { AgraharamSkyBanner, SkySolarStatus } from './components/AgraharamSkyBanner';
+import { PanditMobileLauncher, PanditSidebarNav, PanditTabId, usePanditNavState } from './components/PanditNav';
 import { WorkbenchPage } from './pages/WorkbenchPage';
 import { SimpleHomePage } from './pages/SimpleHomePage';
 
@@ -83,26 +88,36 @@ const SIMPLE_NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className
   { id: 'guide', icon: BookOpen },
 ];
 
-const PANDIT_NAV_ITEMS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }> = [
-  { id: 'workbench', icon: LayoutDashboard, mobilePrimary: true },
-  { id: 'insights', icon: Shield, mobilePrimary: true },
-  { id: 'vargas', icon: Grid3X3 },
-  { id: 'dashas', icon: Timer, mobilePrimary: true },
-  { id: 'strengths', icon: Activity },
-  { id: 'yogas', icon: Sparkles },
-  { id: 'jaimini', icon: Compass },
-  { id: 'gochar', icon: Radar },
-  { id: 'dailyPanchang', icon: Sun, mobilePrimary: true },
-  { id: 'chakras', icon: Orbit },
-  { id: 'varshaphal', icon: CalendarRange },
-  { id: 'shraddha', icon: Flower2 },
-  { id: 'compatibility', icon: HeartHandshake },
-  { id: 'tools', icon: Wrench },
-  { id: 'guide', icon: BookOpen, mobilePrimary: true },
+const PANDIT_DOCK_ITEMS: Array<{ id: PanditTabId; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'workbench', icon: LayoutDashboard },
+  { id: 'insights', icon: Shield },
+  { id: 'dashas', icon: Timer },
+  { id: 'dailyPanchang', icon: Sun },
+  { id: 'guide', icon: BookOpen },
 ];
 
 const SIMPLE_TAB_SET = new Set<TabId>(SIMPLE_NAV_ITEMS.map((n) => n.id));
-const PANDIT_TAB_SET = new Set<TabId>(PANDIT_NAV_ITEMS.map((n) => n.id));
+const PANDIT_TAB_SET = new Set<TabId>([
+  'workbench',
+  'insights',
+  'vargas',
+  'dashas',
+  'strengths',
+  'yogas',
+  'jaimini',
+  'gochar',
+  'dailyPanchang',
+  'chakras',
+  'varshaphal',
+  'shraddha',
+  'compatibility',
+  'tools',
+  'guide',
+]);
+
+function formatHHMM(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
 
 const APK_DOWNLOAD_URL =
   'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.2-debug.apk';
@@ -133,6 +148,30 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showChartList, setShowChartList] = useState(false);
   const [yogaState, setYogaState] = useState<{ key: string | null; matches: YogaMatch[] }>({ key: null, matches: [] });
+  // JS-10 merge hookup:
+  //   import { onStorageError } from './utils/storage';
+  //   useEffect(() => onStorageError(setStorageError), []);
+  const [storageError, setStorageError] = useState<string | null>(null);
+  // JS-06: Controlled 60-second refresh tick for live sky banner (never recomputes natal chart)
+  const [skyTick, setSkyTick] = useState(0);
+
+  const panditNav = usePanditNavState(activeTab, appMode === 'pandit');
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setSkyTick((n) => n + 1);
+    }, 60_000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setSkyTick((n) => n + 1);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const switchAppMode = (nextMode: AppMode) => {
     setPrefs((p) => ({ ...p, appMode: nextMode }));
@@ -166,27 +205,54 @@ export default function App() {
     return { ...savedActiveBirth, date: rectifyDraft.date, time: rectifyDraft.time };
   }, [savedActiveBirth, rectifyDraft]);
 
-  const chart = useMemo(
-    () => calculateHoroscope(effectiveBirth, prefs),
-    [effectiveBirth, prefs],
+  // JS-05: Narrow calculation dependencies to the 7 mathematical preference fields only.
+  // Toggling display prefs (theme, appMode, skyMood, chartStyle, showDegreesInChart,
+  // showRetroInChart, showTransitsInWorkbench, language) never triggers calculateHoroscope.
+  const calcPrefsKey = `${prefs.ayanamsha}|${prefs.nodeType}|${prefs.houseSystem}|${prefs.karakaScheme}|${prefs.horaMethod}|${prefs.drekkanaMethod}|${prefs.masaSystem}`;
+  const calcPrefs = useMemo<AppPreferences>(
+    () => ({
+      ...DEFAULT_PREFERENCES,
+      ayanamsha: prefs.ayanamsha,
+      nodeType: prefs.nodeType,
+      houseSystem: prefs.houseSystem,
+      karakaScheme: prefs.karakaScheme,
+      horaMethod: prefs.horaMethod,
+      drekkanaMethod: prefs.drekkanaMethod,
+      masaSystem: prefs.masaSystem,
+    }),
+    [calcPrefsKey],
   );
 
-  // Live TODAY Panchang for the interactive AgraharamSkyBanner Moon phase, Nakshatra & Auto Sky Mood
+  const rawChart = useMemo(
+    () => calculateHoroscope(effectiveBirth, calcPrefs),
+    [effectiveBirth, calcPrefs],
+  );
+
+  const chart = useMemo<HoroscopeChart>(
+    () => ({ ...rawChart, preferences: prefs }),
+    [rawChart, prefs],
+  );
+
+  // Live TODAY Panchang for the interactive AgraharamSkyBanner Moon phase, Nakshatra & Auto Sky Mood.
+  // Refreshes every 60s and when tab becomes visible without recomputing the natal birth chart.
   const todaySkyPanchang = useMemo(() => {
+    const refreshedAt = new Date();
     const nowBirth = createNowBirthData(
       savedActiveBirth.latitude,
       savedActiveBirth.longitude,
       'Today Sky',
       savedActiveBirth.timezone,
     );
-    const todayChart = calculateHoroscope(nowBirth, prefs);
+    const todayChart = calculateHoroscope(nowBirth, calcPrefs);
     return {
       tithiIndex: todayChart.panchang.tithiIndex,
       nakshatraIndex: todayChart.panchang.nakshatraIndex,
       sunriseUTC: todayChart.panchang.sunriseUTC,
       sunsetUTC: todayChart.panchang.sunsetUTC,
+      solarStatus: (todayChart.panchang as { solarStatus?: SkySolarStatus }).solarStatus,
+      lastUpdated: formatHHMM(refreshedAt),
     };
-  }, [savedActiveBirth.latitude, savedActiveBirth.longitude, savedActiveBirth.timezone, prefs.ayanamsha, prefs.masaSystem]);
+  }, [savedActiveBirth.latitude, savedActiveBirth.longitude, savedActiveBirth.timezone, prefs.ayanamsha, prefs.masaSystem, calcPrefs, skyTick]);
 
   const updatePref = (patch: Partial<AppPreferences>) => setPrefs((p) => ({ ...p, ...patch }));
 
@@ -254,7 +320,6 @@ export default function App() {
   };
 
   const lang = prefs.language;
-  const visibleNavItems = appMode === 'simple' ? SIMPLE_NAV_ITEMS : PANDIT_NAV_ITEMS;
   const simpleUi = SIMPLE_UI[lang];
 
   return (
@@ -408,33 +473,46 @@ export default function App() {
       {/* Main Layout */}
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {/* Desktop / Tablet Sidebar */}
-        <aside className="no-print hidden lg:flex flex-col w-56 shrink-0 px-3 py-4 gap-1 border-r border-theme/80" aria-label="Primary sections">
-          <div className="px-3 pb-2 text-[10px] uppercase tracking-[0.16em] font-bold flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
-            <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} aria-hidden="true" />
-            {appMode === 'simple'
-              ? lang === 'te' ? 'గృహస్థ సేవలు' : lang === 'hi' ? 'सरल सेवाएँ' : 'Simple Menu'
-              : lang === 'te' ? 'జ్యోతిష పంచాంగ సూచిక' : lang === 'hi' ? 'पंडित सूची' : 'Pandit Index'}
-          </div>
-          {visibleNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center gap-2.5 min-h-[40px] px-3 py-2 rounded-r-lg text-[13px] transition cursor-pointer ${
-                  active
-                    ? 'nav-item-active font-bold'
-                    : 'hover:bg-amber-700/6 text-muted-theme hover:text-[var(--text-main)] font-medium'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{t(lang, item.id)}</span>
-              </button>
-            );
-          })}
+        <aside className="no-print hidden lg:flex flex-col w-60 shrink-0 px-3 py-4 gap-1 border-r border-theme/80" aria-label="Primary sections">
+          {appMode === 'simple' ? (
+            <>
+              <div className="px-3 pb-2 text-[10px] uppercase tracking-[0.16em] font-bold flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
+                <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} aria-hidden="true" />
+                {lang === 'te' ? 'గృహస్థ సేవలు' : lang === 'hi' ? 'सरल सेवाएँ' : 'Simple Menu'}
+              </div>
+              {SIMPLE_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full flex items-center gap-2.5 min-h-[40px] px-3 py-2 rounded-r-lg text-[13px] transition cursor-pointer ${
+                      active
+                        ? 'nav-item-active font-bold'
+                        : 'hover:bg-amber-700/6 text-muted-theme hover:text-[var(--text-main)] font-medium'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(lang, item.id)}</span>
+                  </button>
+                );
+              })}
+            </>
+          ) : (
+            <PanditSidebarNav
+              lang={lang}
+              activeTab={activeTab}
+              onSelect={(id) => setActiveTab(id)}
+              pinned={panditNav.pinned}
+              recent={panditNav.recent}
+              collapsed={panditNav.collapsed}
+              onTogglePin={panditNav.togglePin}
+              onToggleGroup={panditNav.toggleGroup}
+            />
+          )}
 
           <div className="mt-auto pt-5 px-3 border-t border-theme/70 space-y-2">
             {!isNativeApp && (
@@ -491,32 +569,37 @@ export default function App() {
             </div>
           </div>
 
-          {/* Horizontal Sub-Nav on Tablet/Mobile for Pandit secondary tabs */}
-          {appMode === 'pandit' && (
-            <div className="no-print relative lg:hidden">
-              <div className="flex overflow-x-auto gap-1.5 pb-1 pr-8">
-                {PANDIT_NAV_ITEMS.map((item) => {
-                  const active = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveTab(item.id)}
-                      className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
-                        active ? 'bg-maroon text-amber-50 border-maroon' : 'surface-card border-theme'
-                      }`}
-                    >
-                      {t(lang, item.id)}
-                    </button>
-                  );
-                })}
+          {/* Dismissible Storage Error Alert (ready for JS-10 onStorageError hookup) */}
+          {storageError && (
+            <div
+              role="alert"
+              className="no-print rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 flex items-start justify-between gap-2 text-xs text-red-900 dark:text-red-200"
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" aria-hidden="true" />
+                <span className="break-words">{storageError}</span>
               </div>
-              <div
-                className="pointer-events-none absolute top-0 right-0 bottom-1 w-8"
-                style={{ background: 'linear-gradient(to left, var(--bg-page), transparent)' }}
-                aria-hidden="true"
-              />
+              <button
+                type="button"
+                onClick={() => setStorageError(null)}
+                aria-label="Dismiss storage warning"
+                className="p-0.5 rounded-md hover:bg-red-500/15 shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
+          )}
+
+          {/* Compact Category Launcher Drawer on Tablet/Mobile for all 15 Pandit modules */}
+          {appMode === 'pandit' && (
+            <PanditMobileLauncher
+              lang={lang}
+              activeTab={activeTab}
+              onSelect={(id) => setActiveTab(id)}
+              pinned={panditNav.pinned}
+              recent={panditNav.recent}
+              onTogglePin={panditNav.togglePin}
+            />
           )}
 
           {/* Birth-Time Rectification Bar */}
@@ -536,6 +619,7 @@ export default function App() {
             <AgraharamSkyBanner
               chart={chart}
               todayPanchang={todaySkyPanchang}
+              lastUpdated={todaySkyPanchang.lastUpdated}
               skyMood={skyMood}
               onChangeSkyMood={(m) => updatePref({ skyMood: m })}
               onNavigate={(target) => setActiveTab(target)}
@@ -545,6 +629,7 @@ export default function App() {
             <AgraharamSkyBanner
               chart={chart}
               todayPanchang={todaySkyPanchang}
+              lastUpdated={todaySkyPanchang.lastUpdated}
               skyMood={skyMood}
               onChangeSkyMood={(m) => updatePref({ skyMood: m })}
               onNavigate={(target) => {
@@ -677,7 +762,7 @@ export default function App() {
         aria-label="Quick navigation"
       >
         <div className="grid grid-cols-5">
-          {(appMode === 'simple' ? SIMPLE_NAV_ITEMS : PANDIT_NAV_ITEMS.filter((n) => n.mobilePrimary)).map((item) => {
+          {(appMode === 'simple' ? SIMPLE_NAV_ITEMS : PANDIT_DOCK_ITEMS).map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
