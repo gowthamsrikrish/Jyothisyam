@@ -101,7 +101,7 @@ const SIMPLE_TAB_SET = new Set<TabId>(SIMPLE_NAV_ITEMS.map((n) => n.id));
 const PANDIT_TAB_SET = new Set<TabId>(PANDIT_NAV_ITEMS.map((n) => n.id));
 
 const APK_DOWNLOAD_URL =
-  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.0-debug.apk';
+  'https://github.com/gowthamsrikrish/Jyothisyam/raw/main/releases/JyotishSutra-v4.1-debug.apk';
 
 const isNativeApp = Capacitor.isNativePlatform();
 
@@ -408,8 +408,8 @@ export default function App() {
           <div className="px-3 pb-2 text-[10px] uppercase tracking-[0.16em] font-bold flex items-center gap-1.5" style={{ color: 'var(--kumkum)' }}>
             <span className="inline-block w-1.5 h-1.5 rotate-45" style={{ backgroundColor: 'var(--pasupu)' }} aria-hidden="true" />
             {appMode === 'simple'
-              ? lang === 'te' ? 'సామాన్య సేవలు' : lang === 'hi' ? 'सरल सेवाएँ' : 'Simple Menu'
-              : lang === 'te' ? 'పండిత పంచాంగ సూచిక' : lang === 'hi' ? 'पंडित सूची' : 'Pandit Index'}
+              ? lang === 'te' ? 'గృహస్థ సేవలు' : lang === 'hi' ? 'सरल सेवाएँ' : 'Simple Menu'
+              : lang === 'te' ? 'జ్యోతిష పంచాంగ సూచిక' : lang === 'hi' ? 'पंडित सूची' : 'Pandit Index'}
           </div>
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
@@ -439,15 +439,15 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg border border-theme surface-muted text-[11.5px] font-semibold hover:border-[var(--border-strong)] transition whitespace-nowrap"
-                aria-label="Download Android APK version 4.0"
+                aria-label="Download Android APK version 4.1"
               >
                 <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--kumkum)' }} aria-hidden="true" />
-                Android APK (v4.0)
+                Android APK (v4.1)
               </a>
             )}
             <div className="space-y-0.5">
               <div className="font-display font-bold text-sm" style={{ color: 'var(--saffron)' }}>
-                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.0</span>
+                JyotishSutra <span className="text-[11px] font-sans font-semibold text-muted-theme">v4.1</span>
               </div>
               <div className="text-[10.5px] text-muted-theme">VSOP87 / ELP Sidereal</div>
               <div className="text-[10.5px] text-muted-theme">100% Offline · Clean-Room</div>
@@ -794,7 +794,7 @@ export default function App() {
             <div className="p-4 space-y-3.5 text-xs">
               <div>
                 <label className="block font-semibold text-muted-theme mb-1">
-                  {lang === 'te' ? 'యాప్ మోడ్ (సామాన్య / పండిత)' : lang === 'hi' ? 'ऐप मोड (सरल / पंडित)' : 'App Experience Mode'}
+                  {lang === 'te' ? 'విభాగం (గృహస్థ / జ్యోతిష)' : lang === 'hi' ? 'ऐप मोड (सरल / पंडित)' : 'App Experience Mode'}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {([
@@ -954,7 +954,7 @@ export default function App() {
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-xl bg-maroon text-amber-50 text-xs font-semibold"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.0)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.0)' : 'Download Android APK (v4.0)'}
+                    {lang === 'te' ? 'Android APK డౌన్‌లోడ్ (v4.1)' : lang === 'hi' ? 'Android APK डाउनलोड (v4.1)' : 'Download Android APK (v4.1)'}
                   </a>
                 </div>
               )}

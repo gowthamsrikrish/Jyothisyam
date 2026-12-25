@@ -313,7 +313,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({
               }`}
             >
               {simpleMode && id === 'choghadiya'
-                ? lang === 'te' ? 'మంచి గంటలు' : lang === 'hi' ? 'शुभ घंटे' : 'Good Hours'
+                ? lang === 'te' ? 'శుభ ఘడియలు' : lang === 'hi' ? 'शुभ घंटे' : 'Good Hours'
                 : TAB_LABELS[lang][id]}
             </button>
           ))}

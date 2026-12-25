@@ -358,7 +358,7 @@ export const MuhurthamPanel: React.FC<MuhurthamPanelProps> = ({
               !strictMode ? 'bg-amber-600 text-white border-amber-600' : 'surface-muted border-theme'
             }`}
           >
-            {lang === 'te' ? 'అన్నీ / బ్యాకప్' : 'All / Backup'}
+            {lang === 'te' ? 'అన్నీ / నకలు' : 'All / Backup'}
           </button>
         </div>
       </div>

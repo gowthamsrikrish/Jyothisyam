@@ -32,7 +32,7 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
     desc: {
       en: 'Tap "+ New Chart" in the top bar. Type the name, birth date, exact birth time, and search the city from the built-in offline atlas (2,796 cities). Timezone fills automatically!',
       hi: 'ऊपर "+ नई कुंडली" दबाएँ। नाम, जन्म तिथि, सही जन्म समय डालें और ऑफ़लाइन एटलस (2,796 शहर) से शहर चुनें। टाइमज़ोन अपने आप भर जाएगा!',
-      te: 'పైన "+ కొత్త జాతకం" నొక్కండి. పేరు, జన్మ తేదీ, ఖచ్చితమైన సమయం మరియు ఆఫ్‌లైన్ అట్లాస్ (2,796 నగరాలు) నుండి నగరాన్ని ఎంచుకోండి. టైమ్‌జోన్ ఆటోమేటిక్‌గా నిండుతుంది!',
+      te: 'పైన "+ కొత్త జాతకం" నొక్కండి. పేరు, జన్మ తేదీ, ఖచ్చితమైన సమయం మరియు స్థానిక అట్లాస్ (2,900+ నగరాలు) నుండి నగరాన్ని ఎంచుకోండి. సమయ మండలం దానంతట అదే నిండుతుంది!',
     },
   },
   {
@@ -45,7 +45,7 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
     desc: {
       en: 'Use the EN / हिं / తె button to switch between English, Hindi, and Telugu instantly. In Settings (gear icon), pick South Indian (fixed-sign boxes, popular in South India/Telugu) or North Indian (diamond houses).',
       hi: 'ऊपर EN / हिं / తె बटन से अंग्रेज़ी, हिन्दी और तेलुगु में तुरंत बदलें। सेटिंग्स में उत्तर भारतीय (हीरा आकार) या दक्षिण भारतीय (स्थिर राशि) शैली चुनें।',
-      te: 'పైన EN / हिं / తె బటన్‌తో ఇంగ్లీష్, హిందీ, తెలుగులోకి వెంటనే మారండి. సెట్టింగ్స్‌లో దక్షిణ భారత లేదా ఉత్తర భారత చక్ర శైలిని ఎంచుకోండి.',
+      te: 'పైన EN / हिं / తె బటన్‌తో ఇంగ్లీష్, హిందీ, తెలుగులోకి వెంటనే మారండి. అమరికలలో దక్షిణ భారత లేదా ఉత్తర భారత చక్ర శైలిని ఎంచుకోండి.',
     },
   },
   {
@@ -53,7 +53,7 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
     title: {
       en: 'Start on Workbench (The Big Picture)',
       hi: 'कार्यपटल (Workbench) से शुरुआत करें',
-      te: 'వర్క్‌బెంచ్ నుండి ప్రారంభించండి',
+      te: 'జ్యోతిష పీఠం నుండి ప్రారంభించండి',
     },
     desc: {
       en: 'Look at just 3 things first: your Lagna (rising sign = personality & life path), your Moon Rashi (mind & emotions), and your Running Dasha (the active life chapter right now).',
@@ -71,7 +71,7 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
     desc: {
       en: 'In Strengths → Shadbala, green bars (≥1.0x) show planets that strongly deliver results. In Yogas, tap "Calculate Yogas" to see special planetary combinations with plain-language meanings.',
       hi: 'बल → षड्बल में हरी पट्टियाँ (≥1.0x) मजबूत ग्रह दिखाती हैं। योग टैब में "योग गणना करें" दबाएँ और हर योग का सरल अर्थ पढ़ें।',
-      te: 'బలాలు → షడ్బలంలో ఆకుపచ్చ బార్లు (≥1.0x) బలమైన గ్రహాలను చూపిస్తాయి. యోగాలు ట్యాబ్‌లో "యోగాలు లెక్కించు" నొక్కి ప్రతి యోగం అర్థాన్ని చదవండి.',
+      te: 'బలాలు → షడ్బలంలో ఆకుపచ్చ బార్లు (≥1.0x) బలమైన గ్రహాలను చూపిస్తాయి. యోగాలు ట్యాబ్‌లో "యోగాలు లెక్కించండి" నొక్కి ప్రతి యోగం అర్థాన్ని చదవండి.',
     },
   },
   {
@@ -92,12 +92,12 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
     title: {
       en: 'Export, Rectify & Back Up Offline',
       hi: 'PDF, समय संशोधन और बैकअप करें',
-      te: 'PDF, సమయ సవరణ మరియు బ్యాకప్ చేయండి',
+      te: 'PDF, సమయ సవరణ మరియు నకలు భద్రత',
     },
     desc: {
       en: 'Everything stays on your phone offline. Tap "PNG" on any chart to save an image, open Tools → PDF & Backup to generate a printable A4 report or JSON backup, and tap "±t" to nudge birth time live.',
       hi: 'सारा डेटा आपके फ़ोन में ऑफ़लाइन रहता है। किसी भी कुंडली पर "PNG" दबाकर तस्वीर सहेजें, उपकरण → PDF व बैकअप से रिपोर्ट बनाएँ, और "±t" से समय बदलकर असर देखें।',
-      te: 'అంతా మీ ఫోన్‌లోనే ఆఫ్‌లైన్‌లో ఉంటుంది. ఏ చక్రంపై అయినా "PNG" నొక్కి సేవ్ చేయండి, సాధనాలు → PDF & బ్యాకప్‌లో నివేదిక తయారు చేయండి, "±t" తో సమయాన్ని మార్చి చూడండి.',
+      te: 'అంతా మీ ఫోన్‌లోనే సురక్షితంగా ఉంటుంది. ఏ చక్రంపై అయినా "PNG" నొక్కి భద్రపరచండి, ఉపకరణాలు → PDF & నకలులో నివేదిక తయారు చేయండి, "±t" తో సమయాన్ని మార్చి చూడండి.',
     },
   },
 ];
@@ -105,7 +105,7 @@ export const QUICK_START_STEPS: Array<{ step: number; title: TrilingualText; des
 export const SCREEN_GUIDES: ScreenGuideItem[] = [
   {
     id: 'workbench',
-    title: { en: 'Workbench (Home)', hi: 'कार्यपटल (मुख्य पृष्ठ)', te: 'వర్క్‌బెంచ్ (హోమ్)' },
+    title: { en: 'Workbench (Home)', hi: 'कार्यपटल (मुख्य पृष्ठ)', te: 'జ్యోతిష పీఠం (ప్రధానం)' },
     what: {
       en: 'Your all-in-one dashboard showing D1 (main life chart), D9 (marriage/inner strength), D7 (children/creativity), full planet table, Birth Panchang, and current Vimshottari Dasha.',
       hi: 'यह आपका मुख्य डैशबोर्ड है: D1 (मुख्य जीवन कुंडली), D9 (विवाह/आंतरिक बल), D7 (संतान), ग्रह तालिका, जन्म पंचांग और वर्तमान विंशोत्तरी दशा।',
@@ -114,7 +114,7 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     howToUse: {
       en: 'Tap any house/box on the D1 chart to inspect its sign, lord, and Ashtakavarga score. Turn on "Overlay Live Transits" to see today\'s planets directly on your birth chart.',
       hi: 'D1 कुंडली के किसी भी भाव को छूकर उसका स्वामी और अष्टकवर्ग अंक देखें। "गोचर ग्रह ओवरले" चालू करके आज के ग्रह अपनी कुंडली पर देखें।',
-      te: 'D1 చక్రంలోని ఏదైనా భావాన్ని నొక్కి దాని అధిపతి మరియు అష్టకవర్గ స్కోరు చూడండి. "గోచార ఓవర్‌లే" ఆన్ చేసి నేటి గ్రహాలను చూడండి.',
+      te: 'D1 చక్రంలోని ఏదైనా భావాన్ని నొక్కి దాని అధిపతి మరియు అష్టకవర్గ గుణాలు చూడండి. "గోచార సమన్వయం" ఆన్ చేసి నేటి గ్రహాలను చూడండి.',
     },
     tip: {
       en: 'Do not panic about red badges like MB or Combust — always check Shadbala and Yogas too before judging a planet.',
@@ -166,7 +166,7 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     what: {
       en: 'Objective scorecards: Shadbala grades each planet\'s raw power; Ashtakavarga scores every sign (total always 337 points); Special Points list Lagnas, Upagrahas & Sphutas.',
       hi: 'ग्रहों का स्कोरकार्ड: षड्बल ग्रह की ताकत मापता है; अष्टकवर्ग हर राशि को अंक देता है (कुल हमेशा 337); विशेष बिंदु में लग्न, उपग्रह व स्फुट मिलते हैं।',
-      te: 'గ్రహాల స్కోర్‌కార్డు: షడ్బలం ప్రతి గ్రహ బలాన్ని కొలుస్తుంది; అష్టకవర్గం ప్రతి రాశికి స్కోరు ఇస్తుంది (మొత్తం ఎప్పుడూ 337).',
+      te: 'గ్రహాల బలాబల పట్టిక: షడ్బలం ప్రతి గ్రహ బలాన్ని కొలుస్తుంది; అష్టకవర్గం ప్రతి రాశికి బిందువులను ఇస్తుంది (మొత్తం ఎప్పుడూ 337).',
     },
     howToUse: {
       en: 'In Ashtakavarga, look at the SAV row: signs with 28+ points tend to be supportive & smooth; 30+ points are strong; below 25 need extra effort when planets transit them.',
@@ -190,7 +190,7 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     howToUse: {
       en: 'Tap "Calculate Yogas", then filter by Benefic / Mixed / Challenging. Read the green bar cards first to understand your natural strengths.',
       hi: '"योग गणना करें" दबाएँ, फिर शुभ / मिश्रित / चुनौतीपूर्ण फ़िल्टर करें। अपनी स्वाभाविक ताकतों के लिए पहले हरे कार्ड पढ़ें।',
-      te: '"యోగాలు లెక్కించు" నొక్కి, శుభం / మిశ్రమం / సవాలు అని ఫిల్టర్ చేయండి.',
+      te: '"యోగాలు లెక్కించండి" నొక్కి, శుభం / మిశ్రమం / సవాలు అని ఫిల్టర్ చేయండి.',
     },
     tip: {
       en: 'A Yoga gives its strongest results during the Dasha of the planets involved — not all at once throughout life!',
@@ -204,7 +204,7 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     what: {
       en: 'An alternative classical lens: ranks planets by degree inside their sign. Highest degree = Atmakaraka (soul purpose). Also shows AL (public image) and UL (marriage path).',
       hi: 'यह एक अलग शास्त्रीय दृष्टिकोण है: राशि में सबसे ज़्यादा अंश वाला ग्रह आत्मकारक (जीवन का मुख्य पाठ) होता है। AL आपकी छवि और UL विवाह को दिखाता है।',
-      te: 'ఇది మరొక శాస్త్రీయ పద్ధతి: రాశిలో ఎక్కువ డిగ్రీ ఉన్న గ్రహం ఆత్మకారకుడు (జీవిత ప్రధాన పాఠం). AL మీ పేరు-ప్రతిష్ట, UL వివాహాన్ని సూచిస్తుంది.',
+      te: 'ఇది మరొక శాస్త్రీయ పద్ధతి: రాశిలో ఎక్కువ అంశలు ఉన్న గ్రహం ఆత్మకారకుడు (జీవిత ప్రధాన పాఠం). AL మీ పేరు-ప్రతిష్ట, UL వివాహాన్ని సూచిస్తుంది.',
     },
     howToUse: {
       en: 'Check your Atmakaraka (AK) and Amatyakaraka (AmK = career advisor). Switch between 7 and 8 Karaka schemes anytime.',
@@ -233,7 +233,7 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     tip: {
       en: 'Favorable Gochar + High BAV score (4+ out of 8) = green light! Always check "Vedha" to see if another planet blocks the good result.',
       hi: 'शुभ गोचर + 4 या अधिक BAV अंक बहुत अच्छा संकेत है। यदि "वेध" दिखे तो समझें कि शुभ फल आंशिक रूप से रुका हुआ है।',
-      te: 'శుభ గోచారం + 4+ BAV స్కోరు మంచి సంకేతం. "వేధ" కనిపిస్తే శుభ ఫలితానికి చిన్న అడ్డంకి ఉందని అర్థం.',
+      te: 'శుభ గోచారం + 4+ BAV బిందువులు మంచి సంకేతం. "వేధ" కనిపిస్తే శుభ ఫలితానికి చిన్న అడ్డంకి ఉందని అర్థం.',
     },
   },
   {
@@ -242,12 +242,12 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
     what: {
       en: 'Compares two saved charts using North Indian Ashtakoota (36 points), South Indian Dashakoota (10 Poruthams), and Mangal Dosha checks with cancellations.',
       hi: 'दो कुंडलियों का मिलान: अष्टकूट (36 गुण), दक्षिण भारतीय दशकूट (10 पोरुथम) और मंगल दोष (परिहार सहित)।',
-      te: 'రెండు జాతకాల పోలిక: అష్టకూట (36 గుణాలు), దశకూట (10 పొరుతాలు) మరియు కుజ దోషం.',
+      te: 'రెండు జాతకాల పోలిక: అష్టకూట (36 గుణాలు), దశకూట (10 పొంతనలు) మరియు కుజ దోషం.',
     },
     howToUse: {
       en: 'Select Partner A & Partner B from your saved charts. 18+ is traditionally acceptable, 21–27 good, 28+ excellent. Don\'t stop at the score — compare both D1 charts too!',
       hi: 'दोनों कुंडलियाँ चुनें। 18+ सामान्य, 21–27 अच्छा, 28+ उत्तम माना जाता है। केवल अंक ही नहीं, दोनों की D1 कुंडली भी देखें।',
-      te: 'ఇద్దరి జాతకాలను ఎంచుకోండి. 18+ సాధారణం, 21–27 మంచిది, 28+ అత్యుత్తమం. స్కోరుతో పాటు రెండు D1 చక్రాలను కూడా చూడండి.',
+      te: 'ఇద్దరి జాతకాలను ఎంచుకోండి. 18+ సాధారణం, 21–27 మంచిది, 28+ అత్యుత్తమం. గుణాలతో పాటు రెండు D1 చక్రాలను కూడా చూడండి.',
     },
     tip: {
       en: 'Many apparent "doshas" (Nadi, Bhakoot, Mangal) get cancelled by planetary lord friendship or both partners having them — read the notes column!',
@@ -257,16 +257,16 @@ export const SCREEN_GUIDES: ScreenGuideItem[] = [
   },
   {
     id: 'tools',
-    title: { en: 'Tools (Life Events, Ram Shalaka, PDF)', hi: 'उपकरण (घटनाएँ, राम शलाका, PDF)', te: 'సాధనాలు (సంఘటనలు, రామ శలాక, PDF)' },
+    title: { en: 'Tools (Life Events, Ram Shalaka, PDF)', hi: 'उपकरण (घटनाएँ, राम शलाका, PDF)', te: 'ఉపకరణాలు (సంఘటనలు, రామ శలాక, PDF)' },
     what: {
       en: 'Everyday utilities: log real Life Events (auto-tagged with the running Dasha!), consult the 15×15 Ram Shalaka Prashna grid, convert degrees, generate A4 PDF reports, and back up JSON.',
       hi: 'दैनिक उपयोग के साधन: जीवन घटनाएँ (दशा के साथ), 15×15 राम शलाका प्रश्नावली, अंश परिवर्तक, A4 PDF रिपोर्ट और JSON बैकअप।',
-      te: 'జీవిత సంఘటనల డైరీ (ఆనాటి దశతో), 15×15 రామ శలాక ప్రశ్న పట్టిక, డిగ్రీల మార్పిడి, PDF నివేదిక మరియు JSON బ్యాకప్.',
+      te: 'జీవిత సంఘటనల డైరీ (ఆనాటి దశతో), 15×15 రామ శలాక ప్రశ్న పట్టిక, అంశల మార్పిడి, PDF నివేదిక మరియు JSON నకలు.',
     },
     howToUse: {
       en: 'Use JSON Backup periodically to keep a safe copy of your saved charts on Google Drive or another phone.',
       hi: 'अपनी कुंडलियों को सुरक्षित रखने के लिए समय-समय पर JSON बैकअप डाउनलोड कर लें।',
-      te: 'మీ జాతకాలన్నీ సురక్షితంగా ఉండటానికి అప్పుడప్పుడు JSON బ్యాకప్ సేవ్ చేసుకోండి.',
+      te: 'మీ జాతకాలన్నీ సురక్షితంగా ఉండటానికి అప్పుడప్పుడు JSON నకలు భద్రపరచుకోండి.',
     },
     tip: {
       en: 'Logging 5–10 past life events is the single fastest way to actually learn how Vedic astrology works in real life!',
@@ -450,7 +450,7 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     short: {
       en: 'A 6-factor math score measuring how capable a planet is (position, direction, time, motion, natural brightness, aspects). 60 Virupas = 1 Rupa.',
       hi: '6 कारकों से बना ग्रह का कुल शक्ति स्कोर। 60 विरूप = 1 रूप। अनुपात ≥ 1.0x हो तो ग्रह मजबूत है।',
-      te: '6 అంశాల ఆధారంగా గ్రహం యొక్క మొత్తం శక్తి స్కోరు. 60 విరూపాలు = 1 రూపం. నిష్పత్తి ≥ 1.0x అయితే బలమైన గ్రహం.',
+      te: '6 అంశాల ఆధారంగా గ్రహం యొక్క మొత్తం శక్తి కొలమానం. 60 విరూపాలు = 1 రూపం. నిష్పత్తి ≥ 1.0x అయితే బలమైన గ్రహం.',
     },
     example: {
       en: 'Green bar in Strengths → Shadbala means the planet meets or beats its required Rupa minimum.',
@@ -534,12 +534,12 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     short: {
       en: 'AK = planet with the highest degree inside its sign (represents core soul lessons). AL = how the world perceives you; UL = marriage & spouse manifestation.',
       hi: 'AK = सबसे अधिक अंश वाला ग्रह (आत्मा का पाठ)। AL = समाज में आपकी छवि; UL = विवाह का संकेत।',
-      te: 'AK = రాశిలో అత్యధిక డిగ్రీ ఉన్న గ్రహం (ఆత్మ పాఠం). AL = ప్రపంచం మిమ్మల్ని చూసే తీరు; UL = వివాహ సూచన.',
+      te: 'AK = రాశిలో అత్యధిక అంశలు ఉన్న గ్రహం (ఆత్మ పాఠం). AL = ప్రపంచం మిమ్మల్ని చూసే తీరు; UL = వివాహ సూచన.',
     },
     example: {
       en: 'Visible right on the Workbench chart when "AL / UL Badges" is toggled ON.',
       hi: 'कार्यपटल पर "AL / UL चिह्न" चालू करके सीधे देख सकते हैं।',
-      te: 'వర్క్‌బెంచ్‌లో "AL / UL గుర్తులు" ఆన్ చేసి నేరుగా చూడవచ్చు.',
+      te: 'జ్యోతిష పీఠంలో "AL / UL గుర్తులు" ఆన్ చేసి నేరుగా చూడవచ్చు.',
     },
   },
   {
@@ -562,7 +562,7 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     short: {
       en: 'Pushkara (PN) = nourishing degree zone that helps a planet heal & flourish. Mrityu Bhaga (MB) = sensitive degree point suggesting extra care during that planet\'s period.',
       hi: 'पुष्कर (PN) = पोषण देने वाला शुभ अंश। मृत्यु भाग (MB) = संवेदनशील अंश जहाँ सावधानी अपेक्षित है।',
-      te: 'పుష్కర (PN) = శుభ పోషణ ఇచ్చే డిగ్రీ. మృత్యు భాగం (MB) = జాగ్రత్త అవసరమైన సున్నిత డిగ్రీ.',
+      te: 'పుష్కర (PN) = శుభ పోషణ ఇచ్చే అంశ. మృత్యు భాగం (MB) = జాగ్రత్త అవసరమైన సున్నిత అంశ.',
     },
     example: {
       en: 'Never judge a chart from a single MB mark alone — look at the whole chart balance.',
@@ -581,7 +581,7 @@ export const GLOSSARY_ITEMS: GlossaryItem[] = [
     example: {
       en: 'Shown right above the Workbench charts and inside Strengths → Special Points.',
       hi: 'कार्यपटल के ऊपर और बल → विशेष बिंदु में दिखता है।',
-      te: 'వర్క్‌బెంచ్ పైన మరియు బలాలు → విశేష బిందువులలో కనిపిస్తుంది.',
+      te: 'జ్యోతిష పీఠం పైన మరియు బలాలు → విశేష బిందువులలో కనిపిస్తుంది.',
     },
   },
   {
@@ -604,7 +604,7 @@ export const DEV_GUIDE_SECTIONS = {
   title: {
     en: 'Developer & Contributor Guide (Extend This App)',
     hi: 'डेवलपर मार्गदर्शिका (नए फ़ीचर कैसे जोड़ें)',
-    te: 'డెవలపర్ గైడ్ (కొత్త ఫీచర్లు ఎలా జోడించాలి)',
+    te: 'డెవలపర్ మార్గదర్శి (కొత్త సౌకర్యాలు ఎలా జోడించాలి)',
   },
   subtitle: {
     en: 'Everything in JyotishSutra is modular TypeScript so you can learn, experiment, and add Phase 2 modules cleanly.',

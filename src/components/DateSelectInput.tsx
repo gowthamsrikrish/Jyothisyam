@@ -13,10 +13,10 @@ interface DateSelectInputProps {
   ariaLabelPrefix?: string;
 }
 
-const MONTHS_SHORT: Record<LanguageCode, readonly string[]> = {
+const MONTHS_LABELS: Record<LanguageCode, readonly string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  hi: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
-  te: ['జన', 'ఫిబ్ర', 'మార్చి', 'ఏప్రి', 'మే', 'జూన్', 'జూలై', 'ఆగ', 'సెప్టె', 'అక్టో', 'నవం', 'డిసె'],
+  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+  te: ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'],
 };
 
 /**
@@ -48,8 +48,13 @@ export const DateSelectInput: React.FC<DateSelectInputProps> = ({
   const hClass = compact ? 'h-9 px-1.5 text-xs' : 'h-10 px-2 text-sm';
   const selectCls = `${hClass} rounded-lg border border-theme surface-card font-semibold tabular-nums min-w-0 cursor-pointer`;
 
+  const gridCls =
+    language === 'te' || language === 'hi'
+      ? 'grid grid-cols-[minmax(0,0.72fr)_minmax(0,1.45fr)_minmax(0,0.95fr)] gap-1.5'
+      : 'grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.05fr)_minmax(0,1.15fr)] gap-1.5';
+
   return (
-    <div className={`grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.05fr)_minmax(0,1.15fr)] gap-1.5 ${className}`}>
+    <div className={`${gridCls} ${className}`}>
       <select
         aria-label={`${ariaLabelPrefix} day`}
         value={Math.min(day, maxDays)}
@@ -67,7 +72,7 @@ export const DateSelectInput: React.FC<DateSelectInputProps> = ({
         onChange={(e) => onChange(clampDateToMonth(year, Number(e.target.value), day))}
         className={selectCls}
       >
-        {MONTHS_SHORT[language].map((lbl, idx) => (
+        {MONTHS_LABELS[language].map((lbl, idx) => (
           <option key={lbl} value={idx + 1}>{lbl}</option>
         ))}
       </select>
